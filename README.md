@@ -14,6 +14,20 @@ Le but : apprendre les méta pratiques pour reconnaître un pays, ou différenci
 
 Ce dépôt contient le code qui génère les vidéos — pas les vidéos elles-mêmes générées à la main. Le code servira ensuite à produire et publier la vidéo du jour sur les réseaux.
 
+## Formats de vidéo
+
+Plusieurs formats en rotation (vertical 9:16, court) :
+
+1. **Quel est ce pays ?** — On commence par montrer l'emplacement, avec si possible une vue 360°, puis on demande : quel est ce pays ? La réponse est ensuite expliquée avec les indices qui permettaient de le reconnaître.
+2. **Deux pays mélangés** — On enchaîne plusieurs localisations, typiquement mélangées entre 2 pays qui se ressemblent, et il faut dire à chaque fois de quel pays il s'agit. Idéal pour apprendre à différencier deux pays.
+3. **Tips sur les éléments du jeu** — Des tips ciblés sur les éléments intéressants du jeu : les bollards, les lignes de route, les sites/domaines, les numéros (routes, plaques…), etc.
+4. **Distinguer les régions** — Des tips pour distinguer les régions d'un pays : numéros de téléphone, styles de maisons, tuiles/toitures, etc. Si possible, ce format est **dans la langue du pays**, avec des **sous-titres traduits en anglais**.
+
+### Langues
+
+- Formats 1, 2 et 3 : **en anglais**.
+- Format 4 (régions) : dans la langue du pays si possible, sous-titres en anglais.
+
 ## Sources de recherche
 
 Les tips s'appuieront notamment sur :
@@ -25,19 +39,18 @@ Les tips s'appuieront notamment sur :
 
 - Le guide Plonk It est sous licence **CC BY-NC-SA 4.0** : attribution, usage **non commercial uniquement**, partage dans les mêmes conditions. Mentionner Plonk It ne suffit donc pas pour un usage monétisé : copier, traduire ou adapter systématiquement leur guide dans des vidéos monétisées n'est pas couvert par cette licence.
 - Pour GeoTips, aucune licence de réutilisation claire n'a été trouvée : par défaut, leurs textes et images sont protégés, et les mentionner ne donne pas de droit de réutilisation commerciale.
-- **Approche retenue pour pouvoir monétiser** : utiliser ces sites comme sources de recherche pour apprendre et vérifier les faits (les faits eux-mêmes — ex. la couleur des bollards d'un pays — ne sont pas protégés), puis rédiger des tips originaux avec nos propres mots, notre propre sélection et nos propres visuels (illustrations générées/dessinées, cartes libres, photos sous licence commerciale). Ne pas reprendre leurs textes, leurs images ni leurs captures Street View.
+- **Approche retenue pour pouvoir monétiser** (confirmée le 2026-12-29) : utiliser ces sites comme sources de recherche pour apprendre et vérifier les faits (les faits eux-mêmes — ex. la couleur des bollards d'un pays — ne sont pas protégés), puis rédiger des tips originaux avec nos propres mots, notre propre sélection et nos propres visuels. Pour les images, on cherchera/sourcera nos propres images une fois l'info connue, en vérifiant leur licence commerciale, ou on créera nos visuels. Ne pas reprendre leurs textes, leurs images ni leurs captures Street View.
 - Créditer les sources consultées en description reste une bonne pratique de transparence, mais ce n'est pas une licence.
-- Alternative : demander une autorisation écrite à Plonk It / GeoTips pour un usage commercial adapté.
 
 ## À définir
 
-- [ ] Format et durée des vidéos
+- [ ] Durée cible par format
 - [ ] Structure d'un tip : titre, indice, explication, exemple / comparaison de deux pays
-- [ ] Base de tips : format de données (pays, catégorie d'indice, texte original, source consultée)
-- [ ] Visuels : illustrations originales / images sous licence commerciale
+- [ ] Base de tips : format de données (format vidéo, pays/région, catégorie d'indice, texte original, langue, image sourcée par nous, source consultée)
+- [ ] Visuels : illustrations originales / images sous licence commerciale, vues 360°
 - [ ] Génération vidéo (rendu, voix, sous-titres, musique)
 - [ ] Publication sur les réseaux
 
 ## Statut
 
-Projet en démarrage — concept et sources définis le 2026-12-29.
+Projet en démarrage — concept, sources et formats définis le 2026-12-29.
