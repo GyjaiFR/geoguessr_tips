@@ -8,28 +8,33 @@ Une vidéo par jour, sur le thème des tips pour progresser à GeoGuessr.
 
 Le but : apprendre les méta pratiques pour reconnaître un pays, ou différencier deux pays qui se ressemblent.
 
+**Objectif de monétisation** : les vidéos ont vocation à être monétisées, donc le contenu doit être original et utilisable commercialement.
+
 ## Principe
 
 Ce dépôt contient le code qui génère les vidéos — pas les vidéos elles-mêmes générées à la main. Le code servira ensuite à produire et publier la vidéo du jour sur les réseaux.
 
-## Sources
+## Sources de recherche
 
 Les tips s'appuieront notamment sur :
 
 - [Plonk It — Guide to GeoGuessr](https://www.plonkit.net/guide) : guide par pays, structuré en identification du pays, indices régionaux, et indices très spécifiques.
 - [GeoTips](https://geotips.net/) : tips et astuces par pays/région (caméra Street View, voiture Google, bollards, panneaux, plaques, langue, paysage…).
 
-### Droits et attribution
+### Droits et attribution — important pour la monétisation
 
-- Le guide Plonk It est sous licence **CC BY-NC-SA 4.0** (attribution, usage non commercial, partage dans les mêmes conditions). Toute réutilisation doit créditer Plonk It, rester non commerciale et être partagée sous la même licence — à vérifier avant toute monétisation.
-- Pour GeoTips, vérifier les conditions de réutilisation avant de reprendre textes ou images.
-- Dans tous les cas : reformuler les tips avec nos propres mots, créditer les sources dans la description des vidéos, et ne pas republier les images Street View des guides telles quelles sans vérifier les droits.
+- Le guide Plonk It est sous licence **CC BY-NC-SA 4.0** : attribution, usage **non commercial uniquement**, partage dans les mêmes conditions. Mentionner Plonk It ne suffit donc pas pour un usage monétisé : copier, traduire ou adapter systématiquement leur guide dans des vidéos monétisées n'est pas couvert par cette licence.
+- Pour GeoTips, aucune licence de réutilisation claire n'a été trouvée : par défaut, leurs textes et images sont protégés, et les mentionner ne donne pas de droit de réutilisation commerciale.
+- **Approche retenue pour pouvoir monétiser** : utiliser ces sites comme sources de recherche pour apprendre et vérifier les faits (les faits eux-mêmes — ex. la couleur des bollards d'un pays — ne sont pas protégés), puis rédiger des tips originaux avec nos propres mots, notre propre sélection et nos propres visuels (illustrations générées/dessinées, cartes libres, photos sous licence commerciale). Ne pas reprendre leurs textes, leurs images ni leurs captures Street View.
+- Créditer les sources consultées en description reste une bonne pratique de transparence, mais ce n'est pas une licence.
+- Alternative : demander une autorisation écrite à Plonk It / GeoTips pour un usage commercial adapté.
 
 ## À définir
 
 - [ ] Format et durée des vidéos
 - [ ] Structure d'un tip : titre, indice, explication, exemple / comparaison de deux pays
-- [ ] Base de tips : format de données (pays, catégorie d'indice, texte, source)
+- [ ] Base de tips : format de données (pays, catégorie d'indice, texte original, source consultée)
+- [ ] Visuels : illustrations originales / images sous licence commerciale
 - [ ] Génération vidéo (rendu, voix, sous-titres, musique)
 - [ ] Publication sur les réseaux
 
