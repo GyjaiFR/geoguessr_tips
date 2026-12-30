@@ -23,7 +23,7 @@ from geoguessr_tips.tts import (
     varied_pauses,
 )
 
-DATA = Path(__file__).resolve().parents[1] / "data" / "tips.json"
+DATA = Path(__file__).resolve().parents[1] / "data"
 
 
 def cv(values):

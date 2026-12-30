@@ -1,0 +1,17 @@
+{
+  "category": "flags",
+  "description": "Drapeaux simplifiés dessinés en code (aucun asset tiers) : motifs et ordre de roulette dans flags.json, ce dossier. Réutilisés par la roulette et tout format affichant un drapeau.",
+  "visuals": [
+    {
+      "id": "flag-patterns",
+      "kind": "graphic",
+      "countries": [],
+      "file": "flags.json",
+      "author": "Projet GeoGuessr Tips (dessinés en code)",
+      "licence": "Original, aucun asset tiers",
+      "attribution": "Aucune requise (graphiques originaux)",
+      "source_page": "data/common/flags/flags.json",
+      "verification_status": "verified"
+    }
+  ]
+}

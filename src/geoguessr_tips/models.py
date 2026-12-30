@@ -1,14 +1,29 @@
-"""Chargement et validation de ``data/tips.json``.
+"""Chargement et validation des données ``data/``.
 
-Le fichier de données est la source de vérité éditoriale : chaque tip est
+Organisation (restructuration 2026-12-30, noms en anglais) : un
+dossier par type de contenu — ``data/which-country/``,
+``data/two-countries/``, ``data/meta/`` (thème 3 : formats
+``game_elements`` et ``regions``) — un fichier JSON par vidéo, nommé
+par son sujet, id stable dans le fichier. Ce qui est commun aux
+formats mais propre à GeoGuessr vit dans ``data/common/``, en
+sous-dossiers par nature (``catalog.json``, ``lexicon/``, ``flags/``,
+``countries/``), réutilisé depuis un seul endroit, rien en double.
+Le code moteur commun reste dans ``src/`` ; le transverse à tous les
+projets vit dans le projet commun atelier-commun.
+
+Les données sont la source de vérité éditoriale : chaque tip est
 original, ses images sont sourcées avec une licence compatible avec un usage
 commercial (ou remplacées par un visuel graphique original), et les sites de
 référence ne servent qu'à apprendre/vérifier les faits.
+
+Rétrocompatibilité : ``load_tips`` accepte aussi l'ancien fichier
+unique ``tips.json`` (tous les tips dans une liste ``tips``).
 """
 
 from __future__ import annotations
 
 import json
+import os
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -19,6 +34,14 @@ KNOWN_FORMATS = {
     "two_countries_mixed",
     "game_elements",
     "regions",
+}
+
+# Dossier de données par type de contenu (data/<dossier>/*.json).
+# Le thème 3 « meta » regroupe les formats game_elements et regions.
+FORMAT_DIRECTORIES = {
+    "which-country": {"which_country"},
+    "two-countries": {"two_countries_mixed"},
+    "meta": {"game_elements", "regions"},
 }
 
 # Formats 1 à 3 : en anglais. Format "regions" : langue du pays si possible,
@@ -73,6 +96,10 @@ class Tip:
     recap_subtitle_en: str | None = None
     cta_subtitle_en: str | None = None
     raw: dict[str, Any] = field(default_factory=dict)
+    # Fichier source relatif au dossier data/ (ex.
+    # "two-countries/spain-portugal-street-signs.json"), None en
+    # chargement legacy tips.json.
+    source_file: str | None = None
 
     @property
     def sourced_images(self) -> list[dict[str, Any]]:
@@ -143,8 +170,15 @@ def _tip_from_dict(raw: dict[str, Any]) -> Tip:
 
 
 def load_tips(path: str | Path) -> TipsData:
-    """Charge et parse le fichier de tips (sans valider les règles métier)."""
+    """Charge les tips (sans valider les règles métier).
+
+    ``path`` = dossier ``data/`` (un sous-dossier par type de contenu,
+    un JSON par vidéo, catalogue partagé dans ``common/catalog.json``)
+    ou, en rétrocompatibilité, l'ancien fichier unique ``tips.json``.
+    """
     path = Path(path)
+    if path.is_dir():
+        return _load_tips_directory(path)
     raw = json.loads(path.read_text(encoding="utf-8"))
     return TipsData(
         version=int(raw.get("version") or 0),
@@ -153,6 +187,143 @@ def load_tips(path: str | Path) -> TipsData:
         tips=[_tip_from_dict(t) for t in raw.get("tips") or []],
         raw=raw,
     )
+
+
+def _load_tips_directory(data_dir: Path) -> TipsData:
+    catalog_path = data_dir / "common" / "catalog.json"
+    catalog: dict[str, Any] = {}
+    if catalog_path.is_file():
+        catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+    library = load_visual_library(data_dir)
+    tips: list[Tip] = []
+    for directory in FORMAT_DIRECTORIES:  # ordre des thèmes 1, 2, 3
+        folder = data_dir / directory
+        if not folder.is_dir():
+            continue
+        for file in sorted(folder.glob("*.json")):
+            raw_tip = json.loads(file.read_text(encoding="utf-8"))
+            _resolve_library_refs(raw_tip, library)
+            tip = _tip_from_dict(raw_tip)
+            tip.source_file = f"{directory}/{file.name}"
+            tips.append(tip)
+    return TipsData(
+        version=int(catalog.get("version") or 0),
+        description=str(catalog.get("description", "")),
+        formats=dict(catalog.get("formats") or {}),
+        tips=tips,
+        raw=catalog,
+    )
+
+
+# Bibliothèque de visuels récurrents partagée (data/common/<catégorie>/,
+# ex. street-signs/, bollards/, flags/, license-plates/) : mêmes
+# catégories réutilisées avec des exemples différents selon les vidéos.
+# Chaque visuel porte ses métadonnées licence/attribution/source et son
+# statut de vérification avant publication ; les tips y font référence
+# par {"library_ref": "<catégorie>/<id>", "need": ...} au lieu de
+# dupliquer les métadonnées.
+VISUAL_VERIFICATION_STATUSES = {"verified", "to_verify", "to_source"}
+
+
+def load_visual_library(data_dir: str | Path) -> dict[str, dict[str, Any]]:
+    """Visuels de la bibliothèque partagée, indexés ``catégorie/id``."""
+    common = Path(data_dir) / "common"
+    library: dict[str, dict[str, Any]] = {}
+    if not common.is_dir():
+        return library
+    for index_path in sorted(common.glob("*/index.json")):
+        index = json.loads(index_path.read_text(encoding="utf-8"))
+        category = str(index.get("category") or index_path.parent.name)
+        for visual in index.get("visuals") or []:
+            library[f"{category}/{visual.get('id', '')}"] = visual
+    return library
+
+
+def _resolve_library_refs(raw_tip: dict[str, Any],
+                          library: dict[str, dict[str, Any]]) -> None:
+    """Remplace les références bibliothèque par les métadonnées du visuel.
+
+    Le ``need`` propre au tip est conservé ; une référence inconnue est
+    laissée telle quelle pour que la validation la signale.
+    """
+    images = raw_tip.get("images") or {}
+    resolved = []
+    for image in images.get("sourced") or []:
+        ref = image.get("library_ref")
+        if ref and ref in library:
+            merged = dict(library[ref])
+            merged.update(image)
+            resolved.append(merged)
+        else:
+            resolved.append(image)
+    if "sourced" in images:
+        images["sourced"] = resolved
+
+
+def validate_visual_library(
+        library: dict[str, dict[str, Any]]) -> ValidationReport:
+    """Valide les métadonnées de chaque visuel de la bibliothèque."""
+    report = ValidationReport()
+    for ref, visual in sorted(library.items()):
+        if not str(visual.get("id") or "").strip():
+            report.errors.append(f"bibliothèque {ref} : id manquant")
+        status = visual.get("verification_status")
+        if status not in VISUAL_VERIFICATION_STATUSES:
+            report.errors.append(
+                f"bibliothèque {ref} : statut de vérification inconnu "
+                f"{status!r} (attendu : "
+                f"{sorted(VISUAL_VERIFICATION_STATUSES)})")
+        if visual.get("kind") == "photo":
+            for key in ("author", "licence", "attribution", "source_page"):
+                if not str(visual.get(key) or "").strip():
+                    report.errors.append(
+                        f"bibliothèque {ref} : champ {key} manquant")
+            licence = str(visual.get("licence") or "")
+            if licence and not _licence_is_commercial(licence):
+                report.errors.append(
+                    f"bibliothèque {ref} : licence incompatible avec la "
+                    f"monétisation : {licence!r}")
+        if status == "to_verify" or visual.get("verify_before_publish"):
+            report.warnings.append(
+                f"bibliothèque {ref} : à reconfirmer avant publication"
+                + (f" — {visual['verify_before_publish']}"
+                   if visual.get("verify_before_publish") else ""))
+    return report
+
+
+def find_data_dir() -> Path | None:
+    """Dossier ``data/`` du projet, ou None s'il est introuvable.
+
+    Ordre : ``GEOGUESSR_TIPS_DATA``, ``./data``, racine du repo
+    relative à ce fichier (``src/geoguessr_tips/`` -> ``../../data``).
+    """
+    candidates = []
+    env = os.environ.get("GEOGUESSR_TIPS_DATA")
+    if env:
+        candidates.append(Path(env).expanduser())
+    candidates.append(Path.cwd() / "data")
+    candidates.append(Path(__file__).resolve().parents[2] / "data")
+    for candidate in candidates:
+        if (candidate / "common").is_dir():
+            return candidate
+    return None
+
+
+def load_common_json(relative: str) -> dict[str, Any]:
+    """JSON partagé de ``data/common/`` (ex. ``flags/flags.json``).
+
+    Source unique des éléments communs aux formats (lexique, drapeaux,
+    pays) : rien n'est dupliqué dans le code. Erreur explicite si le
+    dossier de données est introuvable.
+    """
+    data_dir = find_data_dir()
+    if data_dir is None:
+        raise FileNotFoundError(
+            "dossier data/ introuvable (GEOGUESSR_TIPS_DATA, ./data ou "
+            "racine du repo) : impossible de charger "
+            f"data/common/{relative}")
+    path = data_dir / "common" / relative
+    return json.loads(path.read_text(encoding="utf-8"))
 
 
 def _licence_is_commercial(licence: str) -> bool:
@@ -172,7 +343,8 @@ def validate(data: TipsData) -> ValidationReport:
     report = ValidationReport()
 
     if data.version < 1:
-        report.errors.append("version du fichier absente ou invalide")
+        report.errors.append("version des données absente ou invalide "
+                             "(data/common/catalog.json)")
     unknown_formats = set(data.formats) - KNOWN_FORMATS
     if unknown_formats:
         report.errors.append(f"formats déclarés inconnus : {sorted(unknown_formats)}")
@@ -191,6 +363,15 @@ def validate(data: TipsData) -> ValidationReport:
 
         if tip.format not in KNOWN_FORMATS:
             report.errors.append(f"{prefix} : format inconnu {tip.format!r}")
+        if tip.source_file:
+            directory = tip.source_file.split("/", 1)[0]
+            allowed = FORMAT_DIRECTORIES.get(directory, set())
+            if tip.format in KNOWN_FORMATS and tip.format not in allowed:
+                report.errors.append(
+                    f"{prefix} : format {tip.format!r} incohérent avec "
+                    f"le dossier data/{directory}/ "
+                    f"(attendu : {sorted(allowed)})"
+                )
         if not tip.countries:
             report.errors.append(f"{prefix} : aucun pays")
         if tip.format == "two_countries_mixed":
@@ -251,6 +432,12 @@ def validate(data: TipsData) -> ValidationReport:
             )
         for image in tip.sourced_images:
             label = image.get("file") or image.get("need") or "?"
+            if image.get("library_ref") and not image.get("licence"):
+                report.errors.append(
+                    f"{prefix} image {label!r} : référence bibliothèque "
+                    f"inconnue {image['library_ref']!r} "
+                    f"(data/common/<catégorie>/index.json)"
+                )
             for key in ("author", "licence", "source_page"):
                 if not str(image.get(key) or "").strip():
                     report.errors.append(

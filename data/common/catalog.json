@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "description": "Base de tips GeoGuessr originaux. Textes rédigés par nous ; les sites de référence servent uniquement à apprendre et vérifier les faits. Images à sourcer nous-mêmes avec licence compatible avec la monétisation.",
+  "format_directories": {
+    "which-country": [
+      "which_country"
+    ],
+    "two-countries": [
+      "two_countries_mixed"
+    ],
+    "meta": [
+      "game_elements",
+      "regions"
+    ]
+  },
+  "formats": {
+    "which_country": "Thème 1 — quiz : montrer un emplacement (vue 360 si possible), demander le pays, expliquer les indices ; 3-4 devinettes enchaînées possibles. En anglais.",
+    "two_countries_mixed": "Thème 2 — différencier deux pays proches : ouverture roulette drapeaux (défilement gauche/droite, arrêt sur les deux pays, VS), puis indice 1, indice 2... pour les départager. En anglais.",
+    "game_elements": "Thème 3 — la méta / le tip (avec regions) : partir d'un indice parlant (bollards, lignes de route, sites/domaines, numéros...), expliquer pourquoi il désigne ce pays ou cette région, une nouvelle image par nouvelle info. En anglais.",
+    "regions": "Thème 3 — la méta / le tip (avec game_elements) : distinguer les régions d'un pays (téléphone, maisons, tuiles...). Dans la langue du pays si possible, sous-titres anglais."
+  }
+}

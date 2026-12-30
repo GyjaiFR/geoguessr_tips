@@ -11,7 +11,7 @@ des visuels graphiques originaux.
 ## Pipeline
 
 ```
-data/tips.json ──► validation ──► voix off par scène (Kokoro EN / Piper FR, local)
+data/ (par format) ──► validation ──► voix off par scène (Kokoro EN / Piper FR, local)
                                         │  durées calées sur l'audio réel
                     images sourcées ────┤ (cache local, téléchargement explicite)
                     visuels originaux ──┤
@@ -27,10 +27,45 @@ data/tips.json ──► validation ──► voix off par scène (Kokoro EN / P
 
 ## Implémenté (squelette v0.1)
 
-- **Données** : `data/tips.json` — 4 exemples validés, un par format
+- **Données** : `data/` — 4 exemples validés, un par format
   (`which_country`, `two_countries_mixed`, `game_elements`, `regions`),
   images sourcées Wikimedia Commons avec auteur/licence/attribution,
   alternatives graphiques notées quand aucune photo libre n'existe.
+  **Règle de tri (2026-12-30, noms en anglais)** : par format dans
+  `data/<format>/` — `which-country/`, `two-countries/`, `meta/`
+  (thème 3 : `game_elements` + `regions`) — un fichier JSON par vidéo
+  nommé par son sujet, id stable dans le fichier ; partagé entre
+  formats mais propre à GeoGuessr dans `data/common/`, en
+  sous-dossiers par nature (`catalog.json` : version/formats ;
+  `lexicon/pronunciation.json` ; `flags/flags.json` : motifs de
+  drapeaux + ordre de roulette ; `countries/countries.json` ;
+  bibliothèque de visuels ci-dessous), chaque élément réutilisé
+  depuis un seul endroit, rien en double partout ;
+  code moteur commun dans `src/` ; transverse à tous les projets de
+  contenu dans le projet commun atelier-commun (vérificateur robot,
+  mécanisme de prononciation, profils de voix). Chargement :
+  `load_tips("data")` ; l'ancien fichier unique `tips.json` reste
+  accepté en rétrocompatibilité.
+- **Bibliothèque de visuels récurrents** (`data/common/<catégorie>/`,
+  idée Jean-Guy 2026-12-30) : les visuels GeoGuessr récurrents vivent
+  en bibliothèque partagée par catégorie — `street-signs/` (panneaux
+  de rue), `bollards/` (potelets), `flags/` (drapeaux dessinés en
+  code), `license-plates/`, `street-scenes/`, `maps/` — mêmes
+  catégories réutilisées avec des exemples différents selon les
+  vidéos (une vidéo dédiée aux bollards, une autre comparant les
+  bollards par pays, etc.). Chaque catégorie a un `index.json` ;
+  chaque visuel y porte `id`, `kind` (`photo`/`graphic`), `countries`,
+  et ses métadonnées **licence / attribution / source**
+  (`author`, `licence`, `attribution`, `source_page`, `direct_url`)
+  plus le **statut de vérification avant publication**
+  (`verification_status` : `verified` / `to_verify` / `to_source`,
+  détail dans `verify_before_publish`). Les tips référencent un
+  visuel par `{"library_ref": "<catégorie>/<id>", "need": ...}` sans
+  dupliquer les métadonnées ; le chargement résout les références,
+  la validation contrôle bibliothèque et références (licences
+  commerciales uniquement, avertissements sur les `to_verify`).
+  Nouvelle catégorie = nouveau dossier sous `data/common/` avec son
+  `index.json`, dès qu'un type de visuel devient récurrent.
   Stratégie éditoriale (2026-12-30) : **3 thèmes** — quiz/trouve le pays,
   différencier deux pays proches, la méta/le tip (`game_elements` +
   `regions` fusionnés) ; les clés de format internes sont conservées.
@@ -99,7 +134,13 @@ data/tips.json ──► validation ──► voix off par scène (Kokoro EN / P
   --no-pause-variation / --pause-seed / --pause pour forcer),
   normalisation crête −1 dB, mots étrangers connus
   (calle/salida en es, rua/saída en pt) phonémisés dans leur
-  langue via bascule espeak, phonèmes injectés dans la clause. **Piper** reste l'option `--engine piper` et le
+  langue via bascule espeak, phonèmes injectés dans la clause —
+  mécanisme générique transverse du projet commun
+  (`atelier_commun.prononciation`, règle validée à l'écoute le
+  2026-12-30 pour tous les projets ; importé quand atelier-commun
+  est découvrable, repli local synchronisé dans `tts.py` sinon),
+  lexique spécifique côté projet dans
+  `data/common/lexicon/pronunciation.json`. **Piper** reste l'option `--engine piper` et le
   défaut français (aucune voix FR retenue au casting, à recaster) ; son
   texte parlé garde les réécritures de prononciation (calle → « cah-yeh »,
   indicatifs français épelés « zéro quatre », GeoGuessr → « Geo

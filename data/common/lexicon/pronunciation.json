@@ -1,0 +1,10 @@
+{
+  "description": "Lexique de prononciation GeoGuessr : mot étranger -> voix espeak. Mécanisme transverse dans atelier-commun (atelier_commun.prononciation) ; étendre au fil des tips.",
+  "words": {
+    "calle": "es",
+    "salida": "es",
+    "rua": "pt",
+    "saída": "pt",
+    "saida": "pt"
+  }
+}

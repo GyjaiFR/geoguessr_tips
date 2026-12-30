@@ -4,7 +4,7 @@ Ces visuels remplacent les photos quand aucune image libre vérifiée
 n'existe (panneaux SALIDA/SAÍDA, enseigne avec numéro de téléphone) ou
 quand un schéma est plus lisible qu'une photo (carte annotée, comparaison
 de plaques). Aucun asset tiers, à une exception près : le fond de carte de
-France domaine public déjà sourcé dans ``data/tips.json``, utilisé quand il
+France domaine public déjà sourcé dans les données du tip, utilisé quand il
 est présent dans le cache local (téléchargement explicite uniquement).
 Sans ce fichier, une carte schématique originale simplifiée est dessinée.
 
@@ -21,7 +21,7 @@ from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
 
-from .models import Tip
+from .models import Tip, load_common_json
 
 # Visuels toujours rendus en graphique original (pas de photo attendue).
 FORCED_GRAPHIC_VISUALS = {
@@ -528,63 +528,32 @@ def yellow_plates_comparison(size=(936, 750)) -> Image.Image:
 # progress=1 donne l'image finale arrêtée.
 # ---------------------------------------------------------------------------
 
-COUNTRY_NAMES = {
-    "ES": "Spain", "PT": "Portugal", "FR": "France", "BE": "Belgium",
-    "NL": "Netherlands", "DE": "Germany", "IT": "Italy", "GB": "UK",
-    "IE": "Ireland", "PL": "Poland", "CZ": "Czechia", "SK": "Slovakia",
-    "HU": "Hungary", "AT": "Austria", "CH": "Switzerland", "DK": "Denmark",
-    "SE": "Sweden", "NO": "Norway", "FI": "Finland", "EE": "Estonia",
-    "LV": "Latvia", "LT": "Lithuania", "HR": "Croatia", "SI": "Slovenia",
-    "GR": "Greece", "JP": "Japan", "US": "USA", "CA": "Canada",
-}
+# Données partagées par tous les formats, source unique dans
+# data/common/ (sous-dossiers par nature) : noms de pays dans
+# countries/countries.json, motifs de drapeaux et ordre de défilement
+# de la roulette dans flags/flags.json. Rien en double dans le code.
+@lru_cache(maxsize=1)
+def _country_names() -> dict:
+    return dict(load_common_json("countries/countries.json")["names"])
 
-# Motifs simplifiés : (type, couleurs). Types : "h" bandes horizontales,
-# "v" bandes verticales, "nordic" croix décalée (fond, croix),
-# "circle" fond + disque central, "triangle_h" bandes H + triangle au guindant.
-_FLAG_PATTERNS = {
-    "FR": ("v", [(0, 85, 164), (255, 255, 255), (239, 65, 53)]),
-    "BE": ("v", [(0, 0, 0), (253, 218, 36), (237, 41, 57)]),
-    "IT": ("v", [(0, 140, 69), (255, 255, 255), (205, 33, 42)]),
-    "IE": ("v", [(22, 155, 98), (255, 255, 255), (255, 136, 62)]),
-    "CA": ("v", [(255, 0, 0), (255, 255, 255), (255, 0, 0)]),
-    "DE": ("h", [(0, 0, 0), (221, 0, 0), (255, 206, 0)]),
-    "NL": ("h", [(174, 28, 40), (255, 255, 255), (33, 70, 139)]),
-    "PL": ("h", [(255, 255, 255), (220, 20, 60)]),
-    "AT": ("h", [(237, 41, 57), (255, 255, 255), (237, 41, 57)]),
-    "HU": ("h", [(205, 42, 62), (255, 255, 255), (67, 111, 77)]),
-    "EE": ("h", [(0, 114, 206), (0, 0, 0), (255, 255, 255)]),
-    "LV": ("h", [(155, 27, 48), (255, 255, 255), (155, 27, 48)]),
-    "LT": ("h", [(253, 185, 19), (0, 106, 68), (193, 39, 45)]),
-    "SK": ("h", [(255, 255, 255), (11, 78, 162), (238, 28, 37)]),
-    "SI": ("h", [(255, 255, 255), (0, 92, 185), (237, 28, 36)]),
-    "HR": ("h", [(255, 0, 0), (255, 255, 255), (0, 20, 137)]),
-    "DK": ("nordic", [(198, 12, 48), (255, 255, 255)]),
-    "SE": ("nordic", [(0, 106, 167), (254, 204, 2)]),
-    "FI": ("nordic", [(255, 255, 255), (0, 47, 108)]),
-    "NO": ("nordic", [(186, 12, 47), (0, 32, 91)]),
-    "JP": ("circle", [(255, 255, 255), (188, 0, 45)]),
-    "CZ": ("triangle_h", [(255, 255, 255), (215, 20, 26), (17, 69, 126)]),
-    "GR": ("canton_stripes", [(13, 94, 175), (255, 255, 255)]),
-    "US": ("canton_stripes", [(179, 34, 52), (255, 255, 255)]),
-    "CH": ("swiss", [(218, 41, 28), (255, 255, 255)]),
-    "GB": ("union", [(1, 33, 105), (255, 255, 255), (200, 16, 46)]),
-    "ES": ("spain", [(170, 21, 27), (241, 191, 0)]),
-    "PT": ("portugal", [(4, 106, 56), (218, 41, 28)]),
-}
 
-# Ordre de défilement des colonnes (les deux pays du tip en sont retirés,
-# puis ajoutés en fin de séquence : c'est sur eux que la roulette s'arrête).
-_ROULETTE_POOL = [
-    "FR", "DE", "IT", "GB", "NL", "PL", "SE", "BE", "JP", "CZ",
-    "GR", "CH", "EE", "HU", "IE", "DK", "AT", "LT", "FI", "HR",
-]
+@lru_cache(maxsize=1)
+def _flag_patterns() -> dict:
+    raw = load_common_json("flags/flags.json")["patterns"]
+    return {code: (spec["kind"], [tuple(c) for c in spec["colors"]])
+            for code, spec in raw.items()}
+
+
+@lru_cache(maxsize=1)
+def _roulette_pool() -> list:
+    return list(load_common_json("flags/flags.json")["roulette_pool"])
 
 
 @lru_cache(maxsize=128)
 def _flag_image(code: str, width: int, height: int) -> Image.Image:
     """Drapeau simplifié dessiné en code, coins arrondis, taille demandée."""
     w, h = width * _SS, height * _SS
-    kind, colors = _FLAG_PATTERNS.get(code, ("unknown", [(70, 70, 90)]))
+    kind, colors = _flag_patterns().get(code, ("unknown", [(70, 70, 90)]))
     flag = Image.new("RGB", (w, h), colors[0])
     draw = ImageDraw.Draw(flag)
     if kind == "h":
@@ -695,7 +664,7 @@ def _flag_image(code: str, width: int, height: int) -> Image.Image:
 
 
 def _roulette_sequence(target: str, seed_offset: int) -> list[str]:
-    pool = [c for c in _ROULETTE_POOL if c != target]
+    pool = [c for c in _roulette_pool() if c != target]
     start = seed_offset % len(pool)
     rotated = pool[start:] + pool[:start]
     return rotated[:13] + [target]
@@ -782,7 +751,7 @@ def flag_roulette(size=(936, 750), left: str = "ES", right: str = "PT",
     # Noms des pays sous les fenêtres, une fois arrêtés
     if progress > 0.86:
         for (x0, _y0, x1, _y1), code in zip(windows, (left, right)):
-            name = COUNTRY_NAMES.get(code, code).upper()
+            name = _country_names().get(code, code).upper()
             font = _font(54 if len(name) <= 9 else 42)
             draw.text((_s((x0 + x1) / 2), _s(668)), name, font=font,
                       fill=(255, 255, 255), anchor="mm")

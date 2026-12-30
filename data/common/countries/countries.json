@@ -1,0 +1,33 @@
+{
+  "description": "Noms de pays affichés (anglais), partagés par tous les formats.",
+  "names": {
+    "ES": "Spain",
+    "PT": "Portugal",
+    "FR": "France",
+    "BE": "Belgium",
+    "NL": "Netherlands",
+    "DE": "Germany",
+    "IT": "Italy",
+    "GB": "UK",
+    "IE": "Ireland",
+    "PL": "Poland",
+    "CZ": "Czechia",
+    "SK": "Slovakia",
+    "HU": "Hungary",
+    "AT": "Austria",
+    "CH": "Switzerland",
+    "DK": "Denmark",
+    "SE": "Sweden",
+    "NO": "Norway",
+    "FI": "Finland",
+    "EE": "Estonia",
+    "LV": "Latvia",
+    "LT": "Lithuania",
+    "HR": "Croatia",
+    "SI": "Slovenia",
+    "GR": "Greece",
+    "JP": "Japan",
+    "US": "USA",
+    "CA": "Canada"
+  }
+}

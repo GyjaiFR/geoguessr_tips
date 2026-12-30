@@ -1,0 +1,34 @@
+{
+  "category": "street-scenes",
+  "description": "Scènes de rue récurrentes (conduite, enseignes, architecture).",
+  "visuals": [
+    {
+      "id": "jp-shinjuku-taxi-signs",
+      "kind": "photo",
+      "countries": [
+        "JP"
+      ],
+      "verification_status": "to_verify",
+      "file": "Green and yellow taxi at night in Yasukuni-dori Avenue, Shinjuku, Tokyo.jpg",
+      "author": "Basile Morin",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : Basile Morin, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Green_and_yellow_taxi_at_night_in_Yasukuni-dori_Avenue,_Shinjuku,_Tokyo.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Green_and_yellow_taxi_at_night_in_Yasukuni-dori_Avenue%2C_Shinjuku%2C_Tokyo.jpg",
+      "verify_before_publish": "Reconfirmer la version exacte de la licence sur la page source (bandeau tronqué lors de la recherche). Share-alike sur les adaptations."
+    },
+    {
+      "id": "jp-shinjuku-wide",
+      "kind": "photo",
+      "countries": [
+        "JP"
+      ],
+      "verification_status": "verified",
+      "file": "Night in Shinjuku 3.JPG",
+      "author": "Martin Falbisoner",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Photo : Martin Falbisoner, CC BY-SA 3.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Night_in_Shinjuku_3.JPG"
+    }
+  ]
+}

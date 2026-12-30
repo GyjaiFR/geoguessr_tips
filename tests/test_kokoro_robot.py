@@ -37,7 +37,7 @@ from geoguessr_tips.tts import (
     wav_duration,
 )
 
-DATA = Path(__file__).resolve().parents[1] / "data" / "tips.json"
+DATA = Path(__file__).resolve().parents[1] / "data"
 
 
 class TestResolveEngineVoice(unittest.TestCase):
@@ -177,6 +177,22 @@ class TestKokoroEngineSimulated(unittest.TestCase):
         self.assertEqual(voices.count("es"), 2)   # calle, salida
         self.assertEqual(voices.count("pt"), 2)   # rua, saída
         self.assertIn("en-us", voices)
+
+    def test_phonemize_mixed_local_fallback_without_common_project(self):
+        # Sans atelier-commun découvrable, le repli local synchronisé
+        # donne le même résultat que le mécanisme commun.
+        from geoguessr_tips import tts
+
+        def fake_phonemize(text, voice):
+            return [[voice]]
+
+        text = "Calle and salida, rua and saída."
+        with mock.patch("geoguessr_tips.tts._phonemize_espeak",
+                        fake_phonemize):
+            common_result = phonemize_mixed(text, "en-us")
+            with mock.patch.object(tts, "_common_prononciation", None):
+                local_result = phonemize_mixed(text, "en-us")
+        self.assertEqual(common_result, local_result)
 
     def test_missing_model_explicit_error(self):
         with tempfile.TemporaryDirectory() as tmp:

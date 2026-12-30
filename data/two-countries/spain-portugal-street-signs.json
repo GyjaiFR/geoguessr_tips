@@ -1,0 +1,76 @@
+{
+  "id": "two-countries-spain-portugal-street-signs",
+  "format": "two_countries_mixed",
+  "status": "example_validated",
+  "language": "en",
+  "subtitle_language": null,
+  "countries": [
+    "ES",
+    "PT"
+  ],
+  "category": "language_signs",
+  "title": "Spain or Portugal?",
+  "duration_seconds_target": 32,
+  "scenes": [
+    {
+      "timing": "roulette",
+      "visual": "flag_roulette",
+      "voiceover": "Spain or Portugal? Two clues to tell them apart."
+    },
+    {
+      "timing": "clue_1a",
+      "visual": "street_sign_calle",
+      "voiceover": "Clue one: the word for street. Calle — keep that one for Spain."
+    },
+    {
+      "timing": "clue_1b",
+      "visual": "street_sign_rua",
+      "voiceover": "Rua instead? Save that one for Portugal."
+    },
+    {
+      "timing": "clue_2a",
+      "visual": "sign_salida",
+      "voiceover": "Clue two, the exit sign: salida, with a plain i."
+    },
+    {
+      "timing": "clue_2b",
+      "visual": "sign_saida",
+      "voiceover": "Saída, accent on the i. That tiny mark is the giveaway."
+    }
+  ],
+  "recap": "Calle and salida on one side. Rua and saída on the other.",
+  "cta": "Which clue do you spot first? Tell me in the comments, and follow for a daily GeoGuessr tip.",
+  "images": {
+    "status": "sourced_with_original_graphics",
+    "needs": [
+      "panneau calle Espagne",
+      "panneau rua Portugal",
+      "panneau salida",
+      "panneau saída"
+    ],
+    "licence": "commercial_use_verified_with_notes",
+    "sourced": [
+      {
+        "need": "panneau calle (Espagne), option recommandée",
+        "library_ref": "street-signs/es-motril-calle-pontanilla"
+      },
+      {
+        "need": "panneau calle (Espagne), option B mot prouvé par la page",
+        "library_ref": "street-signs/es-madrid-calle-de-la-priora"
+      },
+      {
+        "need": "panneau rua (Portugal)",
+        "library_ref": "street-signs/pt-alte-rua-dos-seremonheiros"
+      }
+    ],
+    "graphics_alternatives": [
+      "salida / saída : aucune photo libre vérifiée. Cartes typographiques originales SALIDA vs SAÍDA (accent du Í mis en évidence) implémentées dans graphics.py et utilisées dans les scènes sign_salida/sign_saida.",
+      "Ouverture roulette drapeaux : drapeaux simplifiés dessinés en code, animation implémentée dans graphics.py/render.py (scène flag_roulette, générique selon les pays du tip)."
+    ],
+    "sourcing_date": "2026-12-30"
+  },
+  "sources_consulted": [
+    "https://www.plonkit.net/guide",
+    "https://geotips.net/"
+  ]
+}

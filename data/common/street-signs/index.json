@@ -1,0 +1,47 @@
+{
+  "category": "street-signs",
+  "description": "Panneaux de rue récurrents (mot pour « rue », plaques) : mêmes catégories réutilisées avec des exemples différents selon les vidéos (différencier deux pays, méta langage…).",
+  "visuals": [
+    {
+      "id": "es-motril-calle-pontanilla",
+      "kind": "photo",
+      "countries": [
+        "ES"
+      ],
+      "verification_status": "to_verify",
+      "file": "Motril - Callejero 4.jpg",
+      "author": "Zarateman",
+      "licence": "CC0 1.0",
+      "attribution": "Aucune requise (CC0). Crédit courtois : Zarateman, CC0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Motril_-_Callejero_4.jpg",
+      "verify_before_publish": "Confirmer visuellement que la plaque « CALLE PONTANILLA » est lisible."
+    },
+    {
+      "id": "es-madrid-calle-de-la-priora",
+      "kind": "photo",
+      "countries": [
+        "ES"
+      ],
+      "verification_status": "verified",
+      "file": "Calle de la Priora (Madrid) 01.jpg",
+      "author": "Luis García (Zaqarbal)",
+      "licence": "CC BY-SA 3.0 ES",
+      "attribution": "Photo : Luis García, CC BY-SA 3.0 ES, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Calle_de_la_Priora_(Madrid)_01.jpg"
+    },
+    {
+      "id": "pt-alte-rua-dos-seremonheiros",
+      "kind": "photo",
+      "countries": [
+        "PT"
+      ],
+      "verification_status": "to_verify",
+      "file": "Alte (22347107309).jpg",
+      "author": "Sergei Gussev",
+      "licence": "CC BY (version à confirmer sur la page, probablement 2.0)",
+      "attribution": "Photo : Sergei Gussev, CC BY, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Alte_(22347107309).jpg",
+      "verify_before_publish": "Vérifier le numéro de version CC BY sur la page source et le citer."
+    }
+  ]
+}

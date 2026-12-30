@@ -1,0 +1,67 @@
+{
+  "id": "which-country-japan-kei-plate",
+  "format": "which_country",
+  "status": "example_validated",
+  "language": "en",
+  "subtitle_language": null,
+  "countries": [
+    "JP"
+  ],
+  "category": "license_plate",
+  "title": "Which country is this? Japan",
+  "duration_seconds_target": 38,
+  "scenes": [
+    {
+      "timing": "0-3s",
+      "visual": "location_360",
+      "voiceover": "Which country is this? Three clues, one answer."
+    },
+    {
+      "timing": "3-15s",
+      "visual": "location_360",
+      "voiceover": "Clue one: traffic drives on the left. Clue two: the signs mix kanji and kana."
+    },
+    {
+      "timing": "15-28s",
+      "visual": "zoom_license_plate",
+      "voiceover": "Clue three: that small car has a yellow plate — in Japan, yellow plates are for tiny kei cars."
+    },
+    {
+      "timing": "28-38s",
+      "visual": "recap_card",
+      "voiceover": "Left-hand traffic + Japanese script + yellow kei plate = Japan."
+    }
+  ],
+  "recap": "Left-hand traffic + Japanese script + yellow kei plate = Japan.",
+  "cta": "One GeoGuessr tip a day — follow to get better.",
+  "images": {
+    "status": "sourced",
+    "needs": [
+      "vue 360 ou rue au Japon",
+      "gros plan plaque jaune kei car"
+    ],
+    "licence": "commercial_use_verified_with_notes",
+    "sourced": [
+      {
+        "need": "rue japonaise, panneaux kanji/kana, conduite à gauche",
+        "library_ref": "street-scenes/jp-shinjuku-taxi-signs"
+      },
+      {
+        "need": "alternative rue, plan plus large",
+        "library_ref": "street-scenes/jp-shinjuku-wide"
+      },
+      {
+        "need": "kei car, plaque jaune visible",
+        "library_ref": "license-plates/jp-suzuki-kei-yellow-plate"
+      }
+    ],
+    "graphics_alternatives": [
+      "Schéma original de plaque kei dessinée si la photo est trop basse résolution."
+    ],
+    "sourcing_date": "2026-12-30"
+  },
+  "sources_consulted": [
+    "https://www.plonkit.net/guide",
+    "https://geotips.net/"
+  ]
+}

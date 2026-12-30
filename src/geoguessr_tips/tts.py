@@ -54,8 +54,10 @@ monétisées.
 from __future__ import annotations
 
 import hashlib
+import importlib
 import json
 import math
+import os
 import random
 import statistics
 import re
@@ -67,7 +69,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Protocol
 
-from .models import Tip
+from .models import Tip, load_common_json
 
 PIPER_VOICES_BASE = "https://huggingface.co/rhasspy/piper-voices/resolve/main"
 _VOICE_PATTERN = re.compile(
@@ -685,39 +687,111 @@ def _phonemize_espeak(text: str, espeak_voice: str) -> list[list[str]]:
 
 # Mots étrangers prononcés dans leur langue (retour d'écoute
 # 2026-12-30 : calle/rua/salida/saída dits « à l'anglaise » sonnaient
-# bizarrement). Phonémisation espeak basculée en es/pt pour ces mots,
-# phonèmes injectés dans la clause anglaise : tous les phonèmes
-# produits (ʎ, ð, ʁ, ɐ…) existent dans les tokens du modèle Kokoro
-# multi-langue, vérifié. À étendre au fil des tips (mot -> voix espeak).
-FOREIGN_WORD_VOICES = {
-    "calle": "es",
-    "salida": "es",
-    "rua": "pt",
-    "saída": "pt",
-    "saida": "pt",
-}
-_FOREIGN_RE = re.compile(
-    r"\b(" + "|".join(sorted(FOREIGN_WORD_VOICES, key=len, reverse=True))
-    + r")\b",
-    re.IGNORECASE,
-)
+# bizarrement ; validé après bascule es/pt, règle à garder pour tous
+# les projets). Le MÉCANISME générique vit dans le projet commun
+# atelier-commun (``atelier_commun.prononciation`` : lexique
+# mot -> voix espeak, phonémisation espeak basculée dans la langue du
+# mot, phonèmes injectés dans la clause principale). Ici ne vivent
+# que le LEXIQUE spécifique GeoGuessr (data/common/lexicon/
+# pronunciation.json, à étendre au fil des tips), et
+# un repli local synchronisé du mécanisme pour garder ce repo
+# autonome quand le projet commun n'est pas découvrable (même
+# découverte que le vérificateur robot, voir robot.py).
+# Tous les phonèmes produits (ʎ, ð, ʁ, ɐ…) existent dans les tokens
+# du modèle Kokoro multi-langue, vérifié.
+_foreign_word_voices: dict | None = None
 
 
-def phonemize_mixed(text: str, base_voice: str) -> list[list[str]]:
-    """Phonèmes d'une clause, mots étrangers phonémisés dans leur langue.
+def foreign_word_voices() -> dict:
+    """Lexique de prononciation du projet, source unique :
+    ``data/common/lexicon/pronunciation.json`` (partagé par tous les
+    formats, étendu au fil des tips, rien en double dans le code)."""
+    global _foreign_word_voices
+    if _foreign_word_voices is None:
+        words = load_common_json("lexicon/pronunciation.json")["words"]
+        _foreign_word_voices = {str(k).lower(): str(v)
+                                for k, v in words.items()}
+    return _foreign_word_voices
 
-    Sans mot étranger connu, identique à ``_phonemize_espeak``.
+
+def _foreign_re() -> re.Pattern:
+    voices = foreign_word_voices()
+    return re.compile(
+        r"\b(" + "|".join(re.escape(word) for word in
+                          sorted(voices, key=len, reverse=True))
+        + r")\b",
+        re.IGNORECASE,
+    )
+
+_common_prononciation = ...  # ... = pas encore cherché, None = absent
+
+
+def _load_common_prononciation():
+    """Module ``atelier_commun.prononciation`` du projet commun, ou None.
+
+    Découverte alignée sur robot.py : paquet importable, sinon
+    ``ATELIER_COMMUN_HOME``, ``~/workspace/atelier-commun``,
+    ``./atelier-commun``, ``../atelier-commun`` (dossier ``src/``).
     """
-    if not _FOREIGN_RE.search(text):
+    global _common_prononciation
+    if _common_prononciation is not ...:
+        return _common_prononciation
+    _common_prononciation = None
+    try:
+        module = importlib.import_module("atelier_commun.prononciation")
+        if hasattr(module, "phonemize_mixed"):
+            _common_prononciation = module
+            return module
+    except ImportError:
+        pass
+    homes = []
+    env_home = os.environ.get("ATELIER_COMMUN_HOME")
+    if env_home:
+        homes.append(Path(env_home).expanduser())
+    else:
+        homes += [Path.home() / "workspace" / "atelier-commun",
+                  Path.cwd() / "atelier-commun",
+                  Path.cwd().parent / "atelier-commun"]
+    for home in homes:
+        path = home / "src" / "atelier_commun" / "prononciation.py"
+        if not path.is_file():
+            continue
+        # Chargement par chemin de fichier, sans toucher à sys.path :
+        # le module est autonome (aucun import relatif) et on ne
+        # pollue pas l'espace de noms atelier_commun (découverte du
+        # vérificateur robot, voir robot.py).
+        try:
+            spec = importlib.util.spec_from_file_location(
+                "atelier_commun_prononciation", path)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+        except (ImportError, AttributeError, OSError):
+            continue
+        if hasattr(module, "phonemize_mixed"):
+            _common_prononciation = module
+            return module
+    return None
+
+
+def _phonemize_mixed_local(text: str, base_voice: str) -> list[list[str]]:
+    """Repli local synchronisé de ``atelier_commun.prononciation``.
+
+    Copie du mécanisme commun (même algorithme, lexique du projet) :
+    ne sert que si le projet commun est introuvable, pour que ce repo
+    reste autonome. Toute évolution du mécanisme se fait d'abord dans
+    atelier-commun, puis est resynchronisée ici.
+    """
+    pattern = _foreign_re()
+    if not pattern.search(text):
         return _phonemize_espeak(text, base_voice)
     phonemes: list[str] = []
     pos = 0
-    for match in _FOREIGN_RE.finditer(text):
+    for match in pattern.finditer(text):
         if match.start() > pos:
             for sentence in _phonemize_espeak(text[pos:match.start()],
                                               base_voice):
                 phonemes.extend(sentence)
-        voice = FOREIGN_WORD_VOICES[match.group(1).lower()]
+        voice = foreign_word_voices()[match.group(1).lower()]
         for sentence in _phonemize_espeak(match.group(1), voice):
             phonemes.extend(sentence)
         phonemes.append(" ")
@@ -734,6 +808,22 @@ def phonemize_mixed(text: str, base_voice: str) -> list[list[str]]:
     while cleaned and cleaned[-1] == " ":
         cleaned.pop()
     return [cleaned]
+
+
+def phonemize_mixed(text: str, base_voice: str) -> list[list[str]]:
+    """Phonèmes d'une clause, mots étrangers phonémisés dans leur langue.
+
+    Délègue au mécanisme commun ``atelier_commun.prononciation`` avec
+    le lexique GeoGuessr quand le projet commun est découvrable ;
+    repli local synchronisé sinon. Sans mot étranger connu, identique
+    à ``_phonemize_espeak``.
+    """
+    common = _load_common_prononciation()
+    if common is None:
+        return _phonemize_mixed_local(text, base_voice)
+    return common.phonemize_mixed(
+        text, base_voice, foreign_word_voices(),
+        phonemizer=_phonemize_espeak)
 
 
 class KokoroEngine:

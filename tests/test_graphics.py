@@ -25,7 +25,7 @@ from geoguessr_tips.graphics import (
 from geoguessr_tips.models import load_tips
 from geoguessr_tips.render import HEIGHT, WIDTH, render_frames
 
-DATA = Path(__file__).resolve().parents[1] / "data" / "tips.json"
+DATA = Path(__file__).resolve().parents[1] / "data"
 SIZE = (936, 750)
 
 

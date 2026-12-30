@@ -1,0 +1,70 @@
+{
+  "id": "game-elements-yellow-plates-netherlands-uk",
+  "format": "game_elements",
+  "status": "example_validated",
+  "language": "en",
+  "subtitle_language": null,
+  "countries": [
+    "NL",
+    "GB"
+  ],
+  "category": "license_plate",
+  "title": "Yellow license plates: Netherlands vs UK",
+  "duration_seconds_target": 35,
+  "scenes": [
+    {
+      "timing": "hook",
+      "visual": "yellow_plate_closeup",
+      "voiceover": "A yellow license plate can tell you the country."
+    },
+    {
+      "timing": "clue_1",
+      "visual": "car_front_and_back_netherlands",
+      "voiceover": "Yellow plate at the front AND the back? Think Netherlands."
+    },
+    {
+      "timing": "clue_2",
+      "visual": "car_front_white_back_yellow_uk",
+      "voiceover": "White plate at the front, yellow only at the back? That's the UK."
+    },
+    {
+      "timing": "twist",
+      "visual": "comparison_card",
+      "voiceover": "Same colour, different position — and two different countries."
+    }
+  ],
+  "recap": "Front and back yellow = Netherlands. Back only = UK.",
+  "cta": "One GeoGuessr tip a day — follow to get better.",
+  "images": {
+    "status": "sourced",
+    "needs": [
+      "voiture plaques jaunes avant/arrière Pays-Bas",
+      "voiture plaque avant blanche arrière jaune Royaume-Uni"
+    ],
+    "licence": "commercial_use_verified_with_notes",
+    "sourced": [
+      {
+        "need": "Pays-Bas, plaque jaune avant",
+        "library_ref": "license-plates/nl-aygo-front-yellow-plate"
+      },
+      {
+        "need": "Pays-Bas, plaque jaune arrière (même voiture)",
+        "library_ref": "license-plates/nl-aygo-rear-yellow-plate"
+      },
+      {
+        "need": "Royaume-Uni, plaque avant blanche",
+        "library_ref": "license-plates/gb-aygo-front-white-plate"
+      },
+      {
+        "need": "Royaume-Uni, plaque arrière jaune (même voiture)",
+        "library_ref": "license-plates/gb-aygo-rear-yellow-plate"
+      }
+    ],
+    "graphics_alternatives": [],
+    "sourcing_date": "2026-12-30"
+  },
+  "sources_consulted": [
+    "https://www.plonkit.net/guide",
+    "https://geotips.net/"
+  ]
+}

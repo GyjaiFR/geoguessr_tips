@@ -1,0 +1,78 @@
+{
+  "category": "license-plates",
+  "description": "Plaques d'immatriculation récurrentes (couleurs, formats par pays).",
+  "visuals": [
+    {
+      "id": "nl-aygo-front-yellow-plate",
+      "kind": "photo",
+      "countries": [
+        "NL"
+      ],
+      "verification_status": "verified",
+      "file": "2022 Toyota Aygo X 1.0 VVT-i front.jpg",
+      "author": "Rutger van der Maar",
+      "licence": "CC BY 2.0",
+      "attribution": "Photo : Rutger van der Maar, CC BY 2.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:2022_Toyota_Aygo_X_1.0_VVT-i_front.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/2022_Toyota_Aygo_X_1.0_VVT-i_front.jpg"
+    },
+    {
+      "id": "nl-aygo-rear-yellow-plate",
+      "kind": "photo",
+      "countries": [
+        "NL"
+      ],
+      "verification_status": "to_verify",
+      "file": "2022 Toyota Aygo X 1.0 VVT-i rear.jpg",
+      "author": "Rutger van der Maar",
+      "licence": "CC BY 2.0",
+      "attribution": "Photo : Rutger van der Maar, CC BY 2.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:2022_Toyota_Aygo_X_1.0_VVT-i_rear.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/2022_Toyota_Aygo_X_1.0_VVT-i_rear.jpg",
+      "verify_before_publish": "Vérifier visuellement la lisibilité de la plaque arrière."
+    },
+    {
+      "id": "gb-aygo-front-white-plate",
+      "kind": "photo",
+      "countries": [
+        "GB"
+      ],
+      "verification_status": "verified",
+      "file": "2022 Toyota Aygo X Edge 1.0 VVT-i (Front).jpg",
+      "author": "DieselFordMondeo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : DieselFordMondeo, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:2022_Toyota_Aygo_X_Edge_1.0_VVT-i_(Front).jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/5/50/2022_Toyota_Aygo_X_Edge_1.0_VVT-i_%28Front%29.jpg"
+    },
+    {
+      "id": "gb-aygo-rear-yellow-plate",
+      "kind": "photo",
+      "countries": [
+        "GB"
+      ],
+      "verification_status": "verified",
+      "file": "2022 Toyota Aygo X Edge 1.0 VVT-i (Rear).jpg",
+      "author": "DieselFordMondeo",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : DieselFordMondeo, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:2022_Toyota_Aygo_X_Edge_1.0_VVT-i_(Rear).jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/2022_Toyota_Aygo_X_Edge_1.0_VVT-i_%28Rear%29.jpg"
+    },
+    {
+      "id": "jp-suzuki-kei-yellow-plate",
+      "kind": "photo",
+      "countries": [
+        "JP"
+      ],
+      "verification_status": "verified",
+      "file": "Suzuki Kei 005 (cropped).JPG",
+      "author": "Tennen-Gas",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : Tennen-Gas, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Suzuki_Kei_005_(cropped).JPG",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Suzuki_Kei_005_%28cropped%29.JPG",
+      "note": "Résolution modeste 1215x640 : plan bref, zoom modéré."
+    }
+  ]
+}

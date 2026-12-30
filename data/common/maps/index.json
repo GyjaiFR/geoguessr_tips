@@ -1,0 +1,20 @@
+{
+  "category": "maps",
+  "description": "Cartes de base réutilisables (fonds annotés par les graphiques originaux).",
+  "visuals": [
+    {
+      "id": "fr-blank-map",
+      "kind": "photo",
+      "countries": [
+        "FR"
+      ],
+      "verification_status": "verified",
+      "file": "Blank France map, no Departments.svg",
+      "author": "Emmanuel.boutet (SuperManu), modifications Lokal_Profil",
+      "licence": "Domaine public",
+      "attribution": "Aucune requise (domaine public)",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Blank_France_map,_no_Departments.svg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Blank_France_map%2C_no_Departments.svg"
+    }
+  ]
+}

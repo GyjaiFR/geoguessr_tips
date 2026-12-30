@@ -1,0 +1,59 @@
+{
+  "id": "regions-france-phone-area-codes",
+  "format": "regions",
+  "status": "example_validated",
+  "language": "fr",
+  "subtitle_language": "en",
+  "countries": [
+    "FR"
+  ],
+  "category": "phone_numbers",
+  "title": "Les indicatifs téléphoniques en France",
+  "duration_seconds_target": 40,
+  "scenes": [
+    {
+      "timing": "hook",
+      "visual": "shop_sign_phone_number",
+      "voiceover": "Tu vois un numéro de fixe sur une enseigne ? Son début te place sur la carte.",
+      "subtitle_en": "A landline number on a shop sign can place you on the map."
+    },
+    {
+      "timing": "clue_1",
+      "visual": "france_map_01_02_03",
+      "voiceover": "01 : Paris et l'Île-de-France. 02 : le nord-ouest. 03 : le nord-est.",
+      "subtitle_en": "01 is Paris area, 02 the north-west, 03 the north-east."
+    },
+    {
+      "timing": "clue_2",
+      "visual": "france_map_04_05",
+      "voiceover": "04 : le sud-est. 05 : le sud-ouest.",
+      "subtitle_en": "04 is the south-east, 05 the south-west."
+    }
+  ],
+  "recap": "Un simple numéro, et tu sais déjà dans quel quart du pays tu es.",
+  "recap_subtitle_en": "One number, and you already know which quarter of the country you're in.",
+  "cta": "Un tip GeoGuessr par jour, abonne-toi pour progresser.",
+  "cta_subtitle_en": "One GeoGuessr tip a day — follow to get better.",
+  "images": {
+    "status": "sourced_with_original_graphics",
+    "needs": [
+      "enseigne avec numéro de fixe en France",
+      "carte de France libre de droits à annoter 01-05"
+    ],
+    "licence": "commercial_use_verified",
+    "sourced": [
+      {
+        "need": "carte de France annotable 01-05",
+        "library_ref": "maps/fr-blank-map"
+      }
+    ],
+    "graphics_alternatives": [
+      "Enseigne avec numéro fixe : aucune photo libre vérifiée avec numéro 01-05 lisible. Enseigne fictive dessinée en code avec numéro fictif « 04 00 00 00 00 » et carte de France domaine public annotée 01-05 (zones surlignées par scène), implémentées dans graphics.py."
+    ],
+    "sourcing_date": "2026-12-30"
+  },
+  "sources_consulted": [
+    "https://www.plonkit.net/guide",
+    "https://geotips.net/"
+  ]
+}

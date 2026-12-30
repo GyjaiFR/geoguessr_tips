@@ -6,7 +6,13 @@ import argparse
 import sys
 from pathlib import Path
 
-from .models import build_description, load_tips, validate
+from .models import (
+    build_description,
+    load_tips,
+    load_visual_library,
+    validate,
+    validate_visual_library,
+)
 from .render import download_images, render_frames
 from .subtitles import (
     burned_subtitle_text,
@@ -32,12 +38,14 @@ from .tts import (
 )
 from .video import FfmpegMissing, assemble_video
 
-DEFAULT_DATA = Path("data/tips.json")
+DEFAULT_DATA = Path("data")
 
 
 def _add_data_arg(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA,
-                        help="chemin vers tips.json (défaut : data/tips.json)")
+                        help="dossier de données (défaut : data/, un sous-dossier "
+                        "par type de contenu ; ancien fichier tips.json "
+                        "accepté)")
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -50,7 +58,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_list = sub.add_parser("list", help="lister les tips")
     _add_data_arg(p_list)
 
-    p_validate = sub.add_parser("validate", help="valider data/tips.json")
+    p_validate = sub.add_parser("validate", help="valider les données")
     _add_data_arg(p_validate)
 
     p_render = sub.add_parser("render", help="rendre les frames (+ vidéo) d'un tip")
@@ -123,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
     try:
         data = load_tips(args.data)
     except FileNotFoundError:
-        print(f"Fichier introuvable : {args.data}", file=sys.stderr)
+        print(f"Données introuvables : {args.data}", file=sys.stderr)
         return 2
 
     if args.command == "list":
@@ -133,6 +141,11 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.command == "validate":
         report = validate(data)
+        if args.data.is_dir():
+            library_report = validate_visual_library(
+                load_visual_library(args.data))
+            report.errors.extend(library_report.errors)
+            report.warnings.extend(library_report.warnings)
         for warning in report.warnings:
             print(f"⚠️  {warning}")
         for error in report.errors:

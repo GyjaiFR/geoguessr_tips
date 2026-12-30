@@ -30,7 +30,7 @@ from geoguessr_tips.tts import (
     wav_duration,
 )
 
-DATA = Path(__file__).resolve().parents[1] / "data" / "tips.json"
+DATA = Path(__file__).resolve().parents[1] / "data"
 
 
 class FakeEngine:

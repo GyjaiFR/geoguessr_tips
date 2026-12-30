@@ -65,7 +65,7 @@ Les tips s'appuieront notamment sur :
 
 - [ ] Durée cible par format
 - [ ] Structure d'un tip : titre, indice, explication, exemple / comparaison de deux pays
-- [x] Base de tips : `data/tips.json` (format vidéo, pays/région, catégorie d'indice, texte original, langue, image sourcée par nous, source consultée)
+- [x] Base de tips : `data/` — un dossier par type de contenu (`which-country/`, `two-countries/`, `meta/`), un JSON par vidéo nommé par son sujet ; partagé GeoGuessr dans `data/common/` (catalogue, lexique de prononciation, pays, bibliothèque de visuels récurrents par catégorie : street-signs, bollards, flags, license-plates… avec licence/attribution/source et statut de vérification par visuel)
 - [x] Visuels : illustrations originales (SALIDA/SAÍDA, enseigne fictive, carte France annotée, comparaison plaques) / images sous licence commerciale ; vues 360° à venir
 - [x] Génération vidéo (rendu, voix TTS locale, sous-titres synchronisés ; musique à venir)
 - [ ] Publication sur les réseaux
@@ -94,7 +94,7 @@ pip install -e .          # sans voix : utiliser render --no-voice
 ### Commandes
 
 ```bash
-geoguessr-tips list                 # lister les tips de data/tips.json
+geoguessr-tips list                 # lister les tips de data/
 geoguessr-tips validate             # schéma, formats, langues, licences images
 geoguessr-tips render <tip-id>      # frames + voix + sous-titres + MP4 dans output/<tip-id>/
 geoguessr-tips render <tip-id> --download-voices   # télécharge le modèle de voix dans cache/ (explicite, 1re fois)
@@ -134,6 +134,16 @@ voix est scorée, le score affiché et le JSON enregistré dans
 `output/<tip-id>/voice.robot.json` ; s'il est absent, un message
 l'indique et le rendu est inchangé (`--no-robot-check` pour sauter).
 
+**Prononciation des mots étrangers** : règle transverse validée à
+l'écoute le 2026-12-30 — un mot étranger est prononcé dans sa langue
+(calle/salida en espagnol, rua/saída en portugais), pas à la manière
+de la langue principale. Le mécanisme générique vit dans le projet
+commun (`atelier_commun.prononciation`, importé quand atelier-commun
+est découvrable, repli local synchronisé dans `tts.py` sinon pour
+garder ce repo autonome) ; seul le lexique spécifique GeoGuessr
+(`data/common/lexicon/pronunciation.json`, mot → voix espeak, à
+étendre au fil des tips) vit ici.
+
 Sans `--download-images`, le rendu utilise les images déjà présentes dans le
 cache local (`cache/<tip-id>/`), les visuels graphiques originaux générés
 par le code (`src/geoguessr_tips/graphics.py` : roulette drapeaux animée du
@@ -154,7 +164,9 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 
 ### État d'avancement
 
-- ✅ Données : 4 exemples validés (un par format) dans `data/tips.json`,
+- ✅ Données : 4 exemples validés (un par format) dans `data/`
+  (un dossier par type de contenu, un JSON par vidéo, ids stables ;
+  partagé dans `data/common/` en sous-dossiers par nature),
   images sourcées Wikimedia Commons avec licences/attributions.
 - ✅ Squelette : validation, rendu de frames, assemblage vidéo, attributions.
 - ✅ Visuels graphiques originaux : SALIDA/SAÍDA, enseigne fictive, carte
