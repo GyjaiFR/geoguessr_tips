@@ -211,7 +211,14 @@ class TestVoicedRenderAndCli(unittest.TestCase):
                 tip, Path(tmp) / "out", Path(tmp) / "cache",
                 durations=plan.frame_durations,
                 subtitle_texts=subtitles, voiced=True)
-            self.assertEqual(len(frames), len(tip.scenes) + 2)
+            # Roulette animée en sous-frames + indices + récap + CTA ;
+            # la durée totale reste celle du plan de narration.
+            roulette = [f for f in frames if f.label == "flag_roulette"]
+            self.assertGreaterEqual(len(roulette), 12)
+            self.assertEqual(len(frames),
+                             len(roulette) + len(tip.scenes) - 1 + 2)
+            self.assertAlmostEqual(sum(f.duration for f in frames),
+                                   plan.total_duration, delta=0.05)
             self.assertEqual(frames[-1].label, "cta")
             from PIL import Image
             for frame in frames:

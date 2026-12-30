@@ -2,10 +2,10 @@
   "version": 1,
   "description": "Base de tips GeoGuessr originaux. Textes rédigés par nous ; les sites de référence servent uniquement à apprendre et vérifier les faits. Images à sourcer nous-mêmes avec licence compatible avec la monétisation.",
   "formats": {
-    "which_country": "Montrer un emplacement (vue 360 si possible), demander le pays, expliquer les indices. En anglais.",
-    "two_countries_mixed": "Enchaîner plusieurs localisations mélangées entre 2 pays proches, deviner à chaque fois. En anglais.",
-    "game_elements": "Tip ciblé sur un élément du jeu (bollards, lignes de route, sites/domaines, numéros...). En anglais.",
-    "regions": "Distinguer les régions d'un pays (téléphone, maisons, tuiles...). Dans la langue du pays si possible, sous-titres anglais."
+    "which_country": "Thème 1 — quiz : montrer un emplacement (vue 360 si possible), demander le pays, expliquer les indices ; 3-4 devinettes enchaînées possibles. En anglais.",
+    "two_countries_mixed": "Thème 2 — différencier deux pays proches : ouverture roulette drapeaux (défilement gauche/droite, arrêt sur les deux pays, VS), puis indice 1, indice 2... pour les départager. En anglais.",
+    "game_elements": "Thème 3 — la méta / le tip (avec regions) : partir d'un indice parlant (bollards, lignes de route, sites/domaines, numéros...), expliquer pourquoi il désigne ce pays ou cette région, une nouvelle image par nouvelle info. En anglais.",
+    "regions": "Thème 3 — la méta / le tip (avec game_elements) : distinguer les régions d'un pays (téléphone, maisons, tuiles...). Dans la langue du pays si possible, sous-titres anglais."
   },
   "tips": [
     {
@@ -103,40 +103,36 @@
       ],
       "category": "language_signs",
       "title": "Spain or Portugal?",
-      "duration_seconds_target": 40,
+      "duration_seconds_target": 32,
       "scenes": [
         {
-          "timing": "hook",
-          "visual": "split_locations",
-          "voiceover": "Spain or Portugal? You have three seconds per street."
+          "timing": "roulette",
+          "visual": "flag_roulette",
+          "voiceover": "Spain or Portugal? Two clues to tell them apart."
         },
         {
-          "timing": "location_1",
+          "timing": "clue_1a",
           "visual": "street_sign_calle",
-          "voiceover": "\"Calle\" on the sign — that's Spanish. Spain.",
-          "answer": "ES"
+          "voiceover": "Clue one: the word for street. Calle — keep that one for Spain."
         },
         {
-          "timing": "location_2",
+          "timing": "clue_1b",
           "visual": "street_sign_rua",
-          "voiceover": "\"Rua\" — Portuguese. Portugal.",
-          "answer": "PT"
+          "voiceover": "Rua instead? Save that one for Portugal."
         },
         {
-          "timing": "location_3",
+          "timing": "clue_2a",
           "visual": "sign_salida",
-          "voiceover": "\"Salida\" means exit in Spanish. Spain again.",
-          "answer": "ES"
+          "voiceover": "Clue two, the exit sign: salida, with a plain i."
         },
         {
-          "timing": "location_4",
+          "timing": "clue_2b",
           "visual": "sign_saida",
-          "voiceover": "\"Saída\" with an accent on the i — Portuguese. Portugal.",
-          "answer": "PT"
+          "voiceover": "Saída, accent on the i. That tiny mark is the giveaway."
         }
       ],
-      "recap": "Calle / salida = Spain. Rua / saída = Portugal. The street sign gives it away.",
-      "cta": "One GeoGuessr tip a day — follow to get better.",
+      "recap": "Calle and salida on one side. Rua and saída on the other.",
+      "cta": "Which clue do you spot first? Tell me in the comments, and follow for a daily GeoGuessr tip.",
       "images": {
         "status": "sourced_with_original_graphics",
         "needs": [
@@ -175,7 +171,8 @@
           }
         ],
         "graphics_alternatives": [
-          "salida / saída : aucune photo libre vérifiée. Cartes typographiques originales SALIDA vs SAÍDA (accent du Í mis en évidence) implémentées dans graphics.py et utilisées dans les scènes sign_salida/sign_saida."
+          "salida / saída : aucune photo libre vérifiée. Cartes typographiques originales SALIDA vs SAÍDA (accent du Í mis en évidence) implémentées dans graphics.py et utilisées dans les scènes sign_salida/sign_saida.",
+          "Ouverture roulette drapeaux : drapeaux simplifiés dessinés en code, animation implémentée dans graphics.py/render.py (scène flag_roulette, générique selon les pays du tip)."
         ],
         "sourcing_date": "2026-12-30"
       },

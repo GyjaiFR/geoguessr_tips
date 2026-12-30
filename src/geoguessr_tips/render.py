@@ -12,6 +12,11 @@ bandeau sous-titre synchronisé, sous la zone image, porte le texte de la
 scène (en anglais pour le format regions) pendant sa durée audio. Le récap
 et le CTA deviennent deux frames distinctes, chacune synchronisée sur son
 segment parlé. Le mode sans voix garde la mise en page d'origine.
+
+La scène ``flag_roulette`` (ouverture du format deux pays) est animée :
+elle se déploie en sous-frames à ``ROULETTE_FPS`` images/seconde sur toute
+sa durée (audio ou estimée), drapeaux défilant puis s'arrêtant sur les
+deux pays du tip avec un « VS » central.
 """
 
 from __future__ import annotations
@@ -41,6 +46,15 @@ FORMAT_LABELS = {
     "game_elements": "GEOGUESSR META",
     "regions": "REGIONS",
 }
+
+# Roulette drapeaux : cadence des sous-frames d'animation de la scène
+# d'ouverture (l'assemblage ffmpeg reste à 30 fps ; les durées des
+# sous-frames sont alignées sur la grille 1/30 s pour ne rien perdre à
+# l'assemblage). Le défilement dure ~2,6 s, puis l'arrêt VS est tenu
+# jusqu'à la fin du segment parlé.
+ROULETTE_FPS = 15
+ROULETTE_SPIN_SECONDS = 2.6
+ROULETTE_VISUAL = "flag_roulette"
 
 _FONT_CANDIDATES = [
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
@@ -240,13 +254,15 @@ def _draw_subtitle_band(draw, text: str, accent, top: int = 1300) -> int:
 
 def render_scene_frame(tip: Tip, scene: Scene, index: int, total: int,
                        cache_dir: Path, subtitle_text: str | None = None,
-                       voiced: bool = False) -> Image.Image:
+                       voiced: bool = False,
+                       roulette_progress: float = 1.0) -> Image.Image:
     image, draw, accent = _base_frame(tip, f"{index}/{total}")
     box = (MARGIN, 430, WIDTH - MARGIN, 1180)
     box_size = (box[2] - box[0], box[3] - box[1])
     graphic = None
     if scene.visual in FORCED_GRAPHIC_VISUALS:
-        graphic = make_graphic(scene.visual, box_size, tip, cache_dir)
+        graphic = make_graphic(scene.visual, box_size, tip, cache_dir,
+                               progress=roulette_progress)
     cached = None if graphic is not None else find_cached_image(
         tip, scene, cache_dir)
     if graphic is not None:
@@ -356,8 +372,29 @@ def render_frames(tip: Tip, out_dir: Path, cache_dir: Path,
     total = expected
     frames: list[Frame] = []
     for i, scene in enumerate(tip.scenes, 1):
-        path = out_dir / f"frame_{i:02d}_{scene.visual}.png"
         subtitle = subtitle_texts[i - 1] if subtitle_texts else None
+        if scene.visual == ROULETTE_VISUAL:
+            # Scène animée : sous-frames sur toute la durée de la scène.
+            # Durées en unités de 1/30 s (grille de l'assemblage ffmpeg)
+            # pour que la somme reste celle du segment, sans rognage.
+            steps = max(15, min(90, round(durations[i - 1] * ROULETTE_FPS)))
+            total_units = max(steps, round(durations[i - 1] * 30))
+            base_units, extra = divmod(total_units, steps)
+            elapsed = 0.0
+            for step in range(steps):
+                units = base_units + (1 if step < extra else 0)
+                step_duration = units / 30
+                elapsed += step_duration
+                path = out_dir / f"frame_{i:02d}_{scene.visual}_{step:02d}.png"
+                render_scene_frame(
+                    tip, scene, i, total, cache_dir,
+                    subtitle_text=subtitle, voiced=voiced,
+                    roulette_progress=min(
+                        1.0, elapsed / ROULETTE_SPIN_SECONDS)).save(path)
+                frames.append(Frame(path=path, duration=step_duration,
+                                    label=scene.visual))
+            continue
+        path = out_dir / f"frame_{i:02d}_{scene.visual}.png"
         render_scene_frame(tip, scene, i, total, cache_dir,
                            subtitle_text=subtitle, voiced=voiced).save(path)
         frames.append(Frame(path=path, duration=durations[i - 1], label=scene.visual))

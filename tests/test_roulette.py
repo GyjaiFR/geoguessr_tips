@@ -1,0 +1,104 @@
+"""Tests de la roulette drapeaux et du script Espagne/Portugal réécrit."""
+
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+
+from PIL import Image
+
+from geoguessr_tips.graphics import _flag_image, flag_roulette, make_graphic
+from geoguessr_tips.models import load_tips, validate
+from geoguessr_tips.render import ROULETTE_FPS, render_frames
+
+DATA = Path(__file__).resolve().parents[1] / "data" / "tips.json"
+SIZE = (936, 750)
+
+
+def _different_pixels(a: Image.Image, b: Image.Image) -> int:
+    return sum(1 for pa, pb in zip(a.convert("RGB").getdata(),
+                                   b.convert("RGB").getdata()) if pa != pb)
+
+
+class TestFlagRoulette(unittest.TestCase):
+    def test_flags_are_distinct_and_sized(self):
+        spain = _flag_image("ES", 330, 198)
+        portugal = _flag_image("PT", 330, 198)
+        self.assertEqual(spain.size, (330 * 2, 198 * 2))  # sur-échantillonné
+        self.assertGreater(_different_pixels(spain, portugal), 5000)
+        # Code inconnu : repli neutre, pas d'erreur.
+        self.assertIsNotNone(_flag_image("XX", 330, 198))
+
+    def test_roulette_animates_and_stops_on_the_pair(self):
+        early = flag_roulette(SIZE, "ES", "PT", progress=0.15)
+        mid = flag_roulette(SIZE, "ES", "PT", progress=0.55)
+        final = flag_roulette(SIZE, "ES", "PT", progress=1.0)
+        for image in (early, mid, final):
+            self.assertEqual(image.size, SIZE)
+        self.assertGreater(_different_pixels(early, mid), 5000)
+        self.assertGreater(_different_pixels(mid, final), 5000)
+        # Une autre paire donne une autre image finale (générique).
+        other = flag_roulette(SIZE, "FR", "BE", progress=1.0)
+        self.assertGreater(_different_pixels(final, other), 5000)
+
+    def test_dispatch_uses_tip_countries(self):
+        data = load_tips(DATA)
+        tip = data.find("two-countries-spain-portugal-street-signs")
+        image = make_graphic("flag_roulette", SIZE, tip)
+        self.assertIsNotNone(image)
+        self.assertEqual(
+            _different_pixels(image, flag_roulette(SIZE, "ES", "PT", 1.0)), 0)
+
+    def test_render_expands_roulette_scene_preserving_duration(self):
+        data = load_tips(DATA)
+        tip = data.find("two-countries-spain-portugal-street-signs")
+        with tempfile.TemporaryDirectory() as tmp:
+            frames = render_frames(tip, Path(tmp) / "out", Path(tmp) / "cache")
+            roulette = [f for f in frames if f.label == "flag_roulette"]
+            self.assertGreaterEqual(len(roulette), 2 * ROULETTE_FPS)
+            # Durée totale = cible (mode sans voix), roulette comprise,
+            # à l'arrondi 1/30 s des sous-frames près.
+            self.assertAlmostEqual(sum(f.duration for f in frames),
+                                   tip.duration_seconds_target, delta=0.05)
+            for frame in roulette:
+                self.assertAlmostEqual(frame.duration * 30,
+                                       round(frame.duration * 30), places=6)
+            # Les sous-frames de roulette ouvrent la vidéo, dans l'ordre.
+            self.assertEqual(frames[:len(roulette)], roulette)
+            names = [f.path.name for f in roulette]
+            self.assertEqual(names, sorted(names))
+
+
+class TestSpainPortugalScript(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = load_tips(DATA)
+        cls.tip = cls.data.find("two-countries-spain-portugal-street-signs")
+
+    def test_opens_with_roulette_then_two_clues(self):
+        visuals = [scene.visual for scene in self.tip.scenes]
+        self.assertEqual(visuals, ["flag_roulette", "street_sign_calle",
+                                   "street_sign_rua", "sign_salida",
+                                   "sign_saida"])
+        self.assertIn("Two clues", self.tip.scenes[0].voiceover)
+
+    def test_no_fake_guess_and_no_redundancy(self):
+        spoken = " ".join(scene.voiceover for scene in self.tip.scenes)
+        self.assertNotIn("three seconds", spoken.lower())
+        self.assertNotIn("Spanish. Spain", spoken)
+        self.assertNotIn("Portuguese. Portugal", spoken)
+        self.assertNotIn("means exit in Spanish", spoken)
+
+    def test_cta_asks_for_a_comment(self):
+        self.assertIn("comments", self.tip.cta.lower())
+
+    def test_validation_ok_and_two_countries_rule(self):
+        report = validate(self.data)
+        self.assertTrue(report.ok, report.errors)
+        self.assertFalse(any("roulette" in w for w in report.warnings))
+
+
+if __name__ == "__main__":
+    unittest.main()

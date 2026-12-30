@@ -16,6 +16,7 @@ x2 puis réduite pour des contours nets.
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFont
@@ -24,6 +25,7 @@ from .models import Tip
 
 # Visuels toujours rendus en graphique original (pas de photo attendue).
 FORCED_GRAPHIC_VISUALS = {
+    "flag_roulette",
     "sign_salida",
     "sign_saida",
     "shop_sign_phone_number",
@@ -515,6 +517,279 @@ def yellow_plates_comparison(size=(936, 750)) -> Image.Image:
 
 
 # ---------------------------------------------------------------------------
+# Roulette drapeaux : ouverture du format « différencier deux pays »
+#
+# Les drapeaux défilent vite dans deux colonnes (gauche/droite), décélèrent
+# et s'arrêtent sur les deux pays du tip, avec un « VS » central et les noms
+# des pays. Drapeaux 100 % dessinés en code, simplifiés (bandes, croix,
+# cercles) : reconnaissables au défilement, les deux pays du tip un peu plus
+# soignés (blason espagnol schématique, sphère portugaise). Aucun asset tiers.
+# Le rendu appelle flag_roulette() avec un progress 0..1 par sous-frame ;
+# progress=1 donne l'image finale arrêtée.
+# ---------------------------------------------------------------------------
+
+COUNTRY_NAMES = {
+    "ES": "Spain", "PT": "Portugal", "FR": "France", "BE": "Belgium",
+    "NL": "Netherlands", "DE": "Germany", "IT": "Italy", "GB": "UK",
+    "IE": "Ireland", "PL": "Poland", "CZ": "Czechia", "SK": "Slovakia",
+    "HU": "Hungary", "AT": "Austria", "CH": "Switzerland", "DK": "Denmark",
+    "SE": "Sweden", "NO": "Norway", "FI": "Finland", "EE": "Estonia",
+    "LV": "Latvia", "LT": "Lithuania", "HR": "Croatia", "SI": "Slovenia",
+    "GR": "Greece", "JP": "Japan", "US": "USA", "CA": "Canada",
+}
+
+# Motifs simplifiés : (type, couleurs). Types : "h" bandes horizontales,
+# "v" bandes verticales, "nordic" croix décalée (fond, croix),
+# "circle" fond + disque central, "triangle_h" bandes H + triangle au guindant.
+_FLAG_PATTERNS = {
+    "FR": ("v", [(0, 85, 164), (255, 255, 255), (239, 65, 53)]),
+    "BE": ("v", [(0, 0, 0), (253, 218, 36), (237, 41, 57)]),
+    "IT": ("v", [(0, 140, 69), (255, 255, 255), (205, 33, 42)]),
+    "IE": ("v", [(22, 155, 98), (255, 255, 255), (255, 136, 62)]),
+    "CA": ("v", [(255, 0, 0), (255, 255, 255), (255, 0, 0)]),
+    "DE": ("h", [(0, 0, 0), (221, 0, 0), (255, 206, 0)]),
+    "NL": ("h", [(174, 28, 40), (255, 255, 255), (33, 70, 139)]),
+    "PL": ("h", [(255, 255, 255), (220, 20, 60)]),
+    "AT": ("h", [(237, 41, 57), (255, 255, 255), (237, 41, 57)]),
+    "HU": ("h", [(205, 42, 62), (255, 255, 255), (67, 111, 77)]),
+    "EE": ("h", [(0, 114, 206), (0, 0, 0), (255, 255, 255)]),
+    "LV": ("h", [(155, 27, 48), (255, 255, 255), (155, 27, 48)]),
+    "LT": ("h", [(253, 185, 19), (0, 106, 68), (193, 39, 45)]),
+    "SK": ("h", [(255, 255, 255), (11, 78, 162), (238, 28, 37)]),
+    "SI": ("h", [(255, 255, 255), (0, 92, 185), (237, 28, 36)]),
+    "HR": ("h", [(255, 0, 0), (255, 255, 255), (0, 20, 137)]),
+    "DK": ("nordic", [(198, 12, 48), (255, 255, 255)]),
+    "SE": ("nordic", [(0, 106, 167), (254, 204, 2)]),
+    "FI": ("nordic", [(255, 255, 255), (0, 47, 108)]),
+    "NO": ("nordic", [(186, 12, 47), (0, 32, 91)]),
+    "JP": ("circle", [(255, 255, 255), (188, 0, 45)]),
+    "CZ": ("triangle_h", [(255, 255, 255), (215, 20, 26), (17, 69, 126)]),
+    "GR": ("canton_stripes", [(13, 94, 175), (255, 255, 255)]),
+    "US": ("canton_stripes", [(179, 34, 52), (255, 255, 255)]),
+    "CH": ("swiss", [(218, 41, 28), (255, 255, 255)]),
+    "GB": ("union", [(1, 33, 105), (255, 255, 255), (200, 16, 46)]),
+    "ES": ("spain", [(170, 21, 27), (241, 191, 0)]),
+    "PT": ("portugal", [(4, 106, 56), (218, 41, 28)]),
+}
+
+# Ordre de défilement des colonnes (les deux pays du tip en sont retirés,
+# puis ajoutés en fin de séquence : c'est sur eux que la roulette s'arrête).
+_ROULETTE_POOL = [
+    "FR", "DE", "IT", "GB", "NL", "PL", "SE", "BE", "JP", "CZ",
+    "GR", "CH", "EE", "HU", "IE", "DK", "AT", "LT", "FI", "HR",
+]
+
+
+@lru_cache(maxsize=128)
+def _flag_image(code: str, width: int, height: int) -> Image.Image:
+    """Drapeau simplifié dessiné en code, coins arrondis, taille demandée."""
+    w, h = width * _SS, height * _SS
+    kind, colors = _FLAG_PATTERNS.get(code, ("unknown", [(70, 70, 90)]))
+    flag = Image.new("RGB", (w, h), colors[0])
+    draw = ImageDraw.Draw(flag)
+    if kind == "h":
+        band = h / len(colors)
+        for i, color in enumerate(colors):
+            draw.rectangle([0, i * band, w, (i + 1) * band + 1], fill=color)
+    elif kind == "v":
+        band = w / len(colors)
+        for i, color in enumerate(colors):
+            draw.rectangle([i * band, 0, (i + 1) * band + 1, h], fill=color)
+        if code == "CA":  # feuille schématique
+            cx, cy, r = w // 2, h // 2, h // 5
+            draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 0, 0))
+    elif kind == "nordic":
+        bg, cross = colors
+        draw.rectangle([0, 0, w, h], fill=bg)
+        arm = h * 0.16
+        draw.rectangle([w * 0.30 - arm / 2, 0, w * 0.30 + arm / 2, h],
+                       fill=cross)
+        draw.rectangle([0, h / 2 - arm / 2, w, h / 2 + arm / 2], fill=cross)
+        if code == "NO":  # liseré blanc autour de la croix bleue
+            draw.rectangle([w * 0.30 - arm * 0.28, 0,
+                            w * 0.30 + arm * 0.28, h], fill=cross)
+            draw.rectangle([0, h / 2 - arm * 0.28, w, h / 2 + arm * 0.28],
+                           fill=cross)
+    elif kind == "circle":
+        bg, disc = colors
+        draw.rectangle([0, 0, w, h], fill=bg)
+        r = h * 0.30
+        draw.ellipse([w / 2 - r, h / 2 - r, w / 2 + r, h / 2 + r], fill=disc)
+    elif kind == "triangle_h":
+        top, bottom, triangle = colors
+        draw.rectangle([0, 0, w, h / 2], fill=top)
+        draw.rectangle([0, h / 2, w, h], fill=bottom)
+        draw.polygon([(0, 0), (w * 0.42, h / 2), (0, h)], fill=triangle)
+    elif kind == "canton_stripes":
+        main, alt = colors
+        stripes = 9 if code == "GR" else 7
+        band = h / stripes
+        for i in range(stripes):
+            draw.rectangle([0, i * band, w, (i + 1) * band + 1],
+                           fill=main if i % 2 == 0 else alt)
+        canton_w, canton_h = w * 0.40, band * 5
+        draw.rectangle([0, 0, canton_w, canton_h],
+                       fill=(13, 94, 175) if code == "GR" else (60, 59, 110))
+        if code == "GR":  # croix blanche du canton
+            arm = canton_h * 0.18
+            draw.rectangle([canton_w / 2 - arm / 2, 0,
+                            canton_w / 2 + arm / 2, canton_h], fill=alt)
+            draw.rectangle([0, canton_h / 2 - arm / 2, canton_w,
+                            canton_h / 2 + arm / 2], fill=alt)
+    elif kind == "swiss":
+        bg, cross = colors
+        draw.rectangle([0, 0, w, h], fill=bg)
+        arm, length = h * 0.18, h * 0.62
+        draw.rectangle([w / 2 - arm / 2, h / 2 - length / 2,
+                        w / 2 + arm / 2, h / 2 + length / 2], fill=cross)
+        draw.rectangle([w / 2 - length / 2, h / 2 - arm / 2,
+                        w / 2 + length / 2, h / 2 + arm / 2], fill=cross)
+    elif kind == "union":
+        blue, white, red = colors
+        draw.rectangle([0, 0, w, h], fill=blue)
+        for x0, y0, x1, y1 in [(0, 0, w, h), (0, h, w, 0)]:
+            draw.line([x0, y0, x1, y1], fill=white, width=int(h * 0.20))
+            draw.line([x0, y0, x1, y1], fill=red, width=int(h * 0.07))
+        draw.rectangle([w / 2 - h * 0.17, 0, w / 2 + h * 0.17, h], fill=white)
+        draw.rectangle([0, h / 2 - h * 0.17, w, h / 2 + h * 0.17], fill=white)
+        draw.rectangle([w / 2 - h * 0.10, 0, w / 2 + h * 0.10, h], fill=red)
+        draw.rectangle([0, h / 2 - h * 0.10, w, h / 2 + h * 0.10], fill=red)
+    elif kind == "spain":
+        red, yellow = colors
+        draw.rectangle([0, 0, w, h], fill=yellow)
+        draw.rectangle([0, 0, w, h * 0.25], fill=red)
+        draw.rectangle([0, h * 0.75, w, h], fill=red)
+        # Blason schématique côté guindant
+        sx, sy, sw, sh = w * 0.30, h * 0.34, w * 0.13, h * 0.32
+        draw.rounded_rectangle([sx, sy, sx + sw, sy + sh],
+                               radius=int(h * 0.04), fill=red,
+                               outline=(255, 255, 255),
+                               width=max(2, int(h * 0.02)))
+        draw.rectangle([sx + sw * 0.18, sy + sh * 0.16,
+                        sx + sw * 0.82, sy + sh * 0.42], fill=yellow)
+    elif kind == "portugal":
+        green, red = colors
+        draw.rectangle([0, 0, w * 0.40, h], fill=green)
+        draw.rectangle([w * 0.40, 0, w, h], fill=red)
+        cx, cy, r = w * 0.40, h / 2, h * 0.30
+        draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=(255, 223, 0),
+                     outline=(180, 140, 0), width=max(2, int(h * 0.02)))
+        r2 = r * 0.55
+        draw.rounded_rectangle([cx - r2 * 0.8, cy - r2, cx + r2 * 0.8, cy + r2],
+                               radius=int(r2 * 0.4), fill=red,
+                               outline=(255, 255, 255),
+                               width=max(2, int(h * 0.02)))
+    else:  # code inconnu : fond neutre + code pays
+        draw.text((w / 2, h / 2), code, font=_font(64),
+                  fill=(255, 255, 255), anchor="mm")
+    # Coins arrondis + fin contour
+    mask = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        [0, 0, w - 1, h - 1], radius=int(h * 0.09), fill=255)
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    out.paste(flag, (0, 0), mask)
+    ImageDraw.Draw(out).rounded_rectangle(
+        [0, 0, w - 1, h - 1], radius=int(h * 0.09),
+        outline=(255, 255, 255, 220), width=max(2, int(h * 0.025)))
+    return out
+
+
+def _roulette_sequence(target: str, seed_offset: int) -> list[str]:
+    pool = [c for c in _ROULETTE_POOL if c != target]
+    start = seed_offset % len(pool)
+    rotated = pool[start:] + pool[:start]
+    return rotated[:13] + [target]
+
+
+def flag_roulette(size=(936, 750), left: str = "ES", right: str = "PT",
+                  progress: float = 1.0) -> Image.Image:
+    """Une image de la roulette à l'avancement ``progress`` (0..1).
+
+    Défilement rapide puis décélération (ease-out cubique) sur ~80 % de la
+    durée, arrêt sur les deux pays, apparition du « VS » et des noms.
+    """
+    width, height = size
+    progress = min(1.0, max(0.0, progress))
+    image, draw = _canvas(size, (26, 18, 44))
+    # Fond : halos discrets derrière les colonnes
+    for cx in (width * 0.25, width * 0.75):
+        draw.ellipse(_box([cx - 260, 40, cx + 260, height - 60]),
+                     fill=(44, 30, 72))
+
+    flag_w, flag_h, pitch = 330, 198, 232
+    center_y = 322
+    windows = [(36, 70, 428, 574), (508, 70, 900, 574)]
+    spin = min(1.0, progress / 0.80)
+    eased = 1 - (1 - spin) ** 3  # rapide au début, décélère, s'arrête net
+    sequences = [_roulette_sequence(left, 0), _roulette_sequence(right, 7)]
+    for (x0, y0, x1, y1), sequence in zip(windows, sequences):
+        draw.rounded_rectangle(_box([x0, y0, x1, y1]), radius=_s(36),
+                               fill=(16, 12, 30))
+        travel = (len(sequence) - 1) * pitch
+        offset = travel * eased
+        flag_x = (x0 + x1) // 2 - flag_w // 2
+        for index, code in enumerate(sequence):
+            flag_y = center_y + index * pitch - offset - flag_h // 2
+            if flag_y + flag_h < y0 - pitch or flag_y > y1 + pitch:
+                continue
+            flag = _flag_image(code, flag_w, flag_h)
+            if spin < 0.55:  # traînée de vitesse pendant le défilement
+                ghost = flag.copy()
+                ghost.putalpha(70)
+                for dy in (-26, 26):
+                    image.paste(ghost, (_s(flag_x), _s(flag_y + dy)), ghost)
+            image.paste(flag, (_s(flag_x), _s(flag_y)), flag)
+        # Masquer ce qui dépasse de la fenêtre, puis cadre + fondu haut/bas
+        draw = ImageDraw.Draw(image)
+        draw.rectangle(_box([x0 - 8, 0, x1 + 8, y0]), fill=(26, 18, 44))
+        draw.rectangle(_box([x0 - 8, y1, x1 + 8, height]),
+                       fill=(26, 18, 44))
+        for i in range(10):
+            alpha = int(150 * (1 - i / 10))
+            overlay = Image.new("RGBA", (_s(x1 - x0), _s(9)), (16, 12, 30, alpha))
+            image.paste(overlay, (_s(x0), _s(y0 + i * 9)), overlay)
+            image.paste(overlay, (_s(x0), _s(y1 - (i + 1) * 9)), overlay)
+        draw = ImageDraw.Draw(image)
+        draw.rounded_rectangle(_box([x0, y0, x1, y1]), radius=_s(36),
+                               outline=(255, 205, 40), width=_s(7))
+        # Repères latéraux au niveau du drapeau arrêté
+        for mx in (x0 + 14, x1 - 14):
+            draw.polygon([(_s(mx), _s(center_y - 18)),
+                          (_s(mx + (20 if mx < width / 2 else -20)), _s(center_y)),
+                          (_s(mx), _s(center_y + 18))],
+                         fill=(255, 205, 40))
+
+    # Ampoules de machine à sous autour des fenêtres (clignotent en défilant)
+    lit = int(progress * 24) % 2 == 0
+    for x0, y0, x1, y1 in windows:
+        for i, bx in enumerate(range(x0 + 30, x1 - 10, 52)):
+            for by in (y0 - 26, y1 + 26):
+                on = (i % 2 == 0) == lit or progress >= 0.8
+                color = (255, 205, 40) if on else (110, 92, 40)
+                draw.ellipse(_box([bx - 9, by - 9, bx + 9, by + 9]), fill=color)
+
+    # VS central : apparaît en grossissant une fois la roulette arrêtée
+    if progress > 0.78:
+        pop = min(1.0, (progress - 0.78) / 0.14)
+        pop = 1 - (1 - pop) ** 2
+        radius = 78 * pop
+        cx, cy = width / 2, center_y
+        draw.ellipse(_box([cx - radius, cy - radius, cx + radius, cy + radius]),
+                     fill=(255, 205, 40), outline=(255, 255, 255), width=_s(8))
+        if pop > 0.45:
+            draw.text((_s(cx), _s(cy + 4)), "VS", font=_font(int(72 * pop)),
+                      fill=(30, 22, 8), anchor="mm")
+    # Noms des pays sous les fenêtres, une fois arrêtés
+    if progress > 0.86:
+        for (x0, _y0, x1, _y1), code in zip(windows, (left, right)):
+            name = COUNTRY_NAMES.get(code, code).upper()
+            font = _font(54 if len(name) <= 9 else 42)
+            draw.text((_s((x0 + x1) / 2), _s(668)), name, font=font,
+                      fill=(255, 255, 255), anchor="mm")
+    return _finish(image, size)
+
+
+# ---------------------------------------------------------------------------
 # Dispatch par identifiant de visuel de scène
 # ---------------------------------------------------------------------------
 
@@ -531,8 +806,18 @@ def _cached_france_svg(tip: Tip | None, cache_dir: Path | None) -> Path | None:
 
 
 def make_graphic(visual: str, size=(936, 750), tip: Tip | None = None,
-                 cache_dir: Path | None = None) -> Image.Image | None:
-    """Retourne le visuel graphique original d'une scène, ou None."""
+                 cache_dir: Path | None = None,
+                 progress: float = 1.0) -> Image.Image | None:
+    """Retourne le visuel graphique original d'une scène, ou None.
+
+    ``progress`` ne sert qu'à la roulette drapeaux (avancement 0..1 de
+    l'animation ; 1 = arrêtée sur les deux pays du tip).
+    """
+    if visual == "flag_roulette":
+        countries = list(tip.countries) if tip is not None else []
+        left = countries[0] if countries else "ES"
+        right = countries[1] if len(countries) > 1 else "PT"
+        return flag_roulette(size, left, right, progress)
     if visual == "sign_salida":
         return salida_sign(size)
     if visual == "sign_saida":

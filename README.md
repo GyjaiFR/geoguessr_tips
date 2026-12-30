@@ -16,17 +16,36 @@ Ce dépôt contient le code qui génère les vidéos — pas les vidéos elles-m
 
 ## Formats de vidéo
 
-Plusieurs formats en rotation (vertical 9:16, court) :
+Trois thèmes en rotation (vertical 9:16, court) — stratégie affinée le
+2026-12-30 : les anciens formats « éléments du jeu » et « régions » fusionnent,
+car un élément de jeu finit toujours par désigner une région ou un pays précis.
 
-1. **Quel est ce pays ?** — On commence par montrer l'emplacement, avec si possible une vue 360°, puis on demande : quel est ce pays ? La réponse est ensuite expliquée avec les indices qui permettaient de le reconnaître.
-2. **Deux pays mélangés** — On enchaîne plusieurs localisations, typiquement mélangées entre 2 pays qui se ressemblent, et il faut dire à chaque fois de quel pays il s'agit. Idéal pour apprendre à différencier deux pays.
-3. **Tips sur les éléments du jeu** — Des tips ciblés sur les éléments intéressants du jeu : les bollards, les lignes de route, les sites/domaines, les numéros (routes, plaques…), etc.
-4. **Distinguer les régions** — Des tips pour distinguer les régions d'un pays : numéros de téléphone, styles de maisons, tuiles/toitures, etc. Si possible, ce format est **dans la langue du pays**, avec des **sous-titres traduits en anglais**.
+1. **Quiz / trouve le pays** (`which_country`) — On montre un emplacement,
+   avec si possible une vue 360°, puis on demande : quel est ce pays ? La
+   réponse est ensuite expliquée avec les indices. Possibilité d'enchaîner
+   3–4 devinettes rapides dans une vidéo.
+2. **Différencier deux pays proches** (`two_countries_mixed`) — Ouverture
+   **roulette drapeaux** : les drapeaux défilent très vite à gauche et à
+   droite, s'arrêtent sur les deux pays avec un « VS » entre eux, puis
+   indice 1, indice 2… pour les départager (ex. panneaux Espagne/Portugal).
+   Pas de fausse devinette quand les candidats sont déjà annoncés.
+3. **La méta / le tip** (`game_elements` + `regions`) — On part d'un indice
+   parlant (bollards, lignes de route, sites/domaines, numéros, téléphone,
+   maisons, tuiles…), on explique pourquoi il désigne ce pays ou cette
+   région, une nouvelle image par nouvelle info, sur un fond visuel commun.
+   Pour les régions, si possible **dans la langue du pays**, avec des
+   **sous-titres traduits en anglais**.
+
+Règles d'écriture des scripts : ne jamais énoncer l'évidence ni répéter en
+redondance (dire qu'un mot est espagnol puis ajouter « Espagne » sonne
+bébête) ; la voix apporte l'info nouvelle. Le CTA demande un commentaire
+adapté au type de vidéo.
 
 ### Langues
 
-- Formats 1, 2 et 3 : **en anglais**.
-- Format 4 (régions) : dans la langue du pays si possible, sous-titres en anglais.
+- Thèmes 1 et 2, et tips pays du thème 3 : **en anglais**.
+- Tips régions du thème 3 : dans la langue du pays si possible, sous-titres
+  en anglais.
 
 ## Sources de recherche
 
@@ -114,10 +133,12 @@ l'indique et le rendu est inchangé (`--no-robot-check` pour sauter).
 
 Sans `--download-images`, le rendu utilise les images déjà présentes dans le
 cache local (`cache/<tip-id>/`), les visuels graphiques originaux générés
-par le code (`src/geoguessr_tips/graphics.py` : panneaux SALIDA/SAÍDA,
-enseigne fictive « 04 00 00 00 00 », carte de France annotée 01–05,
-comparaison de plaques NL/UK) ou, à défaut, un placeholder indiquant le
-visuel attendu. La carte utilise le fond domaine public sourcé s'il est
+par le code (`src/geoguessr_tips/graphics.py` : roulette drapeaux animée du
+format deux pays — drapeaux simplifiés dessinés en code, défilement
+gauche/droite, arrêt sur les deux pays du tip avec « VS » — panneaux
+SALIDA/SAÍDA, enseigne fictive « 04 00 00 00 00 », carte de France annotée
+01–05, comparaison de plaques NL/UK) ou, à défaut, un placeholder indiquant
+le visuel attendu. La carte utilise le fond domaine public sourcé s'il est
 dans le cache (rasterisé par le code), sinon un contour schématique
 original. Les images et vidéos générées ne sont jamais commitées
 (`cache/` et `output/` sont gitignorés).
@@ -135,6 +156,9 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 - ✅ Squelette : validation, rendu de frames, assemblage vidéo, attributions.
 - ✅ Visuels graphiques originaux : SALIDA/SAÍDA, enseigne fictive, carte
   France annotée 01–05 (surlignage par scène), comparaison plaques NL/UK.
+- ✅ Stratégie 3 thèmes + ouverture roulette drapeaux du format deux pays
+  (animation générique selon les pays du tip) ; script du pilote
+  Espagne/Portugal réécrit sans redondance, CTA commentaire.
 - ✅ Voix TTS locale (Piper, licences commerciales vérifiées) + sous-titres
   synchronisés incrustés et exportés en `.srt` / `.en.srt`.
 - ✅ Voix anglaise Kokoro `af_heart` lente par défaut (casting

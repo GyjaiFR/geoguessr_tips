@@ -193,6 +193,19 @@ def validate(data: TipsData) -> ValidationReport:
             report.errors.append(f"{prefix} : format inconnu {tip.format!r}")
         if not tip.countries:
             report.errors.append(f"{prefix} : aucun pays")
+        if tip.format == "two_countries_mixed":
+            # Ouverture roulette drapeaux : exactement les deux pays du duel.
+            if len(tip.countries) != 2:
+                report.errors.append(
+                    f"{prefix} : le format deux pays exige exactement "
+                    f"2 pays (roulette), reçu {tip.countries}"
+                )
+            if tip.scenes and tip.scenes[0].visual != "flag_roulette":
+                report.warnings.append(
+                    f"{prefix} : l'ouverture du format deux pays devrait "
+                    f"être la roulette drapeaux (visual flag_roulette), "
+                    f"reçu {tip.scenes[0].visual!r}"
+                )
         if tip.duration_seconds_target <= 0:
             report.errors.append(f"{prefix} : durée cible invalide")
         if not tip.scenes:

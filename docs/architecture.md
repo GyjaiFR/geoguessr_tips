@@ -31,20 +31,37 @@ data/tips.json ──► validation ──► voix off par scène (Kokoro EN / P
   (`which_country`, `two_countries_mixed`, `game_elements`, `regions`),
   images sourcées Wikimedia Commons avec auteur/licence/attribution,
   alternatives graphiques notées quand aucune photo libre n'existe.
+  Stratégie éditoriale (2026-12-30) : **3 thèmes** — quiz/trouve le pays,
+  différencier deux pays proches, la méta/le tip (`game_elements` +
+  `regions` fusionnés) ; les clés de format internes sont conservées.
+  Écriture : jamais d'évidence énoncée ni de redondance, CTA demandant un
+  commentaire adapté au type de vidéo.
 - **Chargement + validation** (`models.py`) : schéma, formats connus, règles
   de langue (formats 1–3 en anglais ; `regions` en langue locale avec
-  sous-titres anglais), images sourcées avec licence commerciale ou
+  sous-titres anglais), format deux pays = exactement 2 pays et ouverture
+  roulette attendue, images sourcées avec licence commerciale ou
   alternative graphique présente, refus des licences NC/ND, avertissements
   pour les points à reconfirmer avant publication.
 - **Rendu frames** (`render.py`) : une frame verticale 1080×1920 par scène
   + frame récap/CTA, fond coloré par format, titre, voix off en texte
-  lisible, sous-titre anglais quand présent, badge réponse pour le format
-  deux pays. Zone image, par priorité : visuel graphique original forcé,
+  lisible, sous-titre anglais quand présent. La scène `flag_roulette` est
+  animée : sous-frames à 15 fps sur toute sa durée (durées alignées sur la
+  grille 1/30 s de l'assemblage, somme inchangée à l'arrondi près),
+  défilement ~2,6 s puis arrêt « VS » tenu jusqu'à la fin du segment parlé.
+  Zone image, par priorité : visuel graphique original forcé,
   photo du cache local, visuel graphique de secours, placeholder indiquant
   le visuel attendu. Durées réparties au prorata des mots de la voix off.
 - **Visuels graphiques originaux** (`graphics.py`) : 100 % générés en
   Pillow (sur-échantillonnage ×2), aucun asset tiers sauf le fond de carte
   France domaine public déjà sourcé.
+  - **Roulette drapeaux** (`flag_roulette`) : ouverture du format deux
+    pays. Deux colonnes de drapeaux simplifiés dessinés en code (bandes,
+    croix, cercles ; blason espagnol et sphère portugaise schématiques,
+    repli neutre pour un code inconnu) défilent vite avec traînée de
+    vitesse, décélèrent (ease-out cubique sur ~80 % de la scène) et
+    s'arrêtent sur les deux pays du tip, « VS » central en pop et noms des
+    pays. Générique : pilotée par `countries` du tip, réutilisable pour
+    les futures paires (France/Belgique, Pays-Bas/Belgique, baltes…).
   - Panneaux d'autoroute **SALIDA** (Espagne) / **SAÍDA** (Portugal),
     accent du Í en jaune, cerclé, avec pastille zoom.
   - **Enseigne fictive** française (« Boulangerie du Soleil », nom inventé)
@@ -108,10 +125,13 @@ data/tips.json ──► validation ──► voix off par scène (Kokoro EN / P
   prête à publier avec crédits images et voix).
 - **Tests** (`tests/`) : validation des 4 exemples réels, règles de langue
   et de licence, durées, attributions, génération et dimensions de chaque
-  graphique, surlignage progressif de la carte, repli schématique sans SVG,
-  dispatch par identifiant de visuel, rendu de frames en dossier temporaire,
-  plan de narration et sous-titres avec moteur TTS simulé (aucun réseau ni
-  modèle dans les tests), mode `--no-voice` inchangé.
+  graphique, roulette drapeaux (animation, arrêt sur la paire, générique,
+  durée préservée) et script Espagne/Portugal réécrit (pas de fausse
+  devinette, pas de redondance, CTA commentaire), surlignage progressif de
+  la carte, repli schématique sans SVG, dispatch par identifiant de visuel,
+  rendu de frames en dossier temporaire, plan de narration et sous-titres
+  avec moteur TTS simulé (aucun réseau ni modèle dans les tests), mode
+  `--no-voice` inchangé.
 
 Les images et modèles de voix téléchargés restent dans `cache/` (gitignoré)
 et les sorties dans `output/` (gitignoré) : le repo ne contient ni images,
@@ -172,7 +192,7 @@ française, reproductible en local.
    panoramique pour le format `which_country`, schéma de plaque kei en
    secours si la photo japonaise est trop basse résolution.
 3. **Base de tips élargie** : passer de 4 exemples à un stock suffisant
-   pour tenir le rythme quotidien (rotation des 4 formats), avec contrôle
+   pour tenir le rythme quotidien (rotation des 3 thèmes), avec contrôle
    qualité des faits et des licences à chaque ajout. Voix des autres
    langues du format `regions` à choisir au cas par cas, sur le même
    critère de licence commerciale vérifiée.
