@@ -14,15 +14,20 @@ from .subtitles import (
     cues_from_plan,
     write_subtitles,
 )
+from .robot import score_voice_track
 from .tts import (
     DEFAULT_PAUSE_SECONDS,
+    KOKORO_DEFAULT_SPEED,
+    KOKORO_PAUSE_SECONDS,
+    KokoroEngine,
     PiperEngine,
     TtsError,
     build_narration,
     build_timeline_wav,
     default_length_scale,
+    download_kokoro,
     download_voice,
-    resolve_voice_id,
+    resolve_engine_voice,
     voice_credit,
 )
 from .video import FfmpegMissing, assemble_video
@@ -64,25 +69,41 @@ def build_parser() -> argparse.ArgumentParser:
     p_render.add_argument("--no-voice", action="store_true",
                           help="sans voix : durées estimées, audio silencieux "
                                "(comportement historique)")
+    p_render.add_argument("--engine", choices=("kokoro", "piper"),
+                          default=None,
+                          help="moteur TTS (défaut : kokoro en anglais, "
+                               "piper en français — voix FR à recaster)")
     p_render.add_argument("--voice", default=None,
-                          help="voix Piper (défaut selon la langue du tip : "
-                               "en_US-ljspeech-medium / fr_FR-siwis-medium, "
+                          help="voix (défaut : af_heart Kokoro en anglais, "
+                               "fr_FR-siwis-medium Piper en français ; "
                                "licences commerciales vérifiées)")
     p_render.add_argument("--download-voices", action="store_true",
                           help="télécharger explicitement le modèle de voix "
-                               "dans cache/tts/voices/ avant le rendu")
+                               "dans cache/ avant le rendu (Kokoro ~350 Mo, "
+                               "Piper ~60 Mo)")
+    p_render.add_argument("--speed", type=float, default=KOKORO_DEFAULT_SPEED,
+                          help="vitesse Kokoro (<1 plus lent ; défaut "
+                               "0.85, version lente validée au casting)")
     p_render.add_argument("--length-scale", type=float, default=None,
                           help="vitesse de la voix Piper (>1 plus lent ; "
                                "défaut posé selon la voix)")
-    p_render.add_argument("--pause", type=float, default=DEFAULT_PAUSE_SECONDS,
-                          help="pause après chaque segment parlé, en secondes")
+    p_render.add_argument("--pause", type=float, default=None,
+                          help="pause après chaque segment parlé, en "
+                               "secondes (défaut : 0.5 Kokoro, 0.35 Piper)")
+    p_render.add_argument("--no-robot-check", action="store_true",
+                          help="ne pas scorer la piste voix avec le "
+                               "vérificateur robot atelier-commun "
+                               "(optionnel, auto-découvert par défaut)")
 
     p_attr = sub.add_parser("attributions",
                             help="texte de description avec crédits et licences")
     p_attr.add_argument("tip_id")
     _add_data_arg(p_attr)
+    p_attr.add_argument("--engine", choices=("kokoro", "piper"),
+                        default=None,
+                        help="moteur TTS utilisé (défaut selon la langue)")
     p_attr.add_argument("--voice", default=None,
-                        help="voix Piper utilisée (défaut selon la langue)")
+                        help="voix utilisée (défaut selon la langue)")
     p_attr.add_argument("--no-voice", action="store_true",
                         help="ne pas inclure le crédit de la voix")
     return parser
@@ -124,7 +145,9 @@ def main(argv: list[str] | None = None) -> int:
         credit = None
         if not args.no_voice:
             try:
-                credit = voice_credit(resolve_voice_id(tip, args.voice))
+                engine_name, voice_id = resolve_engine_voice(
+                    tip, args.engine, args.voice)
+                credit = voice_credit(voice_id, engine_name)
             except TtsError:
                 credit = None
         print(build_description(tip, voice_credit=credit), end="")
@@ -142,20 +165,35 @@ def main(argv: list[str] | None = None) -> int:
             primary, english = cues_estimated(tip)
         else:
             try:
-                voice_id = resolve_voice_id(tip, args.voice)
+                engine_name, voice_id = resolve_engine_voice(
+                    tip, args.engine, args.voice)
                 if args.download_voices:
-                    model = download_voice(voice_id, args.cache)
-                    print(f"Voix {voice_id} dans le cache : {model}")
+                    if engine_name == "kokoro":
+                        model = download_kokoro(args.cache)
+                    else:
+                        model = download_voice(voice_id, args.cache)
+                    print(f"Modèle {engine_name}/{voice_id} dans le "
+                          f"cache : {model}")
                 length_scale = (
                     args.length_scale
                     if args.length_scale is not None
                     else default_length_scale(voice_id)
                 )
-                engine = PiperEngine(args.cache, length_scale=length_scale)
+                if engine_name == "kokoro":
+                    engine = KokoroEngine(args.cache, speed=args.speed)
+                else:
+                    engine = PiperEngine(args.cache,
+                                         length_scale=length_scale)
+                pause = args.pause
+                if pause is None:
+                    pause = (KOKORO_PAUSE_SECONDS if engine_name == "kokoro"
+                             else DEFAULT_PAUSE_SECONDS)
                 plan = build_narration(
                     tip, engine, voice_id, args.cache,
-                    pause_seconds=args.pause,
+                    pause_seconds=pause,
                     length_scale=length_scale,
+                    engine_name=engine_name,
+                    speed=args.speed,
                 )
             except TtsError as exc:
                 print(f"❌ {exc}", file=sys.stderr)
@@ -172,7 +210,15 @@ def main(argv: list[str] | None = None) -> int:
             )
             audio_path = build_timeline_wav(plan, out_dir / "voice.wav")
             primary, english = cues_from_plan(tip, plan)
-            print(f"Voix : {voice_id} (Piper, local)")
+            detail = (f"speed {args.speed}" if engine_name == "kokoro"
+                      else "local")
+            print(f"Voix : {voice_id} ({engine_name}, {detail})")
+            if not args.no_robot_check:
+                score_voice_track(
+                    audio_path,
+                    " ".join(s.spoken for s in plan.segments),
+                    tip.language,
+                    out_dir / "voice.robot.json")
 
         srt_paths = write_subtitles(tip, out_dir, primary, english)
         total = sum(f.duration for f in frames)

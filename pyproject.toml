@@ -10,9 +10,15 @@ requires-python = ">=3.11"
 dependencies = ["Pillow>=10"]
 
 [project.optional-dependencies]
-# Voix TTS locale (GPL-3.0-or-later) ; les voix ont leurs propres licences,
-# voir docs/architecture.md. Sans cet extra, utiliser render --no-voice.
+# Voix TTS locales ; licences des moteurs/voix dans docs/architecture.md.
+# Sans extra, utiliser render --no-voice.
+# tts = Piper (GPL-3.0-or-later), défaut français et option --engine piper.
 tts = ["piper-tts>=1.5,<2"]
+# kokoro = Kokoro-82M (Apache-2.0) via sherpa-onnx, défaut anglais
+# (af_heart lente) ; piper-tts fournit le phonémiseur espeak-ng de repli
+# (piper_phonemize, voie du casting, n'est pas publié sur PyPI : s'il est
+# installé, il est préféré).
+kokoro = ["sherpa-onnx>=1.10", "piper-tts>=1.5,<2"]
 
 [project.scripts]
 geoguessr-tips = "geoguessr_tips.cli:main"

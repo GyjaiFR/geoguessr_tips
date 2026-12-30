@@ -72,7 +72,10 @@ class TestVoiceRegistry(unittest.TestCase):
         fr = data.find("regions-france-phone-area-codes")
         en = data.find("two-countries-spain-portugal-street-signs")
         self.assertEqual(resolve_voice_id(fr), "fr_FR-siwis-medium")
-        self.assertEqual(resolve_voice_id(en), "en_US-ljspeech-medium")
+        # Défaut anglais depuis le casting : Kokoro af_heart (lente).
+        self.assertEqual(resolve_voice_id(en), "af_heart")
+        self.assertEqual(resolve_voice_id(en, engine="piper"),
+                         "en_US-ljspeech-medium")
         self.assertEqual(resolve_voice_id(en, "custom-voice"), "custom-voice")
 
 

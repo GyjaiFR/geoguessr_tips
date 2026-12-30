@@ -11,7 +11,7 @@ des visuels graphiques originaux.
 ## Pipeline
 
 ```
-data/tips.json ──► validation ──► voix off par scène (Piper, local)
+data/tips.json ──► validation ──► voix off par scène (Kokoro EN / Piper FR, local)
                                         │  durées calées sur l'audio réel
                     images sourcées ────┤ (cache local, téléchargement explicite)
                     visuels originaux ──┤
@@ -62,15 +62,35 @@ data/tips.json ──► validation ──► voix off par scène (Piper, local)
     (avant/arrière), plaques de rue CALLE/RUA et écran partagé en secours
     si les photos sourcées ne sont pas dans le cache (la photo reste
     prioritaire quand elle y est).
-- **Voix TTS** (`tts.py`) : synthèse locale Piper, un segment parlé par
-  scène + récap + CTA, cache audio par hash texte+voix dans
+- **Voix TTS** (`tts.py`) : synthèse locale, un segment parlé par scène +
+  récap + CTA, cache audio par hash moteur+texte+voix+vitesse dans
   `cache/tts/audio/`, durées de frames calées sur l'audio réel + pause de
-  respiration (0,35 s par défaut), piste voix complète assemblée en WAV
-  44,1 kHz (`voice.wav` dans le dossier de sortie). Le texte parlé est
-  adapté pour la prononciation (mots étrangers type calle/saída, indicatifs
-  français épelés « zéro quatre », GeoGuessr → « Geo Guesser ») sans
-  modifier le texte éditorial des sous-titres. Voir « Choix du moteur TTS »
-  ci-dessous pour les licences.
+  respiration (0,5 s Kokoro / 0,35 s Piper par défaut), piste voix
+  complète assemblée en WAV 44,1 kHz (`voice.wav`). Moteur par défaut
+  depuis le casting du 2026-12-30 : **Kokoro-82M `af_heart` lente**
+  (`speed` 0,85) en anglais — modèle ONNX `kokoro-multi-lang-v1_0` via
+  sherpa-onnx, phonémisation espeak via `piper_phonemize` (repli :
+  phonémiseur espeak-ng de piper-tts, `piper_phonemize` n'étant pas sur
+  PyPI), phrases synthétisées séparément avec pauses explicites de
+  0,4–0,6 s aux ponctuations, normalisation crête −1 dB, mots étrangers
+  laissés tels quels. **Piper** reste l'option `--engine piper` et le
+  défaut français (aucune voix FR retenue au casting, à recaster) ; son
+  texte parlé garde les réécritures de prononciation (calle → « cah-yeh »,
+  indicatifs français épelés « zéro quatre », GeoGuessr → « Geo
+  Guesser ») sans modifier les sous-titres. Modèles en cache non commité
+  (`cache/tts/kokoro/` ~350 Mo, `cache/tts/voices/` ; l'ancien cache
+  `cache/casting/kokoro-multi-lang-v1_0/` est reconnu), téléchargement
+  explicite via `--download-voices`, erreur explicite si absent. Voir
+  « Choix du moteur TTS » ci-dessous pour les licences.
+- **Validation robot optionnelle** (`robot.py`) : après génération de la
+  piste voix, si le vérificateur du projet transverse atelier-commun est
+  disponible (découverte : `ATELIER_COMMUN_CMD`, `ATELIER_COMMUN_HOME`,
+  `~/workspace/atelier-commun`, PATH ; import Python
+  `atelier_commun.score_voice(audio, texte, langue)` ou CLI
+  `atelier-commun robot-check --audio … --text … --language …` imprimant
+  un JSON), la piste est scorée, le score affiché et le JSON enregistré
+  dans `output/<tip-id>/voice.robot.json`. Absent ou en erreur : message
+  clair, rendu inchangé. `--no-robot-check` pour sauter.
 - **Sous-titres synchronisés** (`subtitles.py` + `render.py`) : en mode
   voix, le gros texte de voix off est remplacé par un bandeau sous-titre
   sous la zone image, synchronisé scène par scène (anglais pour le format
@@ -82,9 +102,10 @@ data/tips.json ──► validation ──► voix off par scène (Piper, local)
   piste voix, ou piste silencieuse en `--no-voice`, faststart).
 - **CLI** (`cli.py`) : `list`, `validate`, `render <tip-id>`
   (`--frames-only`, `--download-images` et `--download-voices` explicites,
-  `--no-voice`, `--voice`, `--length-scale`, `--pause`, `--out`, `--cache`),
-  `attributions <tip-id>` (description prête à publier avec crédits images
-  et voix).
+  `--no-voice`, `--engine kokoro|piper`, `--voice`, `--speed` Kokoro,
+  `--length-scale` Piper, `--pause`, `--no-robot-check`, `--out`,
+  `--cache`), `attributions <tip-id>` (`--engine`/`--voice`, description
+  prête à publier avec crédits images et voix).
 - **Tests** (`tests/`) : validation des 4 exemples réels, règles de langue
   et de licence, durées, attributions, génération et dimensions de chaque
   graphique, surlignage progressif de la carte, repli schématique sans SVG,
@@ -101,15 +122,15 @@ ni vidéos, ni modèles.
 Critère n°1 : licence claire pour des vidéos monétisées, voix anglaise et
 française, reproductible en local.
 
-- **Piper** (retenu) : moteur local OHF-Voice/piper1-gpl, **GPL-3.0-or-later**
+- **Piper** (retenu en français et en option anglaise) : moteur local OHF-Voice/piper1-gpl, **GPL-3.0-or-later**
   (le code du moteur ; nos vidéos ne redistribuent pas le moteur). Les voix
   ont leurs propres conditions, héritées de leurs données d'entraînement
   **et** de la voix de base dont elles sont dérivées. Le projet publie une
   liste officielle des voix dont toute la chaîne permet l'usage commercial
   (`docs/COMMERCIAL_USE.md` du repo Piper) ; nos voix par défaut en viennent :
-  - anglais : `en_US-ljspeech-medium`, dataset **LJ Speech, domaine
-    public**, entraîné de zéro — aucune attribution requise (crédit donné
-    par transparence dans la description) ;
+  - anglais (option `--engine piper`) : `en_US-ljspeech-medium`, dataset
+    **LJ Speech, domaine public**, entraîné de zéro — aucune attribution
+    requise (crédit donné par transparence dans la description) ;
   - français : `fr_FR-siwis-medium`, dataset **SIWIS, CC BY 4.0**
     (Yamagishi et al., University of Edinburgh), dérivé de la base
     `hifi_tts_92` entraînée sur **Hi-Fi TTS (NVIDIA), CC BY 4.0** (lectrice
@@ -129,11 +150,18 @@ française, reproductible en local.
 - **edge-tts** (écarté) : aucun document Microsoft n'autorise explicitement
   l'usage commercial de l'audio Edge Read Aloud dans des vidéos monétisées ;
   la licence du paquet ne couvre que son code, pas les voix Microsoft.
-- **Kokoro-82M** (alternative crédible, non retenue pour l'instant) : poids
-  Apache-2.0, voix anglaise de bonne qualité et une voix française
-  `ff_siwis` (même corpus SIWIS CC BY 4.0, attribution requise). Plus lourd
-  à installer/reproduire que Piper pour des voix off courtes ; à reconsidérer
-  si la qualité Piper ne suffit pas.
+- **Kokoro-82M** (retenu en anglais après casting à l'écoute le
+  2026-12-30, voix `af_heart` version lente `speed` 0,85) : poids et voix
+  **Apache-2.0** (hexgrad), attribution donnée par transparence dans la
+  description via `attributions`. Une part de l'entraînement est de
+  l'audio synthétique de fournisseurs commerciaux ; leurs conditions
+  lient l'auteur du modèle, pas les utilisateurs des poids Apache-2.0.
+  La voix française `ff_siwis` (corpus SIWIS CC BY 4.0, attribution
+  requise si utilisée) n'a pas été retenue au casting — pas plus que les
+  autres voix françaises testées : le français reste sur Piper
+  `fr_FR-siwis-medium` pour l'instant, **à recaster**. Mise en œuvre :
+  export ONNX sherpa-onnx du modèle multi-langue (CPU, sans torch),
+  téléchargé explicitement depuis les releases sherpa-onnx.
 
 ## À venir (non implémenté)
 
