@@ -93,8 +93,9 @@ class TestKokoroProsody(unittest.TestCase):
         self.assertNotIn("cah-yeh", spoken_text(text, "en", engine="kokoro"))
         self.assertIn("cah-yeh", spoken_text(text, "en", engine="piper"))
 
-    def test_default_speed_is_slow_casting_version(self):
-        self.assertEqual(KOKORO_DEFAULT_SPEED, 0.85)
+    def test_default_speed_is_locked_casting_version(self):
+        # af_heart 0,90 verrouillée le 2026-12-30 (n°02 tour 3).
+        self.assertEqual(KOKORO_DEFAULT_SPEED, 0.90)
 
 
 def fake_modules(calls):
@@ -138,15 +139,16 @@ class TestKokoroEngineSimulated(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             cache = Path(tmp) / "cache"
             make_fake_model(cache)
-            engine = KokoroEngine(cache)  # speed 0,85 par défaut
+            engine = KokoroEngine(cache)  # speed 0,90 par défaut
             out = Path(tmp) / "out.wav"
             with mock.patch.dict(sys.modules, fake_modules(calls)):
                 duration = engine.synthesize(
-                    "Spain or Portugal? Spain.", "af_heart", out)
-            # 2 phrases de 0,1 s + pause 0,6 s après la question.
+                    "Spain or Portugal? Spain.", "af_heart", out,
+                    pauses=[0.6, 0.0])
+            # 2 phrases de 0,1 s + pause planifiée 0,6 s.
             self.assertAlmostEqual(duration, 0.8, delta=0.01)
             self.assertEqual([c[0] for c in calls], [3, 3])  # sid af_heart
-            self.assertEqual([c[1] for c in calls], [0.85, 0.85])
+            self.assertEqual([c[1] for c in calls], [0.90, 0.90])
             self.assertTrue(all(c[2] for c in calls))  # codepoints remplis
             with wave.open(str(out), "rb") as wav:
                 self.assertEqual(wav.getframerate(), 24000)

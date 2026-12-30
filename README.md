@@ -99,7 +99,7 @@ geoguessr-tips validate             # schéma, formats, langues, licences images
 geoguessr-tips render <tip-id>      # frames + voix + sous-titres + MP4 dans output/<tip-id>/
 geoguessr-tips render <tip-id> --download-voices   # télécharge le modèle de voix dans cache/ (explicite, 1re fois)
 geoguessr-tips render <tip-id> --engine piper      # forcer Piper (défaut : Kokoro EN / Piper FR)
-geoguessr-tips render <tip-id> --speed 0.85        # vitesse Kokoro (défaut : 0,85, version lente validée)
+geoguessr-tips render <tip-id> --speed 0.90        # vitesse Kokoro (défaut : 0,90, af_heart verrouillée)
 geoguessr-tips render <tip-id> --no-robot-check    # sans le score robot atelier-commun (optionnel)
 geoguessr-tips render <tip-id> --no-voice          # sans voix : durées estimées, audio silencieux
 geoguessr-tips render <tip-id> --frames-only
@@ -112,7 +112,9 @@ La voix est synthétisée en local (`src/geoguessr_tips/tts.py`), une scène
 sous-titres incrustés + fichiers `.srt` (et `.en.srt` pour le format
 régions) sont synchronisés dessus. Depuis le casting du 2026-12-30, la
 voix anglaise par défaut est **Kokoro-82M `af_heart` en version lente**
-(`speed` 0,85, phrases découpées avec pauses de 0,4–0,6 s, crête −1 dB ;
+(`speed` 0,90, clauses découpées avec pauses variées dans les plages
+  humaines — frontière de phrase 350–800 ms, interne 150–450 ms,
+  CV ≥ 0,30, graine stable par tip — crête −1 dB ;
 poids Apache-2.0, modèle ONNX via sherpa-onnx + phonémisation espeak).
 Aucune voix française n'ayant été retenue au casting, le français reste
 pour l'instant sur Piper `fr_FR-siwis-medium` (SIWIS + Hi-Fi TTS,

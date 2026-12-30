@@ -82,14 +82,19 @@ data/tips.json ──► validation ──► voix off par scène (Kokoro EN / P
 - **Voix TTS** (`tts.py`) : synthèse locale, un segment parlé par scène +
   récap + CTA, cache audio par hash moteur+texte+voix+vitesse dans
   `cache/tts/audio/`, durées de frames calées sur l'audio réel + pause de
-  respiration (0,5 s Kokoro / 0,35 s Piper par défaut), piste voix
+  respiration (pause de scène variée 350–850 ms par défaut), piste voix
   complète assemblée en WAV 44,1 kHz (`voice.wav`). Moteur par défaut
   depuis le casting du 2026-12-30 : **Kokoro-82M `af_heart` lente**
-  (`speed` 0,85) en anglais — modèle ONNX `kokoro-multi-lang-v1_0` via
+  (`speed` 0,90, verrouillée après casting en trois tours) en anglais — modèle ONNX `kokoro-multi-lang-v1_0` via
   sherpa-onnx, phonémisation espeak via `piper_phonemize` (repli :
   phonémiseur espeak-ng de piper-tts, `piper_phonemize` n'étant pas sur
-  PyPI), phrases synthétisées séparément avec pauses explicites de
-  0,4–0,6 s aux ponctuations, normalisation crête −1 dB, mots étrangers
+  PyPI), clauses synthétisées séparément avec pauses explicites
+  variées aux ponctuations (PausePolicy : durées déterministes par
+  graine de tip, log-normale stratifiée dans les plages humaines —
+  frontière de phrase médiane 350–800 ms, interne 150–450 ms,
+  avant indice 250–650 ms, scène 350–850 ms, CV cible ≥ 0,30 ;
+  --no-pause-variation / --pause-seed / --pause pour forcer),
+  normalisation crête −1 dB, mots étrangers
   laissés tels quels. **Piper** reste l'option `--engine piper` et le
   défaut français (aucune voix FR retenue au casting, à recaster) ; son
   texte parlé garde les réécritures de prononciation (calle → « cah-yeh »,
@@ -171,7 +176,7 @@ française, reproductible en local.
   l'usage commercial de l'audio Edge Read Aloud dans des vidéos monétisées ;
   la licence du paquet ne couvre que son code, pas les voix Microsoft.
 - **Kokoro-82M** (retenu en anglais après casting à l'écoute le
-  2026-12-30, voix `af_heart` version lente `speed` 0,85) : poids et voix
+  2026-12-30, voix `af_heart` `speed` 0,90 verrouillée) : poids et voix
   **Apache-2.0** (hexgrad), attribution donnée par transparence dans la
   description via `attributions`. Une part de l'entraînement est de
   l'audio synthétique de fournisseurs commerciaux ; leurs conditions

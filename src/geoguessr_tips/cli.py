@@ -16,9 +16,9 @@ from .subtitles import (
 )
 from .robot import score_voice_track
 from .tts import (
-    DEFAULT_PAUSE_SECONDS,
+    DEFAULT_PAUSE_POLICY,
     KOKORO_DEFAULT_SPEED,
-    KOKORO_PAUSE_SECONDS,
+    NO_PAUSE_VARIATION,
     KokoroEngine,
     PiperEngine,
     TtsError,
@@ -83,13 +83,22 @@ def build_parser() -> argparse.ArgumentParser:
                                "Piper ~60 Mo)")
     p_render.add_argument("--speed", type=float, default=KOKORO_DEFAULT_SPEED,
                           help="vitesse Kokoro (<1 plus lent ; défaut "
-                               "0.85, version lente validée au casting)")
+                               "0.90, af_heart verrouillée au casting)")
     p_render.add_argument("--length-scale", type=float, default=None,
                           help="vitesse de la voix Piper (>1 plus lent ; "
                                "défaut posé selon la voix)")
     p_render.add_argument("--pause", type=float, default=None,
-                          help="pause après chaque segment parlé, en "
-                               "secondes (défaut : 0.5 Kokoro, 0.35 Piper)")
+                          help="pause fixe après chaque segment parlé, "
+                               "en secondes (défaut : pauses variées "
+                               "dans les plages humaines)")
+    p_render.add_argument("--no-pause-variation", action="store_true",
+                          help="pauses fixes historiques au lieu des "
+                               "pauses variées (plages humaines, "
+                               "CV >= 0.30)")
+    p_render.add_argument("--pause-seed", default=None,
+                          help="graine des pauses variées "
+                               "(défaut : identifiant du tip, "
+                               "rendu reproductible)")
     p_render.add_argument("--no-robot-check", action="store_true",
                           help="ne pas scorer la piste voix avec le "
                                "vérificateur robot atelier-commun "
@@ -184,16 +193,16 @@ def main(argv: list[str] | None = None) -> int:
                 else:
                     engine = PiperEngine(args.cache,
                                          length_scale=length_scale)
-                pause = args.pause
-                if pause is None:
-                    pause = (KOKORO_PAUSE_SECONDS if engine_name == "kokoro"
-                             else DEFAULT_PAUSE_SECONDS)
                 plan = build_narration(
                     tip, engine, voice_id, args.cache,
-                    pause_seconds=pause,
+                    pause_seconds=args.pause,
                     length_scale=length_scale,
                     engine_name=engine_name,
                     speed=args.speed,
+                    pause_policy=(NO_PAUSE_VARIATION
+                                  if args.no_pause_variation
+                                  else DEFAULT_PAUSE_POLICY),
+                    pause_seed=args.pause_seed,
                 )
             except TtsError as exc:
                 print(f"❌ {exc}", file=sys.stderr)

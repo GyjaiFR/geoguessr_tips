@@ -2,13 +2,16 @@
 
 Moteur par défaut depuis le casting du 2026-12-30 : **Kokoro-82M**
 (hexgrad, poids et voix **Apache-2.0**), voix anglaise ``af_heart`` en
-version lente (``speed`` 0,85), choisie à l'écoute par Jean-Guy. Mise en
-œuvre identique à l'échantillon validé : modèle ONNX multi-langue
+version lente (``speed`` 0,90, verrouillée le 2026-12-30 après casting
+en trois tours et recalibration du vérificateur robot sur statistiques
+de parole humaine). Mise en œuvre : modèle ONNX multi-langue
 ``kokoro-multi-lang-v1_0`` exécuté par sherpa-onnx (CPU, sans torch),
 phonémisation espeak via ``piper_phonemize`` (repli : le phonémiseur
 espeak-ng de piper-tts, même bibliothèque, si ``piper_phonemize`` n'est
-pas installé — il n'est pas publié sur PyPI), phrases synthétisées
-séparément avec pauses explicites de 0,4–0,6 s aux ponctuations,
+pas installé — il n'est pas publié sur PyPI), phrases et clauses
+synthétisées séparément avec pauses explicites **variées** aux
+ponctuations (voir ``PausePolicy`` : durées déterministes tirées dans
+les plages humaines, CV cible ≥ 0,30),
 normalisation crête à −1 dB. Le modèle (~350 Mo) vit dans
 ``cache/tts/kokoro/`` (jamais commité) et n'est téléchargé que via
 ``--download-voices`` ; l'ancien cache de casting
@@ -52,6 +55,9 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
+import random
+import statistics
 import re
 import tarfile
 import urllib.request
@@ -68,12 +74,16 @@ _VOICE_PATTERN = re.compile(
     r"^(?P<family>[^-]+)_(?P<region>[^-]+)-(?P<name>[^-]+)-(?P<quality>.+)$"
 )
 
-# Pause de respiration après chaque segment parlé (scène, récap, CTA).
+# Pause de respiration après chaque segment parlé (scène, récap, CTA),
+# utilisée quand la variation des pauses est désactivée.
 DEFAULT_PAUSE_SECONDS = 0.35
-# Kokoro : pause après chaque segment (le casting validé enchaînait les
-# phrases avec 0,4–0,6 s ; 0,5 s entre segments, pauses internes idem).
 KOKORO_PAUSE_SECONDS = 0.5
-KOKORO_DEFAULT_SPEED = 0.85  # version « lente » retenue au casting
+# Voix anglaise verrouillée le 2026-12-30 : af_heart speed 0,90
+# (n°02 du casting tour 3, 98,5/100 au vérificateur recalibré sur
+# statistiques de parole humaine ; les blends kore/sky dépassaient la
+# variabilité F0 humaine et les deux voix très différentes essayées
+# ensuite n'ont pas été aimées).
+KOKORO_DEFAULT_SPEED = 0.90
 KOKORO_PEAK = 0.89  # normalisation crête −1 dB, comme l'échantillon
 KOKORO_MODEL_NAME = "kokoro-multi-lang-v1_0"
 KOKORO_MODEL_URL = (
@@ -386,9 +396,8 @@ def split_sentences(text: str) -> list[str]:
 
 
 def sentence_pause(sentence: str) -> float:
-    """Pause après une phrase, 0,4–0,6 s comme l'échantillon validé :
-    question/exclamation 0,6 s, phrase très courte (réponse) 0,45 s,
-    sinon 0,5 s."""
+    """Pause fixe historique (variation désactivée) : question/
+    exclamation 0,6 s, phrase très courte 0,45 s, sinon 0,5 s."""
     stripped = sentence.rstrip()
     if stripped.endswith(("?", "!")):
         return 0.6
@@ -398,12 +407,155 @@ def sentence_pause(sentence: str) -> float:
 
 
 # --------------------------------------------------------------------------
+# Variation des pauses pilotée par les statistiques de parole humaine
+# (rapport output/voice-casting-4/stats-parole-humaine.md, 2026-12-30) :
+# pause de frontière de phrase médiane 350–800 ms, pause interne
+# (virgule) 150–450 ms, CV des durées de pause >= 0,30 (distribution
+# humaine large et asymétrique, log-normale — Campione & Véronis 2002),
+# silence interne 8–18 %. Nos anciennes pauses quasi identiques
+# donnaient un CV ~0,05 : marqueur robotique classique.
+# --------------------------------------------------------------------------
+
+# Types de frontière après une clause parlée.
+PAUSE_KINDS = ("sentence", "question", "comma", "clue", "scene")
+
+
+@dataclass(frozen=True)
+class PausePolicy:
+    """Durées de pause variées, déterministes à graine égale.
+
+    Chaque type de frontière a une médiane et des bornes issues des
+    plages humaines ; les durées sont tirées en log-normale
+    (``sigma`` 0,45 → CV théorique ~0,47 avant bornage) par quantiles stratifiés
+    permutés par la graine : la distribution visée est obtenue même
+    sur le petit nombre de pauses d'une vidéo, sans dépasser les
+    bornes. ``enabled=False`` reproduit les pauses fixes historiques.
+    """
+
+    enabled: bool = True
+    sigma: float = 0.45
+    # kind -> (médiane, min, max) en secondes.
+    ranges: tuple = (
+        # Médianes dans le bas des plages humaines : sur une vidéo
+        # courte, clause + phrase + scène s'additionnent, et le ratio
+        # de silence total doit rester maîtrisé (cible 8–18 %).
+        ("sentence", 0.40, 0.35, 0.80),   # frontière de phrase
+        ("question", 0.45, 0.35, 0.85),   # question/exclamation, hook
+        ("comma", 0.14, 0.10, 0.30),      # pause interne
+        ("clue", 0.20, 0.14, 0.45),       # avant révélation / mot-clé
+        ("scene", 0.38, 0.28, 0.80),      # changement de scène/segment
+    )
+
+    def range_for(self, kind: str) -> tuple[float, float, float]:
+        for name, median, low, high in self.ranges:
+            if name == kind:
+                return median, low, high
+        raise ValueError(f"type de pause inconnu : {kind!r}")
+
+
+DEFAULT_PAUSE_POLICY = PausePolicy()
+NO_PAUSE_VARIATION = PausePolicy(enabled=False)
+
+
+def _seeded_rng(seed: str) -> random.Random:
+    digest = hashlib.sha256(seed.encode("utf-8")).digest()
+    return random.Random(int.from_bytes(digest[:8], "big"))
+
+
+def varied_pauses(kinds: list[str], seed: str,
+                  policy: PausePolicy = DEFAULT_PAUSE_POLICY
+                  ) -> list[float]:
+    """Une durée par frontière, déterministe pour (kinds, seed, policy).
+
+    Quantiles stratifiés de la log-normale par type de frontière,
+    permutés par la graine : reproductible, bornes respectées, CV
+    proche de la cible même sur quelques pauses.
+    """
+    if not policy.enabled:
+        fixed = {"sentence": 0.5, "question": 0.6, "comma": 0.25,
+                 "clue": 0.45, "scene": KOKORO_PAUSE_SECONDS}
+        return [fixed[kind] for kind in kinds]
+    rng = _seeded_rng(seed)
+    normal = statistics.NormalDist()
+    # Quantiles stratifiés sur l'ensemble des frontières (pas par
+    # type) : sur les ~20 pauses d'une vidéo, stratifier par type
+    # écraserait la dispersion (CV mesuré 0,26) ; la grille globale
+    # permutée par la graine garantit le CV cible tout en gardant
+    # médiane et bornes propres à chaque type.
+    offset = rng.random()
+    ranks = list(range(len(kinds)))
+    rng.shuffle(ranks)
+    result = []
+    for index, kind in enumerate(kinds):
+        median, low, high = policy.range_for(kind)
+        quantile = (ranks[index] + 0.5 + (offset - 0.5) * 0.6) / len(kinds)
+        quantile = min(0.98, max(0.02, quantile))
+        value = median * math.exp(policy.sigma * normal.inv_cdf(quantile))
+        result.append(round(min(high, max(low, value)), 3))
+    return result
+
+
+_CLAUSE_RE = re.compile(r"[^,;:]+[,;:]?|[^,;:]+$")
+
+
+def split_clauses(text: str) -> list[tuple[str, str | None]]:
+    """Découpe un texte parlé en clauses + type de frontière qui suit.
+
+    Frontières : ``question`` (?/!), ``sentence`` (.…), ``clue``
+    (virgule après une amorce courte type « Clue one, » ou avant une
+    révélation), ``comma`` (autre virgule/point-virgule). La dernière
+    clause a une frontière ``None`` (la pause de scène suit).
+    """
+    clauses: list[tuple[str, str | None]] = []
+    sentences = split_sentences(text) or [text]
+    for s_index, sentence in enumerate(sentences):
+        parts = [m.strip() for m in _CLAUSE_RE.findall(sentence)
+                 if m.strip()]
+        if not parts:
+            continue
+        for p_index, part in enumerate(parts):
+            last_part = p_index == len(parts) - 1
+            if last_part:
+                if s_index == len(sentences) - 1:
+                    kind = None
+                elif sentence.rstrip().endswith(("?", "!")):
+                    kind = "question"
+                else:
+                    kind = "sentence"
+            elif len(part.rstrip(",;:").split()) <= 3:
+                kind = "clue"
+            else:
+                kind = "comma"
+            clauses.append((part, kind))
+    return clauses
+
+
+def plan_clause_pauses(text: str, seed: str,
+                       policy: PausePolicy = DEFAULT_PAUSE_POLICY
+                       ) -> tuple[list[str], list[float]]:
+    """Clauses à synthétiser et pause après chacune (0 pour la dernière)."""
+    clauses = split_clauses(text)
+    kinds = [kind for _clause, kind in clauses if kind is not None]
+    durations = varied_pauses(kinds, seed, policy)
+    pauses: list[float] = []
+    iterator = iter(durations)
+    for _clause, kind in clauses:
+        pauses.append(next(iterator) if kind is not None else 0.0)
+    return [clause for clause, _kind in clauses], pauses
+
+
+# --------------------------------------------------------------------------
 # Moteur de synthèse (interface minimale, simulable dans les tests)
 # --------------------------------------------------------------------------
 
 class SpeechEngine(Protocol):
-    def synthesize(self, text: str, voice_id: str, out_path: Path) -> float:
-        """Écrit un WAV PCM 16 bits mono, retourne sa durée en secondes."""
+    def synthesize(self, text: str, voice_id: str, out_path: Path,
+                   pauses: list[float] | None = None) -> float:
+        """Écrit un WAV PCM 16 bits mono, retourne sa durée en secondes.
+
+        ``pauses`` : durées de silence après chaque clause (Kokoro) ;
+        les moteurs qui ne découpent pas en clauses l'ignorent.
+        """
         ...
 
 
@@ -441,7 +593,8 @@ class PiperEngine:
         self._voices[voice_id] = voice
         return voice
 
-    def synthesize(self, text: str, voice_id: str, out_path: Path) -> float:
+    def synthesize(self, text: str, voice_id: str, out_path: Path,
+                   pauses: list[float] | None = None) -> float:
         from piper_tts import SynthesisConfig
 
         voice = self._load(voice_id)
@@ -525,9 +678,10 @@ def _phonemize_espeak(text: str, espeak_voice: str) -> list[list[str]]:
 
 
 class KokoroEngine:
-    """Kokoro-82M ONNX via sherpa-onnx, prosodie du casting validé :
-    phrases synthétisées séparément, pauses explicites 0,4–0,6 s,
-    ``speed`` 0,85 par défaut (version lente), crête normalisée à −1 dB.
+    """Kokoro-82M ONNX via sherpa-onnx : clauses synthétisées
+    séparément, pauses explicites variées (``PausePolicy``, plages
+    humaines), ``speed`` 0,90 par défaut (af_heart verrouillée),
+    crête normalisée à −1 dB.
     """
 
     def __init__(self, cache_dir: Path,
@@ -568,7 +722,8 @@ class KokoroEngine:
         self._tts = sherpa_onnx.OfflineTts(config)
         return self._tts
 
-    def synthesize(self, text: str, voice_id: str, out_path: Path) -> float:
+    def synthesize(self, text: str, voice_id: str, out_path: Path,
+                   pauses: list[float] | None = None) -> float:
         import sherpa_onnx
 
         info = KOKORO_VOICES.get(voice_id)
@@ -579,9 +734,17 @@ class KokoroEngine:
         tts = self._load()
         sample_rate = tts.sample_rate
         samples: list[float] = []
-        sentences = split_sentences(text) or [text]
-        for index, sentence in enumerate(sentences):
-            phonemes = _phonemize_espeak(sentence, info.espeak_voice)
+        if pauses is None:
+            # Appel direct sans plan : pauses variées, graine = texte.
+            clauses, pauses = plan_clause_pauses(text, seed=text)
+        else:
+            clauses = [clause for clause, _kind in split_clauses(text)]
+            if len(pauses) != len(clauses):
+                raise TtsError(
+                    f"plan de pauses incohérent : {len(pauses)} pause(s) "
+                    f"pour {len(clauses)} clause(s)")
+        for index, clause in enumerate(clauses):
+            phonemes = _phonemize_espeak(clause, info.espeak_voice)
             gen = sherpa_onnx.GenerationConfig()
             gen.sid = info.sid
             gen.speed = self.speed
@@ -590,10 +753,20 @@ class KokoroEngine:
                 for sentence_phonemes in phonemes
             ]
             audio = tts.generate("", gen)
-            samples.extend(float(x) for x in audio.samples)
-            if index < len(sentences) - 1:
+            clause_samples = [float(x) for x in audio.samples]
+            # Rogner les silences de bord de chaque clause (le modèle en
+            # ajoute à chaque fragment) : la pause entendue doit être
+            # celle planifiée, pas planifiée + rembourrage du modèle.
+            audible = [i for i, x in enumerate(clause_samples)
+                       if abs(x) > 0.015]
+            if audible:
+                pad = round(sample_rate * 0.03)
+                clause_samples = clause_samples[
+                    max(0, audible[0] - pad):audible[-1] + 1 + pad]
+            samples.extend(clause_samples)
+            if pauses[index] > 0:
                 samples.extend(
-                    [0.0] * round(sample_rate * sentence_pause(sentence)))
+                    [0.0] * round(sample_rate * pauses[index]))
         # Fondu 10 ms aux extrémités + normalisation crête −1 dB (casting).
         fade = min(int(sample_rate * 0.01), len(samples) // 2)
         for i in range(fade):
@@ -628,6 +801,8 @@ class NarrationSegment:
     spoken: str = ""
     audio_path: Path | None = None
     audio_duration: float = 0.0
+    clause_pauses: list[float] = field(default_factory=list)
+    pause_duration: float = 0.0  # pause de scène après le segment
     frame_duration: float = 0.0
     start: float = 0.0
 
@@ -680,7 +855,8 @@ def segment_specs(tip: Tip) -> list[NarrationSegment]:
 
 def _audio_cache_path(cache_dir: Path, voice_id: str, spoken: str,
                       length_scale: float, engine: str = "piper",
-                      speed: float = KOKORO_DEFAULT_SPEED) -> Path:
+                      speed: float = KOKORO_DEFAULT_SPEED,
+                      pauses: list[float] | None = None) -> Path:
     payload = json.dumps(
         {
             "engine": engine,
@@ -690,7 +866,11 @@ def _audio_cache_path(cache_dir: Path, voice_id: str, spoken: str,
             "speed": speed if engine == "kokoro" else None,
             "sentence_silence": (
                 SENTENCE_SILENCE_SECONDS if engine == "piper" else None),
-            "prosody": "phrases+pauses-0.4-0.6" if engine == "kokoro" else None,
+            "prosody": ("clauses+pauses-variees-v1"
+                        if engine == "kokoro" else None),
+            "pauses": ([round(p, 3) for p in pauses]
+                       if engine == "kokoro" and pauses is not None
+                       else None),
         },
         ensure_ascii=False,
         sort_keys=True,
@@ -704,29 +884,60 @@ def build_narration(
     engine: SpeechEngine,
     voice_id: str,
     cache_dir: Path,
-    pause_seconds: float = DEFAULT_PAUSE_SECONDS,
+    pause_seconds: float | None = None,
     length_scale: float = 1.0,
     engine_name: str = "piper",
     speed: float = KOKORO_DEFAULT_SPEED,
+    pause_policy: PausePolicy = DEFAULT_PAUSE_POLICY,
+    pause_seed: str | None = None,
 ) -> NarrationPlan:
-    """Synthétise chaque segment (cache par hash) et cale les durées."""
+    """Synthétise chaque segment (cache par hash) et cale les durées.
+
+    Pauses : clauses internes et changements de scène tirés dans les
+    plages humaines (``PausePolicy``), graine stable par tip (défaut :
+    ``tip.id``) pour un rendu reproductible. ``pause_seconds`` explicite
+    force une pause de scène fixe ; ``pause_policy.enabled=False``
+    reproduit les pauses fixes historiques. Les durées de frames et
+    les sous-titres restent calés sur l'audio réel + pause du segment.
+    """
     plan = NarrationPlan(voice_id=voice_id, engine=engine_name,
                          segments=segment_specs(tip))
+    seed = pause_seed if pause_seed is not None else tip.id
+    scene_pauses = varied_pauses(
+        ["scene"] * len(plan.segments), f"{seed}:scenes", pause_policy)
     start = 0.0
-    for segment in plan.segments:
+    for index, segment in enumerate(plan.segments):
         segment.spoken = spoken_text(segment.text, tip.language,
                                      engine=engine_name)
+        pauses: list[float] | None = None
+        if engine_name == "kokoro":
+            _clauses, pauses = plan_clause_pauses(
+                segment.spoken, f"{seed}:{index}:{segment.kind}",
+                pause_policy)
+            segment.clause_pauses = pauses
         audio_path = _audio_cache_path(
             cache_dir, voice_id, segment.spoken, length_scale,
-            engine=engine_name, speed=speed
+            engine=engine_name, speed=speed, pauses=pauses
         )
         if audio_path.is_file():
             duration = wav_duration(audio_path)
         else:
-            duration = engine.synthesize(segment.spoken, voice_id, audio_path)
+            duration = engine.synthesize(segment.spoken, voice_id,
+                                         audio_path, pauses=pauses)
         segment.audio_path = audio_path
         segment.audio_duration = duration
-        segment.frame_duration = duration + pause_seconds
+        if pause_seconds is not None:
+            segment.pause_duration = pause_seconds
+        elif pause_policy.enabled:
+            segment.pause_duration = scene_pauses[index]
+            if index == len(plan.segments) - 1:
+                # Fin de vidéo : pas de longue respiration finale.
+                segment.pause_duration = min(segment.pause_duration, 0.30)
+        else:
+            segment.pause_duration = (
+                KOKORO_PAUSE_SECONDS if engine_name == "kokoro"
+                else DEFAULT_PAUSE_SECONDS)
+        segment.frame_duration = duration + segment.pause_duration
         segment.start = start
         start += segment.frame_duration
     return plan

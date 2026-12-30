@@ -39,7 +39,7 @@ class FakeEngine:
     def __init__(self):
         self.calls = []
 
-    def synthesize(self, text, voice_id, out_path):
+    def synthesize(self, text, voice_id, out_path, pauses=None):
         self.calls.append((text, voice_id))
         duration = 0.4 * len(text.split())
         rate = 22050
