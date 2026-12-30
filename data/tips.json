@@ -1,0 +1,220 @@
+{
+  "version": 1,
+  "description": "Base de tips GeoGuessr originaux. Textes rédigés par nous ; les sites de référence servent uniquement à apprendre et vérifier les faits. Images à sourcer nous-mêmes avec licence compatible avec la monétisation.",
+  "formats": {
+    "which_country": "Montrer un emplacement (vue 360 si possible), demander le pays, expliquer les indices. En anglais.",
+    "two_countries_mixed": "Enchaîner plusieurs localisations mélangées entre 2 pays proches, deviner à chaque fois. En anglais.",
+    "game_elements": "Tip ciblé sur un élément du jeu (bollards, lignes de route, sites/domaines, numéros...). En anglais.",
+    "regions": "Distinguer les régions d'un pays (téléphone, maisons, tuiles...). Dans la langue du pays si possible, sous-titres anglais."
+  },
+  "tips": [
+    {
+      "id": "which-country-japan-kei-plate",
+      "format": "which_country",
+      "status": "example_validated",
+      "language": "en",
+      "subtitle_language": null,
+      "countries": [
+        "JP"
+      ],
+      "category": "license_plate",
+      "title": "Which country is this? Japan",
+      "duration_seconds_target": 38,
+      "scenes": [
+        {
+          "timing": "0-3s",
+          "visual": "location_360",
+          "voiceover": "Which country is this? Three clues, one answer."
+        },
+        {
+          "timing": "3-15s",
+          "visual": "location_360",
+          "voiceover": "Clue one: traffic drives on the left. Clue two: the signs mix kanji and kana."
+        },
+        {
+          "timing": "15-28s",
+          "visual": "zoom_license_plate",
+          "voiceover": "Clue three: that small car has a yellow plate — in Japan, yellow plates are for tiny kei cars."
+        },
+        {
+          "timing": "28-38s",
+          "visual": "recap_card",
+          "voiceover": "Left-hand traffic + Japanese script + yellow kei plate = Japan."
+        }
+      ],
+      "recap": "Left-hand traffic + Japanese script + yellow kei plate = Japan.",
+      "cta": "One GeoGuessr tip a day — follow to get better.",
+      "images": {
+        "status": "to_source",
+        "needs": [
+          "vue 360 ou rue au Japon",
+          "gros plan plaque jaune kei car"
+        ],
+        "licence": "commercial_use_required"
+      },
+      "sources_consulted": [
+        "https://www.plonkit.net/guide",
+        "https://geotips.net/"
+      ]
+    },
+    {
+      "id": "two-countries-spain-portugal-street-signs",
+      "format": "two_countries_mixed",
+      "status": "example_validated",
+      "language": "en",
+      "subtitle_language": null,
+      "countries": [
+        "ES",
+        "PT"
+      ],
+      "category": "language_signs",
+      "title": "Spain or Portugal?",
+      "duration_seconds_target": 40,
+      "scenes": [
+        {
+          "timing": "hook",
+          "visual": "split_locations",
+          "voiceover": "Spain or Portugal? You have three seconds per street."
+        },
+        {
+          "timing": "location_1",
+          "visual": "street_sign_calle",
+          "voiceover": "\"Calle\" on the sign — that's Spanish. Spain.",
+          "answer": "ES"
+        },
+        {
+          "timing": "location_2",
+          "visual": "street_sign_rua",
+          "voiceover": "\"Rua\" — Portuguese. Portugal.",
+          "answer": "PT"
+        },
+        {
+          "timing": "location_3",
+          "visual": "sign_salida",
+          "voiceover": "\"Salida\" means exit in Spanish. Spain again.",
+          "answer": "ES"
+        },
+        {
+          "timing": "location_4",
+          "visual": "sign_saida",
+          "voiceover": "\"Saída\" with an accent on the i — Portuguese. Portugal.",
+          "answer": "PT"
+        }
+      ],
+      "recap": "Calle / salida = Spain. Rua / saída = Portugal. The street sign gives it away.",
+      "cta": "One GeoGuessr tip a day — follow to get better.",
+      "images": {
+        "status": "to_source",
+        "needs": [
+          "panneau calle Espagne",
+          "panneau rua Portugal",
+          "panneau salida",
+          "panneau saída"
+        ],
+        "licence": "commercial_use_required"
+      },
+      "sources_consulted": [
+        "https://www.plonkit.net/guide",
+        "https://geotips.net/"
+      ]
+    },
+    {
+      "id": "game-elements-yellow-plates-netherlands-uk",
+      "format": "game_elements",
+      "status": "example_validated",
+      "language": "en",
+      "subtitle_language": null,
+      "countries": [
+        "NL",
+        "GB"
+      ],
+      "category": "license_plate",
+      "title": "Yellow license plates: Netherlands vs UK",
+      "duration_seconds_target": 35,
+      "scenes": [
+        {
+          "timing": "hook",
+          "visual": "yellow_plate_closeup",
+          "voiceover": "A yellow license plate can tell you the country."
+        },
+        {
+          "timing": "clue_1",
+          "visual": "car_front_and_back_netherlands",
+          "voiceover": "Yellow plate at the front AND the back? Think Netherlands."
+        },
+        {
+          "timing": "clue_2",
+          "visual": "car_front_white_back_yellow_uk",
+          "voiceover": "White plate at the front, yellow only at the back? That's the UK."
+        },
+        {
+          "timing": "twist",
+          "visual": "comparison_card",
+          "voiceover": "Same colour, different position — and two different countries."
+        }
+      ],
+      "recap": "Front and back yellow = Netherlands. Back only = UK.",
+      "cta": "One GeoGuessr tip a day — follow to get better.",
+      "images": {
+        "status": "to_source",
+        "needs": [
+          "voiture plaques jaunes avant/arrière Pays-Bas",
+          "voiture plaque avant blanche arrière jaune Royaume-Uni"
+        ],
+        "licence": "commercial_use_required"
+      },
+      "sources_consulted": [
+        "https://www.plonkit.net/guide",
+        "https://geotips.net/"
+      ]
+    },
+    {
+      "id": "regions-france-phone-area-codes",
+      "format": "regions",
+      "status": "example_validated",
+      "language": "fr",
+      "subtitle_language": "en",
+      "countries": [
+        "FR"
+      ],
+      "category": "phone_numbers",
+      "title": "Les indicatifs téléphoniques en France",
+      "duration_seconds_target": 40,
+      "scenes": [
+        {
+          "timing": "hook",
+          "visual": "shop_sign_phone_number",
+          "voiceover": "Tu vois un numéro de fixe sur une enseigne ? Son début te place sur la carte.",
+          "subtitle_en": "A landline number on a shop sign can place you on the map."
+        },
+        {
+          "timing": "clue_1",
+          "visual": "france_map_01_02_03",
+          "voiceover": "01 : Paris et l'Île-de-France. 02 : le nord-ouest. 03 : le nord-est.",
+          "subtitle_en": "01 is Paris area, 02 the north-west, 03 the north-east."
+        },
+        {
+          "timing": "clue_2",
+          "visual": "france_map_04_05",
+          "voiceover": "04 : le sud-est. 05 : le sud-ouest.",
+          "subtitle_en": "04 is the south-east, 05 the south-west."
+        }
+      ],
+      "recap": "Un simple numéro, et tu sais déjà dans quel quart du pays tu es.",
+      "recap_subtitle_en": "One number, and you already know which quarter of the country you're in.",
+      "cta": "Un tip GeoGuessr par jour, abonne-toi pour progresser.",
+      "images": {
+        "status": "to_source",
+        "needs": [
+          "enseigne avec numéro de fixe en France",
+          "carte de France libre de droits à annoter 01-05"
+        ],
+        "licence": "commercial_use_required"
+      },
+      "sources_consulted": [
+        "https://www.plonkit.net/guide",
+        "https://geotips.net/"
+      ]
+    }
+  ]
+}
