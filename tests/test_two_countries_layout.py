@@ -11,7 +11,13 @@ from PIL import Image
 
 from geoguessr_tips.graphics import flag_image
 from geoguessr_tips.models import build_description, load_tips, validate
-from geoguessr_tips.render import render_frames, render_recap_frame
+from geoguessr_tips.render import (
+    BACKGROUND_VARIANTS,
+    _sticker,
+    render_frames,
+    render_recap_frame,
+    render_scene_frame,
+)
 from geoguessr_tips.tts import segment_specs
 
 DATA = Path(__file__).resolve().parents[1] / "data"
@@ -76,11 +82,11 @@ class TestTwoCountriesLayout(unittest.TestCase):
                 self.tip, 8, index=7, subtitle_text="Tip two",
                 voiced=True, cache_dir=Path(tmp), recap_step=1).convert("RGB")
         self.assertEqual(step0.size, (1080, 1920))
-        row1, row2 = 710 + 89, 902 + 89  # centres verticaux des lignes
-        self.assertEqual(step0.getpixel((90, row1)), (255, 205, 40))
-        self.assertEqual(step0.getpixel((90, row2)), (255, 255, 255))
-        self.assertEqual(step1.getpixel((90, row1)), (255, 255, 255))
-        self.assertEqual(step1.getpixel((90, row2)), (255, 205, 40))
+        row1, row2 = 694 + 135, 978 + 135  # centres verticaux des lignes
+        self.assertEqual(step0.getpixel((60, row1)), (255, 205, 40))
+        self.assertEqual(step0.getpixel((60, row2)), (255, 255, 255))
+        self.assertEqual(step1.getpixel((60, row1)), (255, 255, 255))
+        self.assertEqual(step1.getpixel((60, row2)), (255, 205, 40))
 
     def test_official_flag_rasterized_4x3_without_black_padding(self):
         # Régression : l'ancien scale ffmpeg laissait des bandes
@@ -98,6 +104,27 @@ class TestTwoCountriesLayout(unittest.TestCase):
         self.assertGreater(flag.getpixel((84, 8))[0], 150)   # rouge, pas noir
         self.assertGreater(flag.getpixel((84, 63))[1], 150)  # jaune central
         self.assertGreater(flag.getpixel((84, 118))[0], 150)
+
+
+    def test_background_variants_render(self):
+        scene = [sc for sc in self.tip.scenes
+                 if sc.visual == "sign_saida"][0]
+        images = [render_scene_frame(
+            self.tip, scene, 5, 8, Path("cache"), voiced=True,
+            background_variant=variant) for variant in BACKGROUND_VARIANTS]
+        for image in images:
+            self.assertEqual(image.size, (1080, 1920))
+        self.assertNotEqual(list(images[0].getdata()),
+                            list(images[1].getdata()))
+        self.assertNotEqual(list(images[0].getdata()),
+                            list(images[2].getdata()))
+
+    def test_sticker_contains_whole_photo(self):
+        # Photo paysage : contenue entière, jamais rognée en hauteur.
+        source = Image.new("RGB", (960, 574), (200, 30, 30))
+        sticker = _sticker(source, angle=0)
+        self.assertLessEqual(sticker.width, 560)
+        self.assertLess(sticker.height, sticker.width)
 
 
 if __name__ == "__main__":

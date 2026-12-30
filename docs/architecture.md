@@ -96,9 +96,15 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
 - **Rendu frames** (`render.py`) : frames verticales 1080×1920, fond
   coloré par format, titre, voix off en texte lisible, sous-titre anglais
   quand présent. Format deux pays (`recap_table`, 1 à 3 catégories) :
-  mise en page deux colonnes tout le long (pays 1 à gauche, pays 2 à
-  droite, en-tête de catégorie « TIP n · … », drapeaux officiels en tête
-  de colonne), chaque indice en cliché/sticker incliné — vraie photo du
+  fond propre au format (carte stylisée discrète, route en pointillés,
+  logo deux pins de la chaîne ; variantes dégradé/logo en maquettes
+  comparables dans `output/layout-maquettes/`), haut en
+  « drapeau + nom VS nom + drapeau », progression des tips visible
+  (« TIP n/N » + segments), mise en page deux colonnes tout le long
+  occupant la hauteur utile (pays 1 à gauche, pays 2 à droite, en-tête
+  de catégorie « TIP n · … », drapeaux officiels en tête de colonne,
+  photos agrandies contenues entières, jamais rognées), chaque indice
+  en cliché/sticker incliné — vraie photo du
   cache si disponible, sinon carte graphique — avec mini-animation
   pop/flash à l'annonce, l'autre côté restant visible une fois révélé ;
   conclusion en tableau récapitulatif complet dès le départ (ligne par
@@ -127,10 +133,13 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
     pays. Deux colonnes de drapeaux officiels 4:3 (jamais déformés)
     défilent vite avec traînée de vitesse, sans cage ni bordure autour,
     décélèrent (ease-out cubique sur ~80 % de la scène) et s'arrêtent sur
-    les deux pays du tip, « VS » central en pop et noms des pays. Générique : pilotée par `countries` du tip, réutilisable pour
+    les deux pays du tip, trois drapeaux visibles à l'arrêt de chaque
+    côté (précédent / choisi au centre / suivant), « VS » central en pop
+    et noms des pays. Générique : pilotée par `countries` du tip, réutilisable pour
     les futures paires (France/Belgique, Pays-Bas/Belgique, baltes…).
   - Panneaux d'autoroute **SALIDA** (Espagne) / **SAÍDA** (Portugal),
-    accent du Í en jaune, cerclé, avec pastille zoom.
+    accent du Í en jaune, cerclé, avec pastille zoom ; aucun petit texte
+    pays/légende sur la carte (en-tête et colonnes le disent déjà).
   - **Enseigne fictive** française (« Boulangerie du Soleil », nom inventé)
     portant le numéro manifestement fictif « 04 00 00 00 00 », indicatif
     mis en évidence.

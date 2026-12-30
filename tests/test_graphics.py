@@ -50,6 +50,15 @@ class TestGraphicsGeneration(unittest.TestCase):
             _different_pixels(salida_sign(SIZE), saida_sign(SIZE)), 1000
         )
 
+    def test_exit_signs_have_no_small_blue_text(self):
+        # L'ancien petit texte bleu (pays/légende) a disparu : en-tête
+        # et colonnes de la vidéo le disent déjà.
+        for maker in (salida_sign, saida_sign):
+            image = maker(SIZE)
+            colors = set(image.getdata())
+            self.assertNotIn((20, 52, 96), colors, maker.__name__)
+            self.assertNotIn((190, 220, 255), colors, maker.__name__)
+
     def test_france_map_highlight_changes_by_scene(self):
         north = france_map(SIZE, {"01", "02", "03"})
         south = france_map(SIZE, {"04", "05"})

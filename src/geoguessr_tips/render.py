@@ -18,9 +18,12 @@ elle se déploie en sous-frames à ``ROULETTE_FPS`` images/seconde sur toute
 sa durée (audio ou estimée), drapeaux défilant puis s'arrêtant sur les
 deux pays du tip avec un « VS » central.
 
-Format deux pays (``recap_table`` présent) : mise en page deux colonnes
-tout le long — colonne gauche pays 1, colonne droite pays 2, en-tête de
-catégorie en haut, drapeaux officiels en tête de colonne. Chaque indice
+Format deux pays (``recap_table`` présent) : fond propre au format
+(carte stylisée discrète + deux pins, logo de chaîne), haut en
+« drapeau + nom VS nom + drapeau », progression des tips visible
+(Tip n/N + segments), mise en page deux colonnes occupant la hauteur
+utile — colonne gauche pays 1, colonne droite pays 2, en-tête de
+catégorie, drapeaux officiels en tête de colonne, photos agrandies. Chaque indice
 est un cliché/sticker incliné (vraie photo du cache si disponible, sinon
 carte graphique) qui apparaît en mini-animation pop/flash quand il est
 annoncé ; l'autre côté reste visible une fois révélé. La conclusion est
@@ -31,6 +34,7 @@ voix parle (pas de remplissage progressif ni de points d'attente).
 
 from __future__ import annotations
 
+import math
 import textwrap
 import urllib.request
 from dataclasses import dataclass
@@ -228,9 +232,172 @@ def _placeholder(draw, box, visual: str, accent):
         y += 56
 
 
-def _base_frame(tip: Tip, index_label: str) -> tuple[Image.Image, ImageDraw.ImageDraw, tuple]:
+BACKGROUND_VARIANTS = ("map_pins", "gradient_pins", "clean_logo")
+DEFAULT_BACKGROUND = "map_pins"
+
+
+def _is_two_countries(tip: Tip) -> bool:
+    return tip.format == "two_countries_mixed" and bool(tip.recap_table)
+
+
+def _draw_pin(draw, cx: float, cy: float, size: float, color,
+              hole=(255, 255, 255, 255)) -> None:
+    """Pin de carte stylisé : tête ronde + pointe, trou central."""
+    r = size / 2
+    draw.polygon([(cx - r * 0.72, cy + r * 0.55),
+                  (cx + r * 0.72, cy + r * 0.55),
+                  (cx, cy + size * 0.95)], fill=color)
+    draw.ellipse([cx - r, cy - r, cx + r, cy + r], fill=color)
+    hr = r * 0.42
+    draw.ellipse([cx - hr, cy - hr, cx + hr, cy + hr], fill=hole)
+
+
+def _draw_logo(image: Image.Image, x: int, y: int, size: int = 72,
+               alpha: int = 255) -> None:
+    """Logo de chaîne : deux pins qui se croisent (jaune / turquoise)."""
+    overlay = Image.new("RGBA", (size * 2, size * 2), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+    _draw_pin(draw, size * 0.72, size * 0.72, size * 0.92,
+              (64, 196, 190, alpha))
+    _draw_pin(draw, size * 1.28, size * 0.72, size * 0.92,
+              (255, 205, 40, alpha))
+    image.paste(overlay, (x, y), overlay)
+
+
+def _two_countries_background(variant: str = DEFAULT_BACKGROUND) -> Image.Image:
+    """Fond propre au format deux pays, discret sous le contenu.
+
+    Trois variantes comparables (maquettes) : ``map_pins`` carte
+    stylisée + route en pointillés + pins, ``gradient_pins`` dégradé
+    prune→bleu nuit + pins, ``clean_logo`` fond uni + logo en filigrane.
+    """
+    if variant == "gradient_pins":
+        top, bottom = (96, 32, 66), (18, 38, 84)
+        image = Image.new("RGB", (WIDTH, HEIGHT), top)
+        draw = ImageDraw.Draw(image)
+        for y in range(HEIGHT):
+            t = y / HEIGHT
+            draw.line([(0, y), (WIDTH, y)],
+                      fill=tuple(round(top[i] + (bottom[i] - top[i]) * t)
+                                 for i in range(3)))
+    elif variant == "clean_logo":
+        image = Image.new("RGB", (WIDTH, HEIGHT), (64, 22, 54))
+        _draw_logo(image, WIDTH // 2 - 260, 1320, size=260, alpha=34)
+        draw = ImageDraw.Draw(image)
+        draw.polygon([(0, HEIGHT), (WIDTH, HEIGHT - 260), (WIDTH, HEIGHT)],
+                     fill=(74, 28, 62))
+        return image
+    else:  # map_pins, variante retenue
+        image = Image.new("RGB", (WIDTH, HEIGHT), (76, 26, 60))
+        overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(overlay)
+        for x in range(0, WIDTH + 1, 90):  # grille de carte
+            draw.line([(x, 0), (x, HEIGHT)], fill=(255, 255, 255, 20),
+                      width=2)
+        for y in range(0, HEIGHT + 1, 90):
+            draw.line([(0, y), (WIDTH, y)], fill=(255, 255, 255, 20),
+                      width=2)
+        for cx, cy, r in ((120, 1560, 300), (980, 420, 340),
+                          (900, 1720, 260), (80, 700, 220)):
+            for rr in (r, int(r * 0.72), int(r * 0.45)):
+                draw.ellipse([cx - rr, cy - rr, cx + rr, cy + rr],
+                             outline=(255, 255, 255, 30), width=3)
+        # Route en pointillés reliant deux pins discrets.
+        points = [(150 + i * 26, 1660 - int(150 * math.sin(i / 6.5)))
+                  for i in range(32)]
+        for i in range(0, len(points) - 1, 2):
+            draw.line([points[i], points[i + 1]],
+                      fill=(255, 205, 40, 90), width=6)
+        image.paste(overlay, (0, 0), overlay)
+        return image
+    overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+    for cx, cy, r in ((120, 1620, 280), (980, 360, 300)):
+        draw.ellipse([cx - r, cy - r, cx + r, cy + r],
+                     outline=(255, 255, 255, 28), width=3)
+    image.paste(overlay, (0, 0), overlay)
+    return image
+
+
+def _draw_matchup_header(image, tip: Tip, cache_dir: Path | None) -> None:
+    """Haut two-countries : drapeau + nom VS nom + drapeau."""
+    draw = ImageDraw.Draw(image)
+    y = 142
+    for side in range(2):
+        code = tip.countries[side]
+        name = country_name(code).upper()
+        size = 54
+        while size > 30 and draw.textlength(name, font=_font(size)) > 238:
+            size -= 4
+        font = _font(size)
+        flag = flag_image(code, 128, 96, cache_dir)
+        if side == 0:
+            image.paste(flag, (56, y), flag)
+            draw = ImageDraw.Draw(image)
+            draw.text((204, y + 48), name, font=font,
+                      fill=(255, 255, 255), anchor="lm")
+        else:
+            image.paste(flag, (WIDTH - 56 - 128, y), flag)
+            draw = ImageDraw.Draw(image)
+            draw.text((WIDTH - 204, y + 48), name, font=font,
+                      fill=(255, 255, 255), anchor="rm")
+    draw.ellipse([WIDTH // 2 - 44, y + 4, WIDTH // 2 + 44, y + 92],
+                 fill=(255, 205, 40))
+    draw.text((WIDTH // 2, y + 50), "VS", font=_font(42),
+              fill=(30, 22, 8), anchor="mm")
+
+
+def _draw_tip_progress(draw, tip: Tip, current: int, y: int = 404) -> None:
+    """Timeline des tips : « TIP n/N » + un segment par catégorie."""
+    total = len(tip.recap_table)
+    if not total:
+        return
+    label = f"TIP {current + 1}/{total}" if current >= 0 else f"{total} TIPS"
+    draw.text((56, y), label, font=_font(38),
+              fill=(255, 226, 150), anchor="lm")
+    x0, x1 = 300, WIDTH - 56
+    gap = 14
+    seg_w = (x1 - x0 - gap * (total - 1)) / total
+    for i in range(total):
+        x = x0 + i * (seg_w + gap)
+        fill = (255, 205, 40) if i <= current else (255, 255, 255)
+        if i > current:
+            fill = (150, 120, 140)
+        draw.rounded_rectangle([x, y - 11, x + seg_w, y + 11], radius=11,
+                               fill=fill)
+
+
+def _draw_footer(image, tip: Tip) -> None:
+    """Signature de chaîne en bas, pour ne pas laisser de zone vide."""
+    if not _is_two_countries(tip):
+        return
+    _draw_logo(image, WIDTH // 2 - 150, 1762, size=52, alpha=235)
+    draw = ImageDraw.Draw(image)
+    draw.text((WIDTH // 2 - 34, 1808), "DAILY GEOGUESSR TIPS",
+              font=_font(36), fill=(255, 226, 150), anchor="lm")
+
+
+def _base_frame(tip: Tip, index_label: str,
+                background_variant: str = DEFAULT_BACKGROUND,
+                show_matchup: bool = True,
+                cache_dir: Path | None = None
+                ) -> tuple[Image.Image, ImageDraw.ImageDraw, tuple]:
     bg = FORMAT_COLORS.get(tip.format, (30, 30, 30))
     accent = tuple(min(255, c + 90) for c in bg)
+    if _is_two_countries(tip):
+        image = _two_countries_background(background_variant)
+        draw = ImageDraw.Draw(image)
+        draw.rectangle([0, 0, WIDTH, 118], fill=(52, 18, 44))
+        _draw_logo(image, 36, 18, size=42)
+        draw = ImageDraw.Draw(image)
+        draw.text((150, 38), FORMAT_LABELS.get(tip.format, tip.format.upper()),
+                  font=_font(44), fill=(255, 255, 255))
+        draw.text((WIDTH - 56, 44), index_label, font=_font(38),
+                  fill=(255, 255, 255), anchor="ra")
+        if show_matchup and len(tip.countries) >= 2:
+            _draw_matchup_header(image, tip, cache_dir)
+            draw = ImageDraw.Draw(image)
+        return image, draw, accent
     image = Image.new("RGB", (WIDTH, HEIGHT), bg)
     draw = ImageDraw.Draw(image)
     # Bandeau format + progression
@@ -240,8 +407,8 @@ def _base_frame(tip: Tip, index_label: str) -> tuple[Image.Image, ImageDraw.Imag
     draw.text((WIDTH - MARGIN, 58), index_label, font=_font(42),
               fill=(255, 255, 255), anchor="ra")
     title_size = 64 if len(tip.title) <= 42 else 54
-    y = _draw_wrapped(draw, tip.title, _font(title_size), MARGIN, 200,
-                      WIDTH - 2 * MARGIN, (255, 255, 255))
+    _draw_wrapped(draw, tip.title, _font(title_size), MARGIN, 200,
+                  WIDTH - 2 * MARGIN, (255, 255, 255))
     return image, draw, accent
 
 
@@ -294,7 +461,9 @@ def _clue_position(tip: Tip, scene: Scene) -> tuple[int, int] | None:
 
 
 def _column_boxes() -> list[tuple[int, int, int, int]]:
-    return [(MARGIN, 430, 516, 1210), (564, 430, WIDTH - MARGIN, 1210)]
+    # Colonnes larges et hautes : la zone photos occupe la hauteur
+    # utile, plus de grande zone basse vide (retour Jean-Guy).
+    return [(36, 440, 528, 1345), (552, 440, WIDTH - 36, 1345)]
 
 
 def _draw_category_header(draw, tip: Tip, category: int, accent) -> None:
@@ -303,26 +472,27 @@ def _draw_category_header(draw, tip: Tip, category: int, accent) -> None:
     font = _font(54)
     width = draw.textlength(label, font=font) + 96
     x0 = (WIDTH - width) / 2
-    draw.rounded_rectangle([x0, 338, x0 + width, 428], radius=45,
+    draw.rounded_rectangle([x0, 262, x0 + width, 344], radius=41,
                            fill=(255, 205, 40))
-    draw.text((WIDTH // 2, 383), label, font=font, fill=(30, 22, 8),
+    draw.text((WIDTH // 2, 305), label, font=font, fill=(30, 22, 8),
               anchor="mm")
+    _draw_tip_progress(draw, tip, category, y=388)
 
 
 def _draw_column_header(image, draw, tip: Tip, side: int, box,
                         cache_dir: Path) -> None:
     code = tip.countries[side]
-    flag = flag_image(code, 168, 126, cache_dir)
+    flag = flag_image(code, 120, 90, cache_dir)
     cx = (box[0] + box[2]) // 2
-    image.paste(flag, (cx - 84, box[1] + 18), flag)
+    image.paste(flag, (cx - 60, box[1] + 16), flag)
     draw = ImageDraw.Draw(image)
     name = country_name(code).upper()
-    draw.text((cx, box[1] + 182), name,
-              font=_font(46 if len(name) <= 9 else 38),
+    draw.text((cx, box[1] + 140), name,
+              font=_font(44 if len(name) <= 9 else 36),
               fill=(255, 255, 255), anchor="mm")
 
 
-def _sticker(source: Image.Image, size=(392, 300), angle=-3.0,
+def _sticker(source: Image.Image, size=(416, 500), angle=-3.0,
              pop: float = 1.0) -> Image.Image:
     """Cliché/sticker : photo bordée de blanc, inclinée, ombre portée.
 
@@ -330,8 +500,10 @@ def _sticker(source: Image.Image, size=(392, 300), angle=-3.0,
     pose) ; le flash est dessiné par l'appelant.
     """
     scale = 0.55 + 0.55 * pop if pop < 0.8 else 1.10 - 0.10 * (pop - 0.8) / 0.2
-    w, h = round(size[0] * scale), round(size[1] * scale)
-    photo = _cover_crop(source, w, h)
+    # Contain, pas cover : le panneau entier reste lisible, jamais rogné.
+    fit = min(size[0] / source.width, size[1] / source.height) * scale
+    w, h = max(1, round(source.width * fit)), max(1, round(source.height * fit))
+    photo = source.convert("RGB").resize((w, h), Image.LANCZOS)
     border = 14
     card = Image.new("RGBA", (w + 2 * border, h + 2 * border),
                      (255, 255, 255, 255))
@@ -379,34 +551,34 @@ def _draw_two_countries_scene(image, tip: Tip, scene: Scene,
         revealed = col < side or col == side
         cx = (box[0] + box[2]) // 2
         if not revealed:
-            draw.text((cx, 880), "?", font=_font(150),
+            draw.text((cx, 900), "?", font=_font(170),
                       fill=(255, 255, 255, 120), anchor="mm")
             continue
         col_scene = clue_scenes[category * 2 + col]
         source = _scene_visual_image(tip, col_scene, cache_dir)
         if source is None:
-            _placeholder(draw, (box[0] + 24, 700, box[2] - 24, 1030),
+            _placeholder(draw, (box[0] + 24, 700, box[2] - 24, 1150),
                          col_scene.visual, accent)
             continue
         is_current = col == side
         sticker = _sticker(source, angle=-3.0 if col == 0 else 3.0,
                            pop=pop if is_current else 1.0)
         image.paste(sticker, (cx - sticker.width // 2,
-                              862 - sticker.height // 2), sticker)
+                              900 - sticker.height // 2), sticker)
         draw = ImageDraw.Draw(image)
         if is_current and pop < 1.0:
             # Flash d'apparition, s'estompe avec le pop.
-            flash = Image.new("RGBA", (box[2] - box[0], 520),
+            flash = Image.new("RGBA", (box[2] - box[0], 640),
                               (255, 255, 255, int(120 * (1 - pop))))
             image.paste(flash, (box[0], 620), flash)
             draw = ImageDraw.Draw(image)
         value = tip.recap_table[category].values[col]
-        font = _font(58)
-        chip_w = draw.textlength(value, font=font) + 72
-        draw.rounded_rectangle([cx - chip_w / 2, 1062, cx + chip_w / 2, 1152],
-                               radius=45, fill=(255, 205, 40)
+        font = _font(64)
+        chip_w = draw.textlength(value, font=font) + 80
+        draw.rounded_rectangle([cx - chip_w / 2, 1172, cx + chip_w / 2, 1272],
+                               radius=50, fill=(255, 205, 40)
                                if is_current else (255, 255, 255))
-        draw.text((cx, 1107), value, font=font, fill=(30, 22, 8),
+        draw.text((cx, 1224), value, font=font, fill=(30, 22, 8),
                   anchor="mm")
     return image
 
@@ -425,11 +597,12 @@ def _draw_recap_table(image, tip: Tip, cache_dir: Path,
     draw = ImageDraw.Draw(image)
     accent = tuple(min(255, c + 90)
                    for c in FORMAT_COLORS.get(tip.format, (30, 30, 30)))
-    x0, x1 = MARGIN, WIDTH - MARGIN
+    x0, x1 = 48, WIDTH - 48
     cat_w = 300
     col_w = (x1 - x0 - cat_w) // 2
-    header_h, row_h = 196, 178
-    y0 = 500
+    header_h = 210
+    row_h = 270 if len(tip.recap_table) <= 2 else 190
+    y0 = 470
     # En-tête : catégorie vide + drapeau et nom par pays.
     draw.rounded_rectangle([x0, y0, x1, y0 + header_h], radius=28,
                            fill=tuple(max(0, c - 18) for c in
@@ -438,11 +611,11 @@ def _draw_recap_table(image, tip: Tip, cache_dir: Path,
     for col in range(2):
         cx = x0 + cat_w + col * col_w + col_w // 2
         flag = flag_image(tip.countries[col], 144, 108, cache_dir)
-        image.paste(flag, (cx - 72, y0 + 14), flag)
+        image.paste(flag, (cx - 72, y0 + 18), flag)
         draw = ImageDraw.Draw(image)
         name = country_name(tip.countries[col]).upper()
-        draw.text((cx, y0 + 158), name,
-                  font=_font(40 if len(name) <= 9 else 32),
+        draw.text((cx, y0 + 168), name,
+                  font=_font(42 if len(name) <= 9 else 34),
                   fill=(255, 255, 255), anchor="mm")
     for i, row in enumerate(tip.recap_table):
         y = y0 + header_h + 14 + i * (row_h + 14)
@@ -452,32 +625,39 @@ def _draw_recap_table(image, tip: Tip, cache_dir: Path,
             fill=(255, 205, 40) if is_current else (255, 255, 255),
             outline=(255, 255, 255) if is_current else accent,
             width=8 if is_current else 4)
-        _draw_wrapped(draw, row.category, _font(42), x0 + 28, y + 34,
+        _draw_wrapped(draw, row.category, _font(46), x0 + 28, y + 40,
                       cat_w - 48, (30, 22, 8))
         for col in range(2):
             cx = x0 + cat_w + col * col_w + col_w // 2
             draw.text((cx, y + row_h // 2), row.values[col],
-                      font=_font(60), fill=(30, 22, 8), anchor="mm")
+                      font=_font(68), fill=(30, 22, 8), anchor="mm")
     return image
 
 def render_scene_frame(tip: Tip, scene: Scene, index: int, total: int,
                        cache_dir: Path, subtitle_text: str | None = None,
                        voiced: bool = False,
                        roulette_progress: float = 1.0,
-                       pop_progress: float = 1.0) -> Image.Image:
-    image, draw, accent = _base_frame(tip, f"{index}/{total}")
+                       pop_progress: float = 1.0,
+                       background_variant: str = DEFAULT_BACKGROUND
+                       ) -> Image.Image:
+    two = _is_two_countries(tip)
+    image, draw, accent = _base_frame(
+        tip, f"{index}/{total}", background_variant=background_variant,
+        show_matchup=scene.visual != ROULETTE_VISUAL, cache_dir=cache_dir)
     if _clue_position(tip, scene) is not None:
         _draw_two_countries_scene(image, tip, scene, cache_dir,
                                   pop=pop_progress)
         draw = ImageDraw.Draw(image)
         if voiced:
             _draw_subtitle_band(
-                draw, subtitle_text or scene.voiceover, accent, top=1260)
+                draw, subtitle_text or scene.voiceover, accent, top=1435)
         else:
-            _draw_wrapped(draw, scene.voiceover, _font(58), MARGIN, 1260,
+            _draw_wrapped(draw, scene.voiceover, _font(58), MARGIN, 1435,
                           WIDTH - 2 * MARGIN, (255, 255, 255))
+        _draw_footer(image, tip)
         return image
-    box = (MARGIN, 430, WIDTH - MARGIN, 1180)
+    box = (MARGIN, 300, WIDTH - MARGIN, 1050) if two else \
+        (MARGIN, 430, WIDTH - MARGIN, 1180)
     box_size = (box[2] - box[0], box[3] - box[1])
     graphic = None
     if scene.visual in FORCED_GRAPHIC_VISUALS:
@@ -515,9 +695,12 @@ def render_scene_frame(tip: Tip, scene: Scene, index: int, total: int,
                 fill=(255, 255, 255))
             draw.text((MARGIN + 110, 1248), scene.answer, font=_font(50),
                       fill=(30, 30, 30), anchor="mm")
+        if two:
+            _draw_tip_progress(draw, tip, -1, y=1140)
         _draw_subtitle_band(
             draw, subtitle_text or scene.voiceover, accent,
-            top=1330 if scene.answer else 1260)
+            top=1435 if two else (1330 if scene.answer else 1260))
+        _draw_footer(image, tip)
         return image
 
     y = _draw_wrapped(draw, scene.voiceover, _font(58), MARGIN, 1260,
@@ -538,36 +721,55 @@ def render_recap_frame(tip: Tip, total: int, index: int | None = None,
                        subtitle_text: str | None = None,
                        voiced: bool = False, segment: str = "recap",
                        cache_dir: Path | None = None,
-                       recap_step: int | None = None) -> Image.Image:
+                       recap_step: int | None = None,
+                       background_variant: str = DEFAULT_BACKGROUND
+                       ) -> Image.Image:
     """Frame récap/CTA. Deux pays : tableau complet dès le départ.
 
     ``recap_step`` = ligne dont la voix parle (0-based, surlignée) en
     mode voix ; None = tableau complet sans surlignage (sans voix).
     """
+    two = _is_two_countries(tip)
     image, draw, accent = _base_frame(
-        tip, f"{index if index is not None else total}/{total}")
+        tip, f"{index if index is not None else total}/{total}",
+        background_variant=background_variant, cache_dir=cache_dir)
     if voiced and segment == "cta":
-        draw.text((MARGIN, 470),
+        draw.text((MARGIN, 330 if two else 470),
                   "À TOI DE JOUER" if tip.language == "fr" else "YOUR TURN",
                   font=_font(52), fill=(255, 226, 150))
-        draw.rounded_rectangle([MARGIN, 620, WIDTH - MARGIN, 1020],
+        if two:
+            _draw_tip_progress(draw, tip, len(tip.recap_table) - 1, y=420)
+        card_y = 500 if two else 620
+        draw.rounded_rectangle([MARGIN, card_y, WIDTH - MARGIN, card_y + 620],
                                radius=36, fill=(255, 255, 255))
-        _draw_wrapped(draw, tip.cta, _font(68), MARGIN + 56, 700,
+        _draw_wrapped(draw, tip.cta, _font(68), MARGIN + 56, card_y + 90,
                       WIDTH - 2 * MARGIN - 112, (30, 30, 30))
+        if two:
+            _draw_logo(image, WIDTH // 2 - 110, 1240, size=110, alpha=235)
         if subtitle_text and subtitle_text != tip.cta:
-            _draw_subtitle_band(draw, subtitle_text, accent, top=1240)
+            _draw_subtitle_band(draw, subtitle_text, accent,
+                                top=1435 if two else 1240)
+        _draw_footer(image, tip)
         return image
-    draw.text((MARGIN, 420), "À RETENIR" if tip.language == "fr" else "REMEMBER",
+    draw.text((MARGIN, 300 if two else 420),
+              "À RETENIR" if tip.language == "fr" else "REMEMBER",
               font=_font(52), fill=(255, 226, 150))
+    if two:
+        _draw_tip_progress(
+            draw, tip,
+            recap_step if recap_step is not None
+            else len(tip.recap_table) - 1, y=388)
     if _two_countries_layout(tip):
         _draw_recap_table(image, tip, cache_dir or Path("cache"),
                           current=recap_step)
         draw = ImageDraw.Draw(image)
         if voiced:
             if subtitle_text:
-                _draw_subtitle_band(draw, subtitle_text, accent, top=1330)
+                _draw_subtitle_band(draw, subtitle_text, accent, top=1435)
+            _draw_footer(image, tip)
             return image
-        table_bottom = 500 + 196 + 14 + len(tip.recap_table) * (178 + 14)
+        row_h = 270 if len(tip.recap_table) <= 2 else 190
+        table_bottom = 470 + 210 + 14 + len(tip.recap_table) * (row_h + 14)
         y = max(table_bottom + 30, 1120)
         draw.rounded_rectangle([MARGIN, y, WIDTH - MARGIN, y + 240],
                                radius=36, fill=(255, 255, 255))

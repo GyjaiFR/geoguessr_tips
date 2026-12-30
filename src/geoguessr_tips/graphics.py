@@ -89,8 +89,11 @@ def _box(box) -> list[int]:
 # Panneaux d'autoroute SALIDA / SAÍDA
 # ---------------------------------------------------------------------------
 
-def _highway_sign(size, word: str, country: str, caption: str,
+def _highway_sign(size, word: str,
                   highlight_accent: bool = False) -> Image.Image:
+    # Pas de petit texte (pays/légende) sur la carte : l'en-tête de
+    # catégorie et les colonnes pays de la vidéo le disent déjà
+    # (retour Jean-Guy 2026-12-30).
     width, height = size
     image, draw = _canvas(size, (168, 205, 232))  # ciel
     # Sol / route
@@ -108,8 +111,6 @@ def _highway_sign(size, word: str, country: str, caption: str,
     panel = [58, 92, width - 58, 470]
     draw.rounded_rectangle(_box(panel), radius=_s(42), fill=(8, 74, 166),
                            outline=(255, 255, 255), width=_s(12))
-    draw.text((_s(width / 2), _s(152)), country, font=_font(44),
-              fill=(190, 220, 255), anchor="mm")
     # Mot, lettre par lettre pour pouvoir surligner le Í
     font = _font(158)
     widths = [draw.textlength(ch, font=font) / _SS for ch in word]
@@ -118,9 +119,9 @@ def _highway_sign(size, word: str, country: str, caption: str,
     accent_box = None
     for ch, ch_width in zip(word, widths):
         fill = (255, 205, 40) if (highlight_accent and ch == "Í") else (255, 255, 255)
-        draw.text((_s(x), _s(300)), ch, font=font, fill=fill, anchor="lm")
+        draw.text((_s(x), _s(255)), ch, font=font, fill=fill, anchor="lm")
         if highlight_accent and ch == "Í":
-            accent_box = (x - 14, 178, x + ch_width + 14, 292)
+            accent_box = (x - 14, 133, x + ch_width + 14, 247)
         x += ch_width
     if accent_box is not None:
         draw.ellipse(_box(accent_box), outline=(255, 205, 40), width=_s(9))
@@ -130,29 +131,23 @@ def _highway_sign(size, word: str, country: str, caption: str,
                      fill=(8, 74, 166), outline=(255, 205, 40), width=_s(8))
         draw.text((_s(cx), _s(cy + 6)), "Í", font=_font(92),
                   fill=(255, 205, 40), anchor="mm")
-        draw.line([_s(accent_box[2]), _s(250), _s(cx - r + 18), _s(cy - r + 26)],
+        draw.line([_s(accent_box[2]), _s(205), _s(cx - r + 18), _s(cy - r + 26)],
                   fill=(255, 205, 40), width=_s(7))
     # Flèche de sortie, dans le panneau sous le mot
-    ax, ay = width / 2, 414
+    ax, ay = width / 2, 392
     arrow = [(ax - 104, ay - 20), (ax + 34, ay - 20), (ax + 34, ay - 48),
              (ax + 128, ay), (ax + 34, ay + 48), (ax + 34, ay + 20),
              (ax - 104, ay + 20)]
     draw.polygon([(_s(x), _s(y)) for x, y in arrow], fill=(255, 255, 255))
-    # Légende à gauche, pour ne pas passer sous la pastille zoom du Í
-    draw.text((_s(58), _s(556)), caption, font=_font(40),
-              fill=(20, 52, 96), anchor="lm")
     return _finish(image, size)
 
 
 def salida_sign(size=(936, 750)) -> Image.Image:
-    return _highway_sign(size, "SALIDA", "ESPAÑA",
-                         "Spanish: no accent on the I")
+    return _highway_sign(size, "SALIDA")
 
 
 def saida_sign(size=(936, 750)) -> Image.Image:
-    return _highway_sign(size, "SAÍDA", "PORTUGAL",
-                         "Portuguese: accent on the Í!",
-                         highlight_accent=True)
+    return _highway_sign(size, "SAÍDA", highlight_accent=True)
 
 
 # ---------------------------------------------------------------------------
@@ -811,7 +806,11 @@ def _roulette_sequence(target: str, seed_offset: int) -> list[str]:
     pool = [c for c in _roulette_pool() if c != target]
     start = seed_offset % len(pool)
     rotated = pool[start:] + pool[:start]
-    return rotated[:13] + [target]
+    # Un drapeau après la cible : à l'arrêt, précédent / choisi /
+    # suivant sont visibles, le choisi au centre (retour Jean-Guy
+    # 2026-12-30 — sinon rien en dessous du drapeau choisi).
+    following = rotated[13] if len(rotated) > 13 else rotated[0]
+    return rotated[:13] + [target, following]
 
 
 def flag_roulette(size=(936, 750), left: str = "ES", right: str = "PT",
@@ -830,15 +829,19 @@ def flag_roulette(size=(936, 750), left: str = "ES", right: str = "PT",
     draw = ImageDraw.Draw(image)
     # Juste les drapeaux qui défilent : pas de cage, cadre, bordure,
     # repères ni ampoules autour (retour Jean-Guy 2026-12-30).
-    # Proportions flag-icons 4:3 respectées (320x240).
-    flag_w, flag_h, pitch = 320, 240, 272
-    center_y = 322
-    windows = [(36, 70, 428, 574), (508, 70, 900, 574)]
+    # Proportions flag-icons 4:3 respectées (272x204), taille choisie
+    # pour trois drapeaux entiers visibles à l'arrêt : précédent,
+    # choisi au centre, suivant en dessous.
+    flag_w, flag_h, pitch = 272, 204, 224
+    center_y = 330
+    windows = [(36, 0, 428, 662), (508, 0, 900, 662)]
     spin = min(1.0, progress / 0.80)
     eased = 1 - (1 - spin) ** 3  # rapide au début, décélère, s'arrête net
     sequences = [_roulette_sequence(left, 0), _roulette_sequence(right, 7)]
     for (x0, y0, x1, y1), sequence in zip(windows, sequences):
-        travel = (len(sequence) - 1) * pitch
+        # La cible est l'avant-dernier de la séquence (le dernier est
+        # le suivant, visible sous le choisi à l'arrêt).
+        travel = (len(sequence) - 2) * pitch
         offset = travel * eased
         flag_x = (x0 + x1) // 2 - flag_w // 2
         for index, code in enumerate(sequence):
@@ -876,7 +879,7 @@ def flag_roulette(size=(936, 750), left: str = "ES", right: str = "PT",
         for (x0, _y0, x1, _y1), code in zip(windows, (left, right)):
             name = _country_names().get(code, code).upper()
             font = _font(54 if len(name) <= 9 else 42)
-            draw.text((_s((x0 + x1) / 2), _s(668)), name, font=font,
+            draw.text((_s((x0 + x1) / 2), _s(704)), name, font=font,
                       fill=(255, 255, 255), anchor="mm")
     return _finish(image, size)
 

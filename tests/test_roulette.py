@@ -9,7 +9,12 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 from PIL import Image
 
-from geoguessr_tips.graphics import _flag_image, flag_roulette, make_graphic
+from geoguessr_tips.graphics import (
+    _flag_image,
+    _roulette_sequence,
+    flag_roulette,
+    make_graphic,
+)
 from geoguessr_tips.models import load_tips, validate
 from geoguessr_tips.render import ROULETTE_FPS, render_frames
 
@@ -47,9 +52,25 @@ class TestFlagRoulette(unittest.TestCase):
         # Juste les drapeaux qui défilent : les anciens emplacements du
         # cadre jaune, des repères et des ampoules restent au fond uni.
         image = flag_roulette(SIZE, "ES", "PT", progress=0.55).convert("RGBA")
-        for point in [(36, 322), (428, 322), (508, 322), (900, 322),
-                      (60, 44), (468, 44), (60, 600), (876, 600)]:
+        for point in [(36, 330), (428, 330), (508, 330), (900, 330),
+                      (60, 44), (468, 44), (876, 44)]:
             self.assertEqual(image.getpixel(point)[3], 0, point)  # transparent
+
+    def test_roulette_stops_with_three_flags_visible(self):
+        # Précédent / choisi au centre / suivant, des deux côtés :
+        # la séquence continue après la cible, et à l'arrêt les trois
+        # emplacements (centres 106, 330, 554) portent un drapeau.
+        for target, offset in (("ES", 0), ("PT", 7)):
+            sequence = _roulette_sequence(target, offset)
+            self.assertEqual(sequence[-2], target)
+            self.assertNotEqual(sequence[-1], target)
+            self.assertNotEqual(sequence[-3], target)
+        image = flag_roulette(SIZE, "ES", "PT", progress=1.0).convert("RGBA")
+        for center_x in (232, 704):
+            for center_y in (106, 330, 554):
+                self.assertGreater(
+                    image.getpixel((center_x, center_y))[3], 0,
+                    (center_x, center_y))
 
     def test_dispatch_uses_tip_countries(self):
         data = load_tips(DATA)
