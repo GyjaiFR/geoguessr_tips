@@ -134,6 +134,20 @@ class TestTwoCountriesLayout(unittest.TestCase):
         self.assertLess(bg.getpixel((122, 1677))[1], 80)
         self.assertLess(bg.getpixel((922, 1677))[0], 100)
 
+    def test_pins_yellow_coral_and_logo_watermark(self):
+        from geoguessr_tips.render import PIN_CORAL, PIN_YELLOW, _draw_logo
+        self.assertEqual(PIN_YELLOW, (255, 201, 40))
+        self.assertEqual(PIN_CORAL, (255, 107, 87))
+        img = Image.new("RGB", (300, 200), (0, 0, 0))
+        _draw_logo(img, 50, 20, size=80)
+        colors = set(img.getdata())
+        self.assertIn(PIN_YELLOW, colors)
+        self.assertIn(PIN_CORAL, colors)
+        # Fond par défaut = logo filigrane, différent du lat/long seul.
+        self.assertNotEqual(
+            list(_two_countries_background().getdata()),
+            list(_two_countries_background("globe_lat_long").getdata()))
+
     def test_sticker_contains_whole_photo(self):
         # Photo paysage : contenue entière, jamais rognée en hauteur.
         source = Image.new("RGB", (960, 574), (200, 30, 30))

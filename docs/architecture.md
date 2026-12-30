@@ -96,11 +96,10 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
 - **Rendu frames** (`render.py`) : frames verticales 1080×1920, fond
   coloré par format, titre, voix off en texte lisible, sous-titre anglais
   quand présent. Format deux pays (`recap_table`, 1 à 3 catégories) :
-  fond propre au format (globe latitudes/longitudes turquoise discret
-  en filigrane, sans planisphère en points — retour Jean-Guy
-  2026-12-30 ; le logo final ira en fond une fois le globe du logo
-  décidé ; variantes dégradé/logo en maquettes comparables dans
-  `output/layout-maquettes/`), deux pins en haut, signature
+  fond propre au format (logo final The Geo Meta en filigrane sur
+  globe latitudes/longitudes discret, sans planisphère en points ;
+  avatar source `data/common/branding/the-geo-meta-avatar.png`),
+  deux pins jaune/corail côte à côte en haut, signature
   « THE GEO META » en bas, haut en
   « drapeau + nom VS nom + drapeau », progression des tips visible
   (« TIP n/N » + segments), mise en page deux colonnes tout le long

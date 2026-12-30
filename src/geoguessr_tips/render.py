@@ -19,7 +19,7 @@ sa durée (audio ou estimée), drapeaux défilant puis s'arrêtant sur les
 deux pays du tip avec un « VS » central.
 
 Format deux pays (``recap_table`` présent) : fond propre au format
-(globe latitudes/longitudes discret en filigrane, deux pins en haut), haut en
+(logo final The Geo Meta en filigrane sur globe latitudes/longitudes discret, deux pins jaune/corail côte à côte en haut), haut en
 « drapeau + nom VS nom + drapeau », progression des tips visible
 (Tip n/N + segments), mise en page deux colonnes occupant la hauteur
 utile — colonne gauche pays 1, colonne droite pays 2, en-tête de
@@ -34,6 +34,8 @@ voix parle (pas de remplissage progressif ni de points d'attente).
 
 from __future__ import annotations
 
+import base64
+import io
 import math
 import textwrap
 import urllib.request
@@ -232,8 +234,13 @@ def _placeholder(draw, box, visual: str, accent):
         y += 56
 
 
-BACKGROUND_VARIANTS = ("globe_lat_long", "gradient_pins", "clean_logo")
-DEFAULT_BACKGROUND = "globe_lat_long"
+BACKGROUND_VARIANTS = ("logo_watermark", "globe_lat_long", "gradient_pins", "clean_logo")
+DEFAULT_BACKGROUND = "logo_watermark"
+PIN_YELLOW = (255, 201, 40)
+PIN_CORAL = (255, 107, 87)
+LOGO_AVATAR_PATH = (Path(__file__).resolve().parents[2]
+                    / "data" / "common" / "branding"
+                    / "the-geo-meta-avatar.png")
 
 
 def _is_two_countries(tip: Tip) -> bool:
@@ -254,13 +261,13 @@ def _draw_pin(draw, cx: float, cy: float, size: float, color,
 
 def _draw_logo(image: Image.Image, x: int, y: int, size: int = 72,
                alpha: int = 255) -> None:
-    """Logo de chaîne : deux pins qui se croisent (jaune / turquoise)."""
+    """Deux pins côte à côte, jaune / corail (duo choisi par Jean-Guy)."""
     overlay = Image.new("RGBA", (size * 2, size * 2), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
-    _draw_pin(draw, size * 0.72, size * 0.72, size * 0.92,
-              (64, 196, 190, alpha))
-    _draw_pin(draw, size * 1.28, size * 0.72, size * 0.92,
-              (255, 205, 40, alpha))
+    _draw_pin(draw, size * 0.62, size * 0.72, size * 0.92,
+              PIN_YELLOW + (alpha,))
+    _draw_pin(draw, size * 1.38, size * 0.72, size * 0.92,
+              PIN_CORAL + (alpha,))
     image.paste(overlay, (x, y), overlay)
 
 
@@ -298,14 +305,33 @@ def _draw_globe_lat_long(draw) -> None:
         draw.line(points, fill=(64, 196, 190, alpha), width=3)
 
 
+def _paste_logo_watermark(image: Image.Image, alpha: int = 72) -> None:
+    """Logo final The Geo Meta (globe + pins jaune/corail) en filigrane."""
+    if LOGO_AVATAR_PATH.exists():
+        logo = Image.open(LOGO_AVATAR_PATH).convert("RGBA")
+    else:
+        # Asset versionné en base64 texte (push GitHub UTF-8 uniquement).
+        b64 = LOGO_AVATAR_PATH.with_suffix(".png.b64")
+        if not b64.exists():
+            return
+        logo = Image.open(io.BytesIO(
+            base64.b64decode(b64.read_text()))).convert("RGBA")
+    logo = logo.resize((920, 920), Image.LANCZOS)
+    # Masque circulaire : pas de carré visible, seul le globe filigrane.
+    mask = Image.new("L", logo.size, 0)
+    ImageDraw.Draw(mask).ellipse([70, 70, 850, 850], fill=255)
+    a = mask.point(lambda v: v * alpha // 255)
+    logo.putalpha(a)
+    image.paste(logo, ((WIDTH - 920) // 2, 500), logo)
+
+
 def _two_countries_background(variant: str = DEFAULT_BACKGROUND) -> Image.Image:
     """Fond propre au format deux pays, discret sous le contenu.
 
-    Trois variantes comparables (maquettes) : ``globe_lat_long``
-    globe latitudes/longitudes discret en filigrane (retour Jean-Guy
-    2026-12-30 : planisphère en points retiré), ``gradient_pins``
-    dégradé prune→bleu nuit + pins, ``clean_logo`` fond uni + logo en
-    filigrane.
+    Variante retenue ``logo_watermark`` : logo final The Geo Meta en
+    filigrane sur globe latitudes/longitudes discret (choix Jean-Guy
+    2026-12-30, pins jaune/corail). Autres variantes conservées pour
+    maquettes : ``globe_lat_long``, ``gradient_pins``, ``clean_logo``.
     """
     if variant == "gradient_pins":
         top, bottom = (96, 32, 66), (18, 38, 84)
@@ -323,7 +349,7 @@ def _two_countries_background(variant: str = DEFAULT_BACKGROUND) -> Image.Image:
         draw.polygon([(0, HEIGHT), (WIDTH, HEIGHT - 260), (WIDTH, HEIGHT)],
                      fill=(74, 28, 62))
         return image
-    else:  # globe_lat_long, variante retenue : globe lat/long discret
+    else:  # logo_watermark (retenue) ou globe_lat_long : lat/long discret
         top, bottom = (76, 26, 60), (30, 24, 66)  # prune → bleu nuit
         image = Image.new("RGB", (WIDTH, HEIGHT), top)
         draw = ImageDraw.Draw(image)
@@ -335,6 +361,8 @@ def _two_countries_background(variant: str = DEFAULT_BACKGROUND) -> Image.Image:
         overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
         _draw_globe_lat_long(ImageDraw.Draw(overlay))
         image.paste(overlay, (0, 0), overlay)
+        if variant == "logo_watermark":
+            _paste_logo_watermark(image)
         return image
     overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
     draw = ImageDraw.Draw(overlay)
@@ -414,9 +442,8 @@ def _base_frame(tip: Tip, index_label: str,
         image = _two_countries_background(background_variant)
         draw = ImageDraw.Draw(image)
         draw.rectangle([0, 0, WIDTH, 118], fill=(52, 18, 44))
-        # En haut, juste les deux pins (les deux pays à différencier) :
-        # ni libellé de format ni compteur ; le logo final ira en fond
-        # une fois le globe du logo décidé (précision Jean-Guy).
+        # En haut, juste les deux pins jaune/corail côte à côte (les
+        # deux pays à différencier) ; logo final en fond filigrane.
         _draw_logo(image, WIDTH // 2 - 52, 8, size=52)
         draw = ImageDraw.Draw(image)
         if show_matchup and len(tip.countries) >= 2:
