@@ -78,6 +78,22 @@ class Scene:
 
 
 @dataclass
+class RecapRow:
+    """Une catégorie d'indice du tableau récap (format deux pays).
+
+    ``values`` : une valeur par pays, dans l'ordre de ``Tip.countries``
+    (colonne gauche, colonne droite). ``voiceover`` : phrase parlée
+    pendant que la ligne se remplit à l'écran.
+    """
+
+    category: str
+    values: list[str]
+    voiceover: str
+    subtitle_en: str | None = None
+    raw: dict[str, Any] = field(default_factory=dict)
+
+
+@dataclass
 class Tip:
     id: str
     format: str
@@ -93,6 +109,7 @@ class Tip:
     cta: str
     images: dict[str, Any]
     sources_consulted: list[str]
+    recap_table: list[RecapRow] = field(default_factory=list)
     recap_subtitle_en: str | None = None
     cta_subtitle_en: str | None = None
     raw: dict[str, Any] = field(default_factory=dict)
@@ -163,6 +180,16 @@ def _tip_from_dict(raw: dict[str, Any]) -> Tip:
         cta=str(raw.get("cta", "")),
         images=dict(raw.get("images") or {}),
         sources_consulted=list(raw.get("sources_consulted") or []),
+        recap_table=[
+            RecapRow(
+                category=str(row.get("category", "")),
+                values=[str(v) for v in row.get("values") or []],
+                voiceover=str(row.get("voiceover", "")),
+                subtitle_en=row.get("subtitle_en"),
+                raw=row,
+            )
+            for row in raw.get("recap_table") or []
+        ],
         recap_subtitle_en=raw.get("recap_subtitle_en"),
         cta_subtitle_en=raw.get("cta_subtitle_en"),
         raw=raw,
@@ -387,6 +414,26 @@ def validate(data: TipsData) -> ValidationReport:
                     f"être la roulette drapeaux (visual flag_roulette), "
                     f"reçu {tip.scenes[0].visual!r}"
                 )
+        if tip.recap_table:
+            if tip.format != "two_countries_mixed":
+                report.errors.append(
+                    f"{prefix} : recap_table réservé au format deux pays")
+            if not 1 <= len(tip.recap_table) <= 3:
+                report.errors.append(
+                    f"{prefix} : recap_table doit avoir 1 à 3 catégories, "
+                    f"reçu {len(tip.recap_table)}")
+            for i, row in enumerate(tip.recap_table, 1):
+                if not row.category.strip():
+                    report.errors.append(
+                        f"{prefix} recap_table {i} : catégorie vide")
+                if len(row.values) != len(tip.countries) or not all(
+                        v.strip() for v in row.values):
+                    report.errors.append(
+                        f"{prefix} recap_table {i} : une valeur par pays "
+                        f"attendue ({len(tip.countries)}), reçu {row.values}")
+                if not row.voiceover.strip():
+                    report.errors.append(
+                        f"{prefix} recap_table {i} : voix off vide")
         if tip.duration_seconds_target <= 0:
             report.errors.append(f"{prefix} : durée cible invalide")
         if not tip.scenes:
@@ -466,9 +513,22 @@ def validate(data: TipsData) -> ValidationReport:
     return report
 
 
+FLAG_CREDIT = (
+    'Flags: flag-icons by Panayiotis Lipiridis, MIT License '
+    '(https://github.com/lipis/flag-icons), '
+    'Copyright (c) 2013 Panayiotis Lipiridis.'
+)
+
+
 def build_description(tip: Tip, voice_credit: str | None = None,
-                      music_credit: str | None = None) -> str:
-    """Texte de description à publier : crédits images/voix/musique + sources."""
+                      music_credit: str | None = None,
+                      flag_credit: str | None = None) -> str:
+    """Texte de description à publier : crédits images/voix/musique + sources.
+
+    Le format deux pays affiche les drapeaux officiels de la collection
+    flag-icons (MIT, voir data/common/flags/) : son crédit est inclus
+    par défaut, ``flag_credit`` permet de le remplacer.
+    """
     lines = [tip.title, "", tip.recap, ""]
     credits = []
     for image in tip.sourced_images:
@@ -481,6 +541,11 @@ def build_description(tip: Tip, voice_credit: str | None = None,
         lines.append("")
     if tip.graphics_alternatives:
         lines.append("Visuels graphiques originaux créés pour cette vidéo.")
+        lines.append("")
+    if flag_credit is None and tip.format == "two_countries_mixed":
+        flag_credit = FLAG_CREDIT
+    if flag_credit:
+        lines.append(flag_credit)
         lines.append("")
     if voice_credit:
         lines.append(voice_credit)

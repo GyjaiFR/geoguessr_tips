@@ -104,6 +104,7 @@ geoguessr-tips render <tip-id> --no-robot-check    # sans le score robot atelier
 geoguessr-tips render <tip-id> --no-voice          # sans voix : durées estimées, audio silencieux
 geoguessr-tips render <tip-id> --frames-only
 geoguessr-tips render <tip-id> --download-images   # télécharge les images sourcées dans cache/ (explicite)
+geoguessr-tips render <tip-id> --download-flags    # télécharge les drapeaux officiels flag-icons MIT dans cache/flags/ (explicite)
 geoguessr-tips attributions <tip-id>               # description avec crédits/licences (images + voix)
 ```
 
@@ -145,9 +146,11 @@ garder ce repo autonome) ; seul le lexique spécifique GeoGuessr
 étendre au fil des tips) vit ici.
 
 Sans `--download-images`, le rendu utilise les images déjà présentes dans le
-cache local (`cache/<tip-id>/`), les visuels graphiques originaux générés
+cache local (`cache/<tip-id>/`), les visuels graphiques générés
 par le code (`src/geoguessr_tips/graphics.py` : roulette drapeaux animée du
-format deux pays — drapeaux simplifiés dessinés en code, défilement
+format deux pays — drapeaux officiels flag-icons (MIT, SVG 4:3, même
+collection pour tous les pays, `--download-flags` explicite vers
+`cache/flags/`, motifs dessinés en repli), défilement
 gauche/droite, arrêt sur les deux pays du tip avec « VS » — panneaux
 SALIDA/SAÍDA, enseigne fictive « 04 00 00 00 00 », carte de France annotée
 01–05, comparaison de plaques NL/UK) ou, à défaut, un placeholder indiquant
@@ -172,8 +175,11 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 - ✅ Visuels graphiques originaux : SALIDA/SAÍDA, enseigne fictive, carte
   France annotée 01–05 (surlignage par scène), comparaison plaques NL/UK.
 - ✅ Stratégie 3 thèmes + ouverture roulette drapeaux du format deux pays
-  (animation générique selon les pays du tip) ; script du pilote
-  Espagne/Portugal réécrit sans redondance, CTA commentaire.
+  (animation générique selon les pays du tip, drapeaux officiels
+  flag-icons MIT) ; mise en page deux colonnes avec stickers photo
+  inclinés (pop à l'annonce) et tableau récapitulatif rempli ligne par
+  ligne ; script du pilote Espagne/Portugal réécrit sans redondance,
+  CTA commentaire.
 - ✅ Voix TTS locale (Piper, licences commerciales vérifiées) + sous-titres
   synchronisés incrustés et exportés en `.srt` / `.en.srt`.
 - ✅ Voix anglaise Kokoro `af_heart` lente par défaut (casting

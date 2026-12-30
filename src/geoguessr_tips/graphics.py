@@ -1,12 +1,13 @@
-"""Visuels graphiques 100 % originaux, générés avec Pillow.
+"""Visuels graphiques générés avec Pillow, drapeaux officiels en cache.
 
 Ces visuels remplacent les photos quand aucune image libre vérifiée
 n'existe (panneaux SALIDA/SAÍDA, enseigne avec numéro de téléphone) ou
 quand un schéma est plus lisible qu'une photo (carte annotée, comparaison
-de plaques). Aucun asset tiers, à une exception près : le fond de carte de
-France domaine public déjà sourcé dans les données du tip, utilisé quand il
-est présent dans le cache local (téléchargement explicite uniquement).
-Sans ce fichier, une carte schématique originale simplifiée est dessinée.
+de plaques). Assets tiers, tous sourcés dans data/common/ avec licence
+commerciale : le fond de carte de France domaine public et les drapeaux
+officiels de la collection flag-icons (MIT, SVG 4:3 téléchargés
+explicitement dans cache/flags/, rasterisés via ffmpeg/librsvg ; repli
+sur les motifs dessinés en code si le cache est absent).
 
 Chaque fonction retourne une image RGB de la taille demandée (la zone
 image d'une frame, 936x750 par défaut), dessinée en sur-échantillonnage
@@ -16,6 +17,9 @@ x2 puis réduite pour des contours nets.
 from __future__ import annotations
 
 import re
+import shutil
+import subprocess
+import urllib.request
 from functools import lru_cache
 from pathlib import Path
 
@@ -537,6 +541,62 @@ def _country_names() -> dict:
     return dict(load_common_json("countries/countries.json")["names"])
 
 
+# Collection de drapeaux officiels : flag-icons (lipis), version épinglée,
+# SVG 4:3 par code ISO, licence MIT (Copyright (c) 2013 Panayiotis
+# Lipiridis, vérifiée sur https://github.com/lipis/flag-icons le
+# 2026-12-30 ; crédit dans la description via models.FLAG_CREDIT).
+# Métadonnées complètes dans data/common/flags/. Les SVG vivent dans
+# cache/flags/ (jamais commités), téléchargés uniquement sur demande
+# explicite (--download-flags), comme les images et les voix.
+FLAG_ICONS_VERSION = "7.10.0"
+FLAG_ICONS_BASE_URL = (
+    f"https://cdn.jsdelivr.net/gh/lipis/flag-icons@{FLAG_ICONS_VERSION}")
+
+
+def flag_cache_dir(cache_dir: Path) -> Path:
+    return Path(cache_dir) / "flags" / f"flag-icons-{FLAG_ICONS_VERSION}"
+
+
+def roulette_pool() -> list[str]:
+    return list(load_common_json("flags/flags.json")["roulette_pool"])
+
+
+def download_flags(cache_dir: Path, codes) -> list[Path]:
+    """Télécharge explicitement les SVG flag-icons des codes demandés.
+
+    À n'appeler que sur demande explicite de l'utilisateur (flag CLI).
+    Télécharge aussi le fichier LICENSE MIT à côté des SVG.
+    """
+    dest_dir = flag_cache_dir(cache_dir) / "4x3"
+    dest_dir.mkdir(parents=True, exist_ok=True)
+    downloaded: list[Path] = []
+    wanted = sorted({str(c).lower() for c in codes})
+    for code in wanted:
+        dest = dest_dir / f"{code}.svg"
+        if not dest.is_file():
+            url = f"{FLAG_ICONS_BASE_URL}/flags/4x3/{code}.svg"
+            request = urllib.request.Request(
+                url, headers={"User-Agent": "geoguessr-tips/0.1 (flags)"})
+            with urllib.request.urlopen(request, timeout=60) as response:
+                content = response.read()
+            if b"<svg" not in content[:512]:
+                raise RuntimeError(f"SVG flag-icons invalide pour {code}")
+            dest.write_bytes(content)
+        downloaded.append(dest)
+    licence = flag_cache_dir(cache_dir) / "LICENSE"
+    if not licence.is_file():
+        request = urllib.request.Request(
+            f"{FLAG_ICONS_BASE_URL}/LICENSE",
+            headers={"User-Agent": "geoguessr-tips/0.1 (flags)"})
+        with urllib.request.urlopen(request, timeout=60) as response:
+            licence.write_bytes(response.read())
+    return downloaded
+
+
+def country_name(code: str) -> str:
+    return _country_names().get(code, code)
+
+
 @lru_cache(maxsize=1)
 def _flag_patterns() -> dict:
     raw = load_common_json("flags/flags.json")["patterns"]
@@ -544,14 +604,13 @@ def _flag_patterns() -> dict:
             for code, spec in raw.items()}
 
 
-@lru_cache(maxsize=1)
 def _roulette_pool() -> list:
-    return list(load_common_json("flags/flags.json")["roulette_pool"])
+    return roulette_pool()
 
 
 @lru_cache(maxsize=128)
-def _flag_image(code: str, width: int, height: int) -> Image.Image:
-    """Drapeau simplifié dessiné en code, coins arrondis, taille demandée."""
+def _drawn_flag_image(code: str, width: int, height: int) -> Image.Image:
+    """Repli : drapeau simplifié dessiné en code, coins arrondis."""
     w, h = width * _SS, height * _SS
     kind, colors = _flag_patterns().get(code, ("unknown", [(70, 70, 90)]))
     flag = Image.new("RGB", (w, h), colors[0])
@@ -663,6 +722,77 @@ def _flag_image(code: str, width: int, height: int) -> Image.Image:
     return out
 
 
+def _round_flag(flag: Image.Image) -> Image.Image:
+    """Coins arrondis + fin contour, comme les motifs dessinés."""
+    w, h = flag.size
+    mask = Image.new("L", (w, h), 0)
+    ImageDraw.Draw(mask).rounded_rectangle(
+        [0, 0, w - 1, h - 1], radius=int(h * 0.09), fill=255)
+    out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
+    out.paste(flag.convert("RGB"), (0, 0), mask)
+    ImageDraw.Draw(out).rounded_rectangle(
+        [0, 0, w - 1, h - 1], radius=int(h * 0.09),
+        outline=(255, 255, 255, 220), width=max(2, int(h * 0.025)))
+    return out
+
+
+def _official_flag_image(code: str, width: int, height: int,
+                         cache_dir: Path | None) -> Image.Image | None:
+    """Drapeau officiel flag-icons rasterisé, ou None si absent du cache.
+
+    Rasterisation ffmpeg (décodeur librsvg) vers un PNG de cache à la
+    taille sur-échantillonnée demandée ; aucun téléchargement ici.
+    """
+    if cache_dir is None:
+        return None
+    svg = flag_cache_dir(cache_dir) / "4x3" / f"{code.lower()}.svg"
+    if not svg.is_file():
+        return None
+    w, h = width * _SS, height * _SS
+    png = (flag_cache_dir(cache_dir) / "png"
+           / f"{code.lower()}-{w}x{h}.png")
+    if not png.is_file():
+        ffmpeg = shutil.which("ffmpeg")
+        if ffmpeg is None:
+            return None
+        png.parent.mkdir(parents=True, exist_ok=True)
+        result = subprocess.run(
+            [ffmpeg, "-y", "-v", "error", "-i", str(svg),
+             "-vf", f"scale={w}:{h}", "-frames:v", "1", str(png)],
+            capture_output=True, text=True)
+        if result.returncode != 0 or not png.is_file():
+            return None
+    try:
+        with Image.open(png) as image:
+            flag = image.convert("RGB").resize((w, h), Image.LANCZOS)
+    except Exception:
+        return None
+    return _round_flag(flag)
+
+
+@lru_cache(maxsize=256)
+def _flag_image(code: str, width: int, height: int,
+                cache_dir: str | None = None) -> Image.Image:
+    """Drapeau officiel flag-icons si en cache, sinon motif dessiné."""
+    official = _official_flag_image(
+        code, width, height, Path(cache_dir) if cache_dir else None)
+    if official is not None:
+        return official
+    return _drawn_flag_image(code, width, height)
+
+
+def flag_image(code: str, width: int, height: int,
+               cache_dir: Path | None = None) -> Image.Image:
+    """Drapeau (officiel si téléchargé) à la taille exacte demandée.
+
+    Contrairement à ``_flag_image`` (sur-échantillonné ×2 pour la
+    roulette), retourne une image ``width`` × ``height``.
+    """
+    return _flag_image(code, width, height,
+                       str(cache_dir) if cache_dir else None).resize(
+                           (width, height), Image.LANCZOS)
+
+
 def _roulette_sequence(target: str, seed_offset: int) -> list[str]:
     pool = [c for c in _roulette_pool() if c != target]
     start = seed_offset % len(pool)
@@ -671,7 +801,8 @@ def _roulette_sequence(target: str, seed_offset: int) -> list[str]:
 
 
 def flag_roulette(size=(936, 750), left: str = "ES", right: str = "PT",
-                  progress: float = 1.0) -> Image.Image:
+                  progress: float = 1.0,
+                  cache_dir: Path | None = None) -> Image.Image:
     """Une image de la roulette à l'avancement ``progress`` (0..1).
 
     Défilement rapide puis décélération (ease-out cubique) sur ~80 % de la
@@ -701,7 +832,8 @@ def flag_roulette(size=(936, 750), left: str = "ES", right: str = "PT",
             flag_y = center_y + index * pitch - offset - flag_h // 2
             if flag_y + flag_h < y0 - pitch or flag_y > y1 + pitch:
                 continue
-            flag = _flag_image(code, flag_w, flag_h)
+            flag = _flag_image(code, flag_w, flag_h,
+                               str(cache_dir) if cache_dir else None)
             if spin < 0.55:  # traînée de vitesse pendant le défilement
                 ghost = flag.copy()
                 ghost.putalpha(70)
@@ -786,7 +918,7 @@ def make_graphic(visual: str, size=(936, 750), tip: Tip | None = None,
         countries = list(tip.countries) if tip is not None else []
         left = countries[0] if countries else "ES"
         right = countries[1] if len(countries) > 1 else "PT"
-        return flag_roulette(size, left, right, progress)
+        return flag_roulette(size, left, right, progress, cache_dir)
     if visual == "sign_salida":
         return salida_sign(size)
     if visual == "sign_saida":

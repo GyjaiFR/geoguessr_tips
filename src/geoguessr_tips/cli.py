@@ -13,6 +13,7 @@ from .models import (
     validate,
     validate_visual_library,
 )
+from .graphics import download_flags, roulette_pool
 from .render import download_images, render_frames
 from .subtitles import (
     burned_subtitle_text,
@@ -71,6 +72,10 @@ def build_parser() -> argparse.ArgumentParser:
     p_render.add_argument("--download-images", action="store_true",
                           help="télécharger explicitement les images sourcées "
                                "dans le cache local avant le rendu")
+    p_render.add_argument("--download-flags", action="store_true",
+                          help="télécharger explicitement les drapeaux "
+                               "officiels flag-icons (MIT, SVG 4:3) dans "
+                               "cache/flags/ avant le rendu")
     p_render.add_argument("--frames-only", action="store_true",
                           help="ne générer que les frames PNG (+ audio/SRT), "
                                "pas la vidéo")
@@ -112,9 +117,10 @@ def build_parser() -> argparse.ArgumentParser:
                                "licence commerciale vérifiée ; jamais "
                                "commitée, vit dans cache/)")
     p_render.add_argument("--music-under-voice-db", type=float,
-                          default=20.0,
+                          default=23.0,
                           help="niveau de la musique sous la voix, "
-                               "en dB (défaut 20, fond très léger)")
+                               "en dB (défaut 23, fond très léger, "
+                               "validé à l’écoute)")
     p_render.add_argument("--music-start", type=float, default=5.0,
                           help="départ dans la piste musique, en "
                                "secondes (défaut 5)")
@@ -202,6 +208,11 @@ def main(argv: list[str] | None = None) -> int:
         if args.download_images:
             downloaded = download_images(tip, args.cache)
             print(f"{len(downloaded)} image(s) dans le cache {args.cache / tip.id}")
+        if args.download_flags:
+            codes = sorted(set(tip.countries) | set(roulette_pool()))
+            flags = download_flags(args.cache, codes)
+            print(f"{len(flags)} drapeau(x) flag-icons (MIT) dans "
+                  f"le cache {args.cache / 'flags'}")
 
         audio_path = None
         if args.no_voice:

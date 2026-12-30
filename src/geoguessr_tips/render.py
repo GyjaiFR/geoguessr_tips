@@ -17,6 +17,15 @@ La scène ``flag_roulette`` (ouverture du format deux pays) est animée :
 elle se déploie en sous-frames à ``ROULETTE_FPS`` images/seconde sur toute
 sa durée (audio ou estimée), drapeaux défilant puis s'arrêtant sur les
 deux pays du tip avec un « VS » central.
+
+Format deux pays (``recap_table`` présent) : mise en page deux colonnes
+tout le long — colonne gauche pays 1, colonne droite pays 2, en-tête de
+catégorie en haut, drapeaux officiels en tête de colonne. Chaque indice
+est un cliché/sticker incliné (vraie photo du cache si disponible, sinon
+carte graphique) qui apparaît en mini-animation pop/flash quand il est
+annoncé ; l'autre côté reste visible une fois révélé. La conclusion est
+un tableau récapitulatif (une ligne par catégorie, une colonne par pays)
+qui se remplit ligne par ligne, synchronisé avec les phrases du récap.
 """
 
 from __future__ import annotations
@@ -28,7 +37,8 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
-from .graphics import FORCED_GRAPHIC_VISUALS, make_graphic
+from .graphics import (FORCED_GRAPHIC_VISUALS, country_name,
+                       flag_image, make_graphic)
 from .models import Scene, Tip
 
 WIDTH, HEIGHT = 1080, 1920
@@ -252,11 +262,219 @@ def _draw_subtitle_band(draw, text: str, accent, top: int = 1300) -> int:
     return top + height
 
 
+# ---------------------------------------------------------------------------
+# Format deux pays : deux colonnes, stickers photo, tableau récap
+# ---------------------------------------------------------------------------
+
+POP_SECONDS = 0.45
+POP_FPS = 15
+
+
+def _two_countries_layout(tip: Tip) -> bool:
+    return tip.format == "two_countries_mixed" and bool(tip.recap_table)
+
+
+def _clue_position(tip: Tip, scene: Scene) -> tuple[int, int] | None:
+    """(catégorie, côté) d'une scène d'indice, ou None hors format.
+
+    Les scènes d'indices vont par paires après l'ouverture : catégorie 1
+    gauche/droite, catégorie 2 gauche/droite, etc. (1 à 3 catégories).
+    """
+    if not _two_countries_layout(tip) or scene.visual == ROULETTE_VISUAL:
+        return None
+    clue_scenes = [sc for sc in tip.scenes if sc.visual != ROULETTE_VISUAL]
+    if scene not in clue_scenes:
+        return None
+    index = clue_scenes.index(scene)
+    category, side = divmod(index, 2)
+    if category >= len(tip.recap_table):
+        return None
+    return category, side
+
+
+def _column_boxes() -> list[tuple[int, int, int, int]]:
+    return [(MARGIN, 430, 516, 1210), (564, 430, WIDTH - MARGIN, 1210)]
+
+
+def _draw_category_header(draw, tip: Tip, category: int, accent) -> None:
+    row = tip.recap_table[category]
+    label = f"TIP {category + 1} · {row.category.upper()}"
+    font = _font(54)
+    width = draw.textlength(label, font=font) + 96
+    x0 = (WIDTH - width) / 2
+    draw.rounded_rectangle([x0, 338, x0 + width, 428], radius=45,
+                           fill=(255, 205, 40))
+    draw.text((WIDTH // 2, 383), label, font=font, fill=(30, 22, 8),
+              anchor="mm")
+
+
+def _draw_column_header(image, draw, tip: Tip, side: int, box,
+                        cache_dir: Path) -> None:
+    code = tip.countries[side]
+    flag = flag_image(code, 168, 126, cache_dir)
+    cx = (box[0] + box[2]) // 2
+    image.paste(flag, (cx - 84, box[1] + 18), flag)
+    draw = ImageDraw.Draw(image)
+    name = country_name(code).upper()
+    draw.text((cx, box[1] + 182), name,
+              font=_font(46 if len(name) <= 9 else 38),
+              fill=(255, 255, 255), anchor="mm")
+
+
+def _sticker(source: Image.Image, size=(392, 300), angle=-3.0,
+             pop: float = 1.0) -> Image.Image:
+    """Cliché/sticker : photo bordée de blanc, inclinée, ombre portée.
+
+    ``pop`` 0..1 : échelle d'apparition (dépasse légèrement puis se
+    pose) ; le flash est dessiné par l'appelant.
+    """
+    scale = 0.55 + 0.55 * pop if pop < 0.8 else 1.10 - 0.10 * (pop - 0.8) / 0.2
+    w, h = round(size[0] * scale), round(size[1] * scale)
+    photo = _cover_crop(source, w, h)
+    border = 14
+    card = Image.new("RGBA", (w + 2 * border, h + 2 * border),
+                     (255, 255, 255, 255))
+    card.paste(photo, (border, border))
+    shadow = Image.new("RGBA", card.size, (0, 0, 0, 110))
+    canvas = Image.new("RGBA", (card.width + 90, card.height + 90),
+                       (0, 0, 0, 0))
+    canvas.paste(shadow, (52, 56), shadow)
+    canvas.paste(card, (38, 38), card)
+    return canvas.rotate(angle, resample=Image.BICUBIC, expand=True)
+
+
+def _scene_visual_image(tip: Tip, scene: Scene,
+                        cache_dir: Path) -> Image.Image | None:
+    """Image d'un indice : vraie photo du cache d'abord, sinon graphique."""
+    if scene.visual not in FORCED_GRAPHIC_VISUALS:
+        cached = find_cached_image(tip, scene, cache_dir)
+        if cached is not None:
+            try:
+                with Image.open(cached) as photo:
+                    return photo.convert("RGB").copy()
+            except Exception:
+                pass
+    return make_graphic(scene.visual, (784, 600), tip, cache_dir)
+
+
+def _draw_two_countries_scene(image, tip: Tip, scene: Scene,
+                              cache_dir: Path, pop: float = 1.0):
+    """Deux colonnes : l'indice annoncé poppe, l'autre côté reste posé."""
+    position = _clue_position(tip, scene)
+    assert position is not None
+    category, side = position
+    draw = ImageDraw.Draw(image)
+    accent = tuple(min(255, c + 90)
+                   for c in FORMAT_COLORS.get(tip.format, (30, 30, 30)))
+    _draw_category_header(draw, tip, category, accent)
+    clue_scenes = [sc for sc in tip.scenes if sc.visual != ROULETTE_VISUAL]
+    for col, box in enumerate(_column_boxes()):
+        draw.rounded_rectangle(box, radius=36,
+                               fill=tuple(max(0, c - 18) for c in
+                                          FORMAT_COLORS[tip.format]),
+                               outline=accent, width=4)
+        _draw_column_header(image, draw, tip, col, box, cache_dir)
+        draw = ImageDraw.Draw(image)
+        revealed = col < side or col == side
+        cx = (box[0] + box[2]) // 2
+        if not revealed:
+            draw.text((cx, 880), "?", font=_font(150),
+                      fill=(255, 255, 255, 120), anchor="mm")
+            continue
+        col_scene = clue_scenes[category * 2 + col]
+        source = _scene_visual_image(tip, col_scene, cache_dir)
+        if source is None:
+            _placeholder(draw, (box[0] + 24, 700, box[2] - 24, 1030),
+                         col_scene.visual, accent)
+            continue
+        is_current = col == side
+        sticker = _sticker(source, angle=-3.0 if col == 0 else 3.0,
+                           pop=pop if is_current else 1.0)
+        image.paste(sticker, (cx - sticker.width // 2,
+                              862 - sticker.height // 2), sticker)
+        draw = ImageDraw.Draw(image)
+        if is_current and pop < 1.0:
+            # Flash d'apparition, s'estompe avec le pop.
+            flash = Image.new("RGBA", (box[2] - box[0], 520),
+                              (255, 255, 255, int(120 * (1 - pop))))
+            image.paste(flash, (box[0], 620), flash)
+            draw = ImageDraw.Draw(image)
+        value = tip.recap_table[category].values[col]
+        font = _font(58)
+        chip_w = draw.textlength(value, font=font) + 72
+        draw.rounded_rectangle([cx - chip_w / 2, 1062, cx + chip_w / 2, 1152],
+                               radius=45, fill=(255, 205, 40)
+                               if is_current else (255, 255, 255))
+        draw.text((cx, 1107), value, font=font, fill=(30, 22, 8),
+                  anchor="mm")
+    return image
+
+
+def _draw_recap_table(image, tip: Tip, cache_dir: Path,
+                      filled: int, current: int | None = None):
+    """Tableau récap : ligne par catégorie, colonne par pays (drapeaux)."""
+    draw = ImageDraw.Draw(image)
+    accent = tuple(min(255, c + 90)
+                   for c in FORMAT_COLORS.get(tip.format, (30, 30, 30)))
+    x0, x1 = MARGIN, WIDTH - MARGIN
+    cat_w = 300
+    col_w = (x1 - x0 - cat_w) // 2
+    header_h, row_h = 196, 178
+    y0 = 500
+    # En-tête : catégorie vide + drapeau et nom par pays.
+    draw.rounded_rectangle([x0, y0, x1, y0 + header_h], radius=28,
+                           fill=tuple(max(0, c - 18) for c in
+                                      FORMAT_COLORS[tip.format]),
+                           outline=accent, width=4)
+    for col in range(2):
+        cx = x0 + cat_w + col * col_w + col_w // 2
+        flag = flag_image(tip.countries[col], 144, 108, cache_dir)
+        image.paste(flag, (cx - 72, y0 + 14), flag)
+        draw = ImageDraw.Draw(image)
+        name = country_name(tip.countries[col]).upper()
+        draw.text((cx, y0 + 158), name,
+                  font=_font(40 if len(name) <= 9 else 32),
+                  fill=(255, 255, 255), anchor="mm")
+    for i, row in enumerate(tip.recap_table):
+        y = y0 + header_h + 14 + i * (row_h + 14)
+        is_current = current is not None and i == current
+        is_filled = i < filled or is_current
+        fill = (255, 255, 255) if is_filled else tuple(
+            max(0, c - 10) for c in FORMAT_COLORS[tip.format])
+        draw.rounded_rectangle([x0, y, x1, y + row_h], radius=28, fill=fill,
+                               outline=(255, 205, 40) if is_current else accent,
+                               width=7 if is_current else 4)
+        text_fill = (30, 30, 30) if is_filled else (255, 255, 255)
+        _draw_wrapped(draw, row.category, _font(42), x0 + 28, y + 34,
+                      cat_w - 48, text_fill)
+        for col in range(2):
+            cx = x0 + cat_w + col * col_w + col_w // 2
+            if is_filled:
+                draw.text((cx, y + row_h // 2), row.values[col],
+                          font=_font(60), fill=(30, 22, 8), anchor="mm")
+            else:
+                draw.text((cx, y + row_h // 2), "· · ·", font=_font(48),
+                          fill=(255, 255, 255), anchor="mm")
+    return image
+
+
 def render_scene_frame(tip: Tip, scene: Scene, index: int, total: int,
                        cache_dir: Path, subtitle_text: str | None = None,
                        voiced: bool = False,
-                       roulette_progress: float = 1.0) -> Image.Image:
+                       roulette_progress: float = 1.0,
+                       pop_progress: float = 1.0) -> Image.Image:
     image, draw, accent = _base_frame(tip, f"{index}/{total}")
+    if _clue_position(tip, scene) is not None:
+        _draw_two_countries_scene(image, tip, scene, cache_dir,
+                                  pop=pop_progress)
+        draw = ImageDraw.Draw(image)
+        if voiced:
+            _draw_subtitle_band(
+                draw, subtitle_text or scene.voiceover, accent, top=1260)
+        else:
+            _draw_wrapped(draw, scene.voiceover, _font(58), MARGIN, 1260,
+                          WIDTH - 2 * MARGIN, (255, 255, 255))
+        return image
     box = (MARGIN, 430, WIDTH - MARGIN, 1180)
     box_size = (box[2] - box[0], box[3] - box[1])
     graphic = None
@@ -312,7 +530,14 @@ def render_scene_frame(tip: Tip, scene: Scene, index: int, total: int,
 
 def render_recap_frame(tip: Tip, total: int, index: int | None = None,
                        subtitle_text: str | None = None,
-                       voiced: bool = False, segment: str = "recap") -> Image.Image:
+                       voiced: bool = False, segment: str = "recap",
+                       cache_dir: Path | None = None,
+                       recap_step: int | None = None) -> Image.Image:
+    """Frame récap/CTA. Deux pays : tableau rempli jusqu'à ``recap_step``.
+
+    ``recap_step`` = ligne en cours d'annonce (0-based) en mode voix ;
+    None = tableau complet (mode sans voix).
+    """
     image, draw, accent = _base_frame(
         tip, f"{index if index is not None else total}/{total}")
     if voiced and segment == "cta":
@@ -326,8 +551,25 @@ def render_recap_frame(tip: Tip, total: int, index: int | None = None,
         if subtitle_text and subtitle_text != tip.cta:
             _draw_subtitle_band(draw, subtitle_text, accent, top=1240)
         return image
-    draw.text((MARGIN, 470), "À RETENIR" if tip.language == "fr" else "REMEMBER",
+    draw.text((MARGIN, 420), "À RETENIR" if tip.language == "fr" else "REMEMBER",
               font=_font(52), fill=(255, 226, 150))
+    if _two_countries_layout(tip):
+        filled = (len(tip.recap_table) if recap_step is None
+                  else recap_step)
+        _draw_recap_table(image, tip, cache_dir or Path("cache"),
+                          filled=filled, current=recap_step)
+        draw = ImageDraw.Draw(image)
+        if voiced:
+            if subtitle_text:
+                _draw_subtitle_band(draw, subtitle_text, accent, top=1330)
+            return image
+        table_bottom = 500 + 196 + 14 + len(tip.recap_table) * (178 + 14)
+        y = max(table_bottom + 30, 1120)
+        draw.rounded_rectangle([MARGIN, y, WIDTH - MARGIN, y + 240],
+                               radius=36, fill=(255, 255, 255))
+        _draw_wrapped(draw, tip.cta, _font(44), MARGIN + 48, y + 36,
+                      WIDTH - 2 * MARGIN - 96, (30, 30, 30))
+        return image
     y = _draw_wrapped(draw, tip.recap, _font(72), MARGIN, 580,
                       WIDTH - 2 * MARGIN, (255, 255, 255))
     if voiced:
@@ -357,10 +599,12 @@ def render_frames(tip: Tip, out_dir: Path, cache_dir: Path,
 
     Sans ``durations``, les durées sont estimées au nombre de mots (mode
     sans voix). En mode voix, ``durations`` et ``subtitle_texts`` viennent
-    du plan de narration : une entrée par scène, puis récap, puis CTA.
+    du plan de narration : une entrée par scène, puis un récap par
+    catégorie (tableau deux pays) ou un récap unique, puis CTA.
     """
     out_dir.mkdir(parents=True, exist_ok=True)
-    expected = len(tip.scenes) + (2 if voiced else 1)
+    recap_count = len(tip.recap_table) if _two_countries_layout(tip) else 1
+    expected = len(tip.scenes) + (recap_count + 1 if voiced else 1)
     if durations is None:
         durations = scene_durations(tip)
     if len(durations) != expected:
@@ -394,20 +638,52 @@ def render_frames(tip: Tip, out_dir: Path, cache_dir: Path,
                 frames.append(Frame(path=path, duration=step_duration,
                                     label=scene.visual))
             continue
+        if _clue_position(tip, scene) is not None and durations[i - 1] > 1.0:
+            # Mini-animation pop/flash du sticker à l'annonce de
+            # l'indice, puis frame posée ; somme = durée du segment.
+            steps = round(POP_SECONDS * POP_FPS)
+            pop_units = round(POP_SECONDS * 30)
+            total_units = round(durations[i - 1] * 30)
+            base_units, extra = divmod(pop_units, steps)
+            for step in range(steps):
+                units = base_units + (1 if step < extra else 0)
+                path = out_dir / f"frame_{i:02d}_{scene.visual}_pop{step:02d}.png"
+                render_scene_frame(
+                    tip, scene, i, total, cache_dir,
+                    subtitle_text=subtitle, voiced=voiced,
+                    pop_progress=(step + 1) / steps).save(path)
+                frames.append(Frame(path=path, duration=units / 30,
+                                    label=scene.visual))
+            path = out_dir / f"frame_{i:02d}_{scene.visual}.png"
+            render_scene_frame(tip, scene, i, total, cache_dir,
+                               subtitle_text=subtitle,
+                               voiced=voiced).save(path)
+            frames.append(Frame(
+                path=path, duration=(total_units - pop_units) / 30,
+                label=scene.visual))
+            continue
         path = out_dir / f"frame_{i:02d}_{scene.visual}.png"
         render_scene_frame(tip, scene, i, total, cache_dir,
                            subtitle_text=subtitle, voiced=voiced).save(path)
         frames.append(Frame(path=path, duration=durations[i - 1], label=scene.visual))
-    recap_index = len(tip.scenes) + 1
-    recap_path = out_dir / f"frame_{recap_index:02d}_recap.png"
-    recap_subtitle = subtitle_texts[recap_index - 1] if subtitle_texts else None
-    render_recap_frame(tip, total, index=recap_index,
-                       subtitle_text=recap_subtitle, voiced=voiced,
-                       segment="recap").save(recap_path)
-    frames.append(Frame(path=recap_path, duration=durations[recap_index - 1],
-                        label="recap"))
+    recap_steps = recap_count if voiced else 1
+    for step in range(recap_steps):
+        recap_index = len(tip.scenes) + 1 + step
+        suffix = f"_{step + 1}" if recap_steps > 1 else ""
+        recap_path = out_dir / f"frame_{recap_index:02d}_recap{suffix}.png"
+        recap_subtitle = (subtitle_texts[recap_index - 1]
+                          if subtitle_texts else None)
+        render_recap_frame(
+            tip, total, index=recap_index,
+            subtitle_text=recap_subtitle, voiced=voiced,
+            segment="recap", cache_dir=cache_dir,
+            recap_step=step if voiced and _two_countries_layout(tip)
+            else None).save(recap_path)
+        frames.append(Frame(path=recap_path,
+                            duration=durations[recap_index - 1],
+                            label="recap"))
     if voiced:
-        cta_index = len(tip.scenes) + 2
+        cta_index = len(tip.scenes) + recap_count + 1
         cta_path = out_dir / f"frame_{cta_index:02d}_cta.png"
         cta_subtitle = subtitle_texts[cta_index - 1] if subtitle_texts else None
         render_recap_frame(tip, total, index=cta_index,

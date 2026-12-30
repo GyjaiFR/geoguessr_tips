@@ -1,5 +1,43 @@
 {
-  "description": "Drapeaux simplifiés dessinés en code (aucun asset tiers) : motifs par code pays et ordre de défilement de la roulette. Types : h bandes horizontales, v verticales, nordic croix décalée, circle disque central, triangle_h, canton_stripes, swiss, union, spain, portugal.",
+  "description": "Drapeaux officiels de la collection flag-icons (MIT, SVG 4:3, même design pour tous les pays), téléchargés explicitement dans cache/flags/ ; ordre de défilement de la roulette ci-dessous. Les motifs simplifiés dessinés en code restent le repli si la collection n'est pas dans le cache.",
+  "collection": {
+    "name": "flag-icons",
+    "version": "7.10.0",
+    "format": "SVG 4:3 par code ISO 3166-1 alpha-2",
+    "author": "Panayiotis Lipiridis (lipis)",
+    "licence": "MIT License",
+    "copyright": "Copyright (c) 2013 Panayiotis Lipiridis",
+    "attribution": "Flags: flag-icons by Panayiotis Lipiridis, MIT License (https://github.com/lipis/flag-icons), Copyright (c) 2013 Panayiotis Lipiridis.",
+    "source_page": "https://github.com/lipis/flag-icons",
+    "licence_page": "https://github.com/lipis/flag-icons/blob/main/LICENSE",
+    "download_base_url": "https://cdn.jsdelivr.net/gh/lipis/flag-icons@7.10.0",
+    "cache_path": "cache/flags/flag-icons-7.10.0/4x3/<code>.svg (jamais commité, --download-flags explicite)",
+    "verification_status": "verified",
+    "verified_on": "2026-12-30",
+    "notes": "Licence MIT lue sur le repo officiel le 2026-12-30 : usage commercial/monétisé autorisé, notice de copyright à conserver (crédit en description + LICENSE téléchargée dans le cache)."
+  },
+  "roulette_pool": [
+    "FR",
+    "DE",
+    "IT",
+    "GB",
+    "NL",
+    "PL",
+    "SE",
+    "BE",
+    "JP",
+    "CZ",
+    "GR",
+    "CH",
+    "EE",
+    "HU",
+    "IE",
+    "DK",
+    "AT",
+    "LT",
+    "FI",
+    "HR"
+  ],
   "patterns": {
     "FR": {
       "kind": "v",
@@ -506,27 +544,5 @@
         ]
       ]
     }
-  },
-  "roulette_pool": [
-    "FR",
-    "DE",
-    "IT",
-    "GB",
-    "NL",
-    "PL",
-    "SE",
-    "BE",
-    "JP",
-    "CZ",
-    "GR",
-    "CH",
-    "EE",
-    "HU",
-    "IE",
-    "DK",
-    "AT",
-    "LT",
-    "FI",
-    "HR"
-  ]
+  }
 }

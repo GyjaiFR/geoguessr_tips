@@ -12,8 +12,10 @@ from geoguessr_tips.video import MusicMix, assemble_video, music_gain_db
 
 
 def test_music_gain_places_music_under_voice():
-    # Voix moyenne -18 dB, musique moyenne -11,4 dB, cible 20 dB dessous.
-    assert music_gain_db(-18.0, -11.4, 20.0) == pytest.approx(-26.6)
+    # Voix moyenne -18 dB, musique moyenne -11,4 dB, cible 23 dB dessous
+    # (défaut validé à l’écoute par Jean-Guy le 2026-12-30).
+    assert music_gain_db(-18.0, -11.4, 23.0) == pytest.approx(-29.6)
+    assert MusicMix(path=Path("wallpaper.mp3")).under_voice_db == 23.0
 
 
 def test_description_includes_music_credit():
@@ -44,7 +46,7 @@ def test_assemble_with_music_keeps_duration(tmp_path: Path):
     assemble_video(
         [Frame(path=frame_path, duration=2.0, label="test")],
         out, audio_path=voice,
-        music=MusicMix(path=music, under_voice_db=20.0, start_seconds=0.0),
+        music=MusicMix(path=music, start_seconds=0.0),
     )
     probe = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries", "format=duration",

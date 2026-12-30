@@ -10,7 +10,7 @@
   ],
   "category": "language_signs",
   "title": "Spain or Portugal?",
-  "duration_seconds_target": 32,
+  "duration_seconds_target": 40,
   "scenes": [
     {
       "timing": "roulette",
@@ -38,7 +38,25 @@
       "voiceover": "Saída, accent on the i. That tiny mark is the giveaway."
     }
   ],
-  "recap": "Calle and salida on one side. Rua and saída on the other.",
+  "recap": "Tip one, street signs: Spain says calle, Portugal says rua. Tip two, exit signs: salida in Spain, saída in Portugal.",
+  "recap_table": [
+    {
+      "category": "Street signs",
+      "values": [
+        "calle",
+        "rua"
+      ],
+      "voiceover": "Tip one, street signs: Spain says calle, Portugal says rua."
+    },
+    {
+      "category": "Exit signs",
+      "values": [
+        "salida",
+        "saída"
+      ],
+      "voiceover": "Tip two, exit signs: salida in Spain, saída in Portugal."
+    }
+  ],
   "cta": "Which clue do you spot first? Tell me in the comments, and follow for a daily GeoGuessr tip.",
   "images": {
     "status": "sourced_with_original_graphics",
@@ -55,17 +73,13 @@
         "library_ref": "street-signs/es-motril-calle-pontanilla"
       },
       {
-        "need": "panneau calle (Espagne), option B mot prouvé par la page",
-        "library_ref": "street-signs/es-madrid-calle-de-la-priora"
-      },
-      {
         "need": "panneau rua (Portugal)",
         "library_ref": "street-signs/pt-alte-rua-dos-seremonheiros"
       }
     ],
     "graphics_alternatives": [
-      "salida / saída : aucune photo libre vérifiée. Cartes typographiques originales SALIDA vs SAÍDA (accent du Í mis en évidence) implémentées dans graphics.py et utilisées dans les scènes sign_salida/sign_saida.",
-      "Ouverture roulette drapeaux : drapeaux simplifiés dessinés en code, animation implémentée dans graphics.py/render.py (scène flag_roulette, générique selon les pays du tip)."
+      "salida / saída : aucune photo libre vérifiée avec le mot saída lisible (candidates Wikimedia contrôlées visuellement le 2026-12-30 : panneau absent ou illisible). Cartes typographiques originales SALIDA vs SAÍDA (accent du Í mis en évidence) implémentées dans graphics.py et utilisées en stickers dans les scènes sign_salida/sign_saida.",
+      "Drapeaux officiels flag-icons (MIT, SVG 4:3, collection unique) implémentés, téléchargés explicitement dans cache/flags/ (--download-flags), utilisés par la roulette, les en-têtes de colonnes et le tableau récap ; motifs dessinés en code en repli si cache absent. Métadonnées dans data/common/flags/."
     ],
     "sourcing_date": "2026-12-30"
   },

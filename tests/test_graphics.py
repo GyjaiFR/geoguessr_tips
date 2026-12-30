@@ -110,10 +110,10 @@ class TestGraphicsIntegration(unittest.TestCase):
 
     def test_spain_portugal_frames(self):
         paths = self._render("two-countries-spain-portugal-street-signs")
-        # Scène roulette animée (sous-frames) + 4 scènes indices + récap.
+        # Roulette animée + 4 indices (pop + frame posée) + tableau récap.
         roulette = [p for p in paths if "flag_roulette" in p.name]
         self.assertGreaterEqual(len(roulette), 24)
-        self.assertEqual(len(paths), len(roulette) + 5)
+        self.assertEqual(len(paths), len(roulette) + 4 * 8 + 1)
 
     def test_regions_frames_without_cached_svg(self):
         # Sans cache : enseigne fictive + carte schématique de secours.

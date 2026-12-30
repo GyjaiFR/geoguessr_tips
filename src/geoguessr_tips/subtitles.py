@@ -76,10 +76,12 @@ def cues_estimated(tip: Tip) -> tuple[list[Cue], list[Cue] | None]:
     """
     durations = scene_durations(tip)
     segments = segment_specs(tip)
-    recap_words = max(4, len(tip.recap.split()))
-    cta_words = max(4, len(tip.cta.split()))
-    recap_share = durations[-1] * recap_words / (recap_words + cta_words)
-    segment_durations = durations[:-1] + [recap_share, durations[-1] - recap_share]
+    # La dernière frame estimée porte récap(s) + CTA : répartition au
+    # prorata des mots entre ces segments de fin.
+    tail = segments[len(tip.scenes):]
+    weights = [max(4, len(seg.text.split())) for seg in tail]
+    segment_durations = durations[:-1] + [
+        durations[-1] * w / sum(weights) for w in weights]
     primary: list[Cue] = []
     english: list[Cue] = []
     start = 0.0

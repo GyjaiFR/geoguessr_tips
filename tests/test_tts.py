@@ -108,9 +108,10 @@ class TestNarrationPlan(unittest.TestCase):
             engine = FakeEngine()
             plan = build_narration(tip, engine, "en_US-ljspeech-medium",
                                    cache, pause_seconds=0.35)
-            # scènes + récap + CTA, une frame par segment
-            self.assertEqual(len(plan.segments), len(tip.scenes) + 2)
-            self.assertEqual(len(plan.frame_durations), len(tip.scenes) + 2)
+            # scènes + un récap par catégorie + CTA, une frame par segment
+            expected = len(tip.scenes) + len(tip.recap_table) + 1
+            self.assertEqual(len(plan.segments), expected)
+            self.assertEqual(len(plan.frame_durations), expected)
             for segment in plan.segments:
                 self.assertAlmostEqual(
                     segment.frame_duration,
@@ -156,7 +157,8 @@ class TestSubtitles(unittest.TestCase):
                                    Path(tmp) / "cache")
             primary, english = cues_from_plan(tip, plan)
             self.assertIsNone(english)
-            self.assertEqual(len(primary), len(tip.scenes) + 2)
+            self.assertEqual(len(primary),
+                             len(tip.scenes) + len(tip.recap_table) + 1)
             srt = cues_to_srt(primary)
             self.assertIn("Spain or Portugal?", srt)
             self.assertIn("00:00:00,000 -->", srt)
@@ -215,8 +217,13 @@ class TestVoicedRenderAndCli(unittest.TestCase):
             # la durée totale reste celle du plan de narration.
             roulette = [f for f in frames if f.label == "flag_roulette"]
             self.assertGreaterEqual(len(roulette), 12)
+            # + stickers pop des indices + 2 lignes récap + CTA.
+            clue_frames = [f for f in frames
+                           if f.label not in ("flag_roulette", "recap", "cta")]
+            self.assertGreater(len(clue_frames), len(tip.scenes) - 1)
             self.assertEqual(len(frames),
-                             len(roulette) + len(tip.scenes) - 1 + 2)
+                             len(roulette) + len(clue_frames) + 2 + 1)
+            self.assertEqual([f.label for f in frames].count("recap"), 2)
             self.assertAlmostEqual(sum(f.duration for f in frames),
                                    plan.total_duration, delta=0.05)
             self.assertEqual(frames[-1].label, "cta")

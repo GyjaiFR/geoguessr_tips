@@ -1004,15 +1004,26 @@ def segment_specs(tip: Tip) -> list[NarrationSegment]:
         )
         for i, scene in enumerate(tip.scenes)
     ]
-    segments.append(NarrationSegment(
-        kind="recap",
-        frame_index=len(tip.scenes),
-        text=tip.recap,
-        subtitle_en=tip.recap_subtitle_en,
-    ))
+    # Tableau récap deux pays : un segment parlé par catégorie, la ligne
+    # correspondante se remplit à l'écran pendant la phrase.
+    if tip.recap_table:
+        for row in tip.recap_table:
+            segments.append(NarrationSegment(
+                kind="recap",
+                frame_index=len(segments),
+                text=row.voiceover,
+                subtitle_en=row.subtitle_en,
+            ))
+    else:
+        segments.append(NarrationSegment(
+            kind="recap",
+            frame_index=len(tip.scenes),
+            text=tip.recap,
+            subtitle_en=tip.recap_subtitle_en,
+        ))
     segments.append(NarrationSegment(
         kind="cta",
-        frame_index=len(tip.scenes) + 1,
+        frame_index=len(segments),
         text=tip.cta,
         subtitle_en=tip.cta_subtitle_en,
     ))

@@ -77,22 +77,37 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
   roulette attendue, images sourcées avec licence commerciale ou
   alternative graphique présente, refus des licences NC/ND, avertissements
   pour les points à reconfirmer avant publication.
-- **Rendu frames** (`render.py`) : une frame verticale 1080×1920 par scène
-  + frame récap/CTA, fond coloré par format, titre, voix off en texte
-  lisible, sous-titre anglais quand présent. La scène `flag_roulette` est
+- **Rendu frames** (`render.py`) : frames verticales 1080×1920, fond
+  coloré par format, titre, voix off en texte lisible, sous-titre anglais
+  quand présent. Format deux pays (`recap_table`, 1 à 3 catégories) :
+  mise en page deux colonnes tout le long (pays 1 à gauche, pays 2 à
+  droite, en-tête de catégorie « TIP n · … », drapeaux officiels en tête
+  de colonne), chaque indice en cliché/sticker incliné — vraie photo du
+  cache si disponible, sinon carte graphique — avec mini-animation
+  pop/flash à l'annonce, l'autre côté restant visible une fois révélé ;
+  conclusion en tableau récapitulatif (ligne par catégorie, colonne par
+  pays avec drapeau en en-tête) rempli ligne par ligne, un segment parlé
+  par catégorie (« Tip one, street signs: … »). La scène `flag_roulette` est
   animée : sous-frames à 15 fps sur toute sa durée (durées alignées sur la
   grille 1/30 s de l'assemblage, somme inchangée à l'arrondi près),
   défilement ~2,6 s puis arrêt « VS » tenu jusqu'à la fin du segment parlé.
   Zone image, par priorité : visuel graphique original forcé,
   photo du cache local, visuel graphique de secours, placeholder indiquant
   le visuel attendu. Durées réparties au prorata des mots de la voix off.
-- **Visuels graphiques originaux** (`graphics.py`) : 100 % générés en
-  Pillow (sur-échantillonnage ×2), aucun asset tiers sauf le fond de carte
-  France domaine public déjà sourcé.
+- **Visuels graphiques** (`graphics.py`) : générés en Pillow
+  (sur-échantillonnage ×2) ; assets tiers sourcés dans `data/common/`
+  avec licence commerciale : fond de carte France domaine public et
+  drapeaux officiels flag-icons.
+  - **Drapeaux officiels** : collection unique flag-icons 7.10.0
+    (lipis, MIT, Copyright (c) 2013 Panayiotis Lipiridis, licence lue
+    sur le repo officiel le 2026-12-30), SVG 4:3 par code ISO téléchargés
+    explicitement (`--download-flags`) dans `cache/flags/` (jamais
+    commités, LICENSE incluse), rasterisés via ffmpeg/librsvg, utilisés
+    par la roulette, les en-têtes de colonnes et le tableau récap ;
+    crédit MIT en description (`attributions`). Motifs simplifiés
+    dessinés en code en repli si le cache est absent.
   - **Roulette drapeaux** (`flag_roulette`) : ouverture du format deux
-    pays. Deux colonnes de drapeaux simplifiés dessinés en code (bandes,
-    croix, cercles ; blason espagnol et sphère portugaise schématiques,
-    repli neutre pour un code inconnu) défilent vite avec traînée de
+    pays. Deux colonnes de drapeaux officiels défilent vite avec traînée de
     vitesse, décélèrent (ease-out cubique sur ~80 % de la scène) et
     s'arrêtent sur les deux pays du tip, « VS » central en pop et noms des
     pays. Générique : pilotée par `countries` du tip, réutilisable pour
@@ -170,19 +185,21 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
 - **Musique de fond optionnelle** (`video.py`, `--music <fichier>`) :
   fond très léger sous la voix, niveau mesuré (volumedetect) à
   `--music-under-voice-db` dB sous le niveau moyen de la voix (défaut
-  20 dB), départ `--music-start` (défaut 5 s), fondu entrée 1 s /
+  23 dB, niveau validé à l’écoute par Jean-Guy le 2026-12-30
+  après un test à 20 dB), départ `--music-start` (défaut 5 s), fondu entrée 1 s /
   sortie 2 s, boucle si la piste est plus courte que la vidéo, voix et
   timings inchangés (`amix normalize=0`). La piste vit dans `cache/`
   (jamais commitée), licence commerciale vérifiée avant usage ;
   `--music-credit` ajoute l'attribution à la description via
   `attributions`. Testé le 2026-12-30 avec « Wallpaper » de Kevin
-  MacLeod (CC BY 4.0) sur le pilote Espagne/Portugal, en attente du
-  verdict d'écoute de Jean-Guy (voix seule pressentie sur ce format
-  court).
+  MacLeod (CC BY 4.0) sur le pilote Espagne/Portugal : verdict de
+  Jean-Guy le 2026-12-30, ça rend bien avec la musique « un poil plus
+  bas » que le test à 20 dB, d’où le défaut à 23 dB.
 - **CLI** (`cli.py`) : `list`, `validate`, `render <tip-id>`
   (`--frames-only`, `--download-images` et `--download-voices` explicites,
   `--no-voice`, `--engine kokoro|piper`, `--voice`, `--speed` Kokoro,
-  `--length-scale` Piper, `--pause`, `--no-robot-check`, `--music`,
+  `--length-scale` Piper, `--pause`, `--no-robot-check`, `--download-flags`,
+  `--music`,
   `--music-under-voice-db`, `--music-start`, `--music-credit`,
   `--video-name`, `--out`, `--cache`), `attributions <tip-id>`
   (`--engine`/`--voice`/`--music-credit`, description prête à publier

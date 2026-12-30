@@ -26,13 +26,15 @@ class MusicMix:
     """Réglages du fond musical sous la voix.
 
     ``under_voice_db`` : écart visé entre le niveau moyen (volumedetect)
-    de la voix et celui de l'extrait musical, en dB. 18–22 dB = fond très
-    léger, présent dans les pauses sans concurrencer la voix.
+    de la voix et celui de l'extrait musical, en dB. 23 dB par défaut = fond très
+    léger, présent dans les pauses sans concurrencer la voix
+    (niveau validé à l’écoute par Jean-Guy le 2026-12-30, après un
+    test à 20 dB jugé « un poil » trop présent).
     ``start_seconds`` : point de départ dans la piste (extrait représentatif).
     """
 
     path: Path
-    under_voice_db: float = 20.0
+    under_voice_db: float = 23.0
     start_seconds: float = 5.0
     fade_in_seconds: float = 1.0
     fade_out_seconds: float = 2.0

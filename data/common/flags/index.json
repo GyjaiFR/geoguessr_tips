@@ -1,9 +1,20 @@
 {
   "category": "flags",
-  "description": "Drapeaux simplifiés dessinés en code (aucun asset tiers) : motifs et ordre de roulette dans flags.json, ce dossier. Réutilisés par la roulette et tout format affichant un drapeau.",
+  "description": "Drapeaux officiels flag-icons (MIT, SVG 4:3, même collection/design pour tous les pays), référencés ici et téléchargés explicitement dans cache/flags/ ; motifs dessinés en code (flags.json) en repli. Réutilisés par la roulette, les en-têtes de colonnes deux pays et le tableau récap.",
   "visuals": [
     {
-      "id": "flag-patterns",
+      "id": "flag-icons-4x3",
+      "kind": "graphic",
+      "countries": [],
+      "file": "flags.json",
+      "author": "Panayiotis Lipiridis (lipis)",
+      "licence": "MIT License",
+      "attribution": "Flags: flag-icons by Panayiotis Lipiridis, MIT License (https://github.com/lipis/flag-icons), Copyright (c) 2013 Panayiotis Lipiridis.",
+      "source_page": "https://github.com/lipis/flag-icons",
+      "verification_status": "verified"
+    },
+    {
+      "id": "flag-patterns-fallback",
       "kind": "graphic",
       "countries": [],
       "file": "flags.json",

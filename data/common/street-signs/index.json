@@ -8,13 +8,14 @@
       "countries": [
         "ES"
       ],
-      "verification_status": "to_verify",
+      "verification_status": "verified",
       "file": "Motril - Callejero 4.jpg",
       "author": "Zarateman",
       "licence": "CC0 1.0",
       "attribution": "Aucune requise (CC0). Crédit courtois : Zarateman, CC0, via Wikimedia Commons",
       "source_page": "https://commons.wikimedia.org/wiki/File:Motril_-_Callejero_4.jpg",
-      "verify_before_publish": "Confirmer visuellement que la plaque « CALLE PONTANILLA » est lisible."
+      "direct_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/21/Motril_-_Callejero_4.jpg/960px-Motril_-_Callejero_4.jpg",
+      "readability": "Vérifiée visuellement le 2026-12-30 : plaque « CALLE PONTANILLA » très lisible en gros plan."
     },
     {
       "id": "es-madrid-calle-de-la-priora",
@@ -41,7 +42,9 @@
       "licence": "CC BY (version à confirmer sur la page, probablement 2.0)",
       "attribution": "Photo : Sergei Gussev, CC BY, via Wikimedia Commons",
       "source_page": "https://commons.wikimedia.org/wiki/File:Alte_(22347107309).jpg",
-      "verify_before_publish": "Vérifier le numéro de version CC BY sur la page source et le citer."
+      "verify_before_publish": "Vérifier le numéro de version CC BY sur la page source et le citer.",
+      "direct_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Alte_%2822347107309%29.jpg/960px-Alte_%2822347107309%29.jpg",
+      "readability": "Vérifiée visuellement le 2026-12-30 : plaque azulejo « RUA DOS SEREMONHEIROS » très lisible."
     }
   ]
 }
