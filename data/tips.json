@@ -175,7 +175,7 @@
           }
         ],
         "graphics_alternatives": [
-          "salida / saída : aucune photo libre vérifiée. Cartes typographiques originales générées par le code, façon panneau d'autoroute : SALIDA vs SAÍDA, accent sur le Í mis en évidence."
+          "salida / saída : aucune photo libre vérifiée. Cartes typographiques originales SALIDA vs SAÍDA (accent du Í mis en évidence) implémentées dans graphics.py et utilisées dans les scènes sign_salida/sign_saida."
         ],
         "sourcing_date": "2026-12-30"
       },
@@ -329,7 +329,7 @@
           }
         ],
         "graphics_alternatives": [
-          "Enseigne avec numéro fixe : aucune photo libre vérifiée avec numéro 01-05 lisible. Enseigne fictive dessinée en code (SVG) avec numéro fictif « 04 00 00 00 00 », puis carte domaine public annotée 01-05."
+          "Enseigne avec numéro fixe : aucune photo libre vérifiée avec numéro 01-05 lisible. Enseigne fictive dessinée en code avec numéro fictif « 04 00 00 00 00 » et carte de France domaine public annotée 01-05 (zones surlignées par scène), implémentées dans graphics.py."
         ],
         "sourcing_date": "2026-12-30"
       },

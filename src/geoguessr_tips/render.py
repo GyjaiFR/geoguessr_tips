@@ -1,9 +1,11 @@
 """Rendu des frames verticales 1080x1920 avec Pillow.
 
-Une frame par scène, plus une frame récap/CTA. L'image sourcée n'est utilisée
-que si elle est déjà dans le cache local (ou téléchargée explicitement via
-``download_images``) ; sinon un placeholder graphique propre indique le visuel
-attendu. Aucun téléchargement silencieux.
+Une frame par scène, plus une frame récap/CTA. Priorité dans la zone image :
+visuel graphique original forcé (``graphics.FORCED_GRAPHIC_VISUALS`` :
+SALIDA/SAÍDA, enseigne fictive, carte annotée, comparaison de plaques),
+sinon photo sourcée déjà dans le cache local (ou téléchargée explicitement
+via ``download_images``), sinon visuel graphique de secours, sinon
+placeholder indiquant le visuel attendu. Aucun téléchargement silencieux.
 """
 
 from __future__ import annotations
@@ -15,6 +17,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+from .graphics import FORCED_GRAPHIC_VISUALS, make_graphic
 from .models import Scene, Tip
 
 WIDTH, HEIGHT = 1080, 1920
@@ -126,7 +129,11 @@ def find_cached_image(tip: Tip, scene: Scene, cache_dir: Path) -> Path | None:
         for image in tip.sourced_images:
             filename = image.get("file")
             need = str(image.get("need") or "").lower()
-            if filename and any(k in need for k in need_keys):
+            # Les SVG (fond de carte) ne sont pas des photos : ils sont
+            # rasterisés par graphics.py, pas collés tels quels.
+            if (filename and Path(filename).suffix.lower()
+                    in (".jpg", ".jpeg", ".png", ".webp")
+                    and any(k in need for k in need_keys)):
                 candidate = tip_cache / filename
                 if candidate.is_file():
                     return candidate
@@ -211,16 +218,29 @@ def render_scene_frame(tip: Tip, scene: Scene, index: int, total: int,
                        cache_dir: Path) -> Image.Image:
     image, draw, accent = _base_frame(tip, f"{index}/{total}")
     box = (MARGIN, 430, WIDTH - MARGIN, 1180)
-    cached = find_cached_image(tip, scene, cache_dir)
-    if cached is not None:
+    box_size = (box[2] - box[0], box[3] - box[1])
+    graphic = None
+    if scene.visual in FORCED_GRAPHIC_VISUALS:
+        graphic = make_graphic(scene.visual, box_size, tip, cache_dir)
+    cached = None if graphic is not None else find_cached_image(
+        tip, scene, cache_dir)
+    if graphic is not None:
+        image.paste(graphic, (box[0], box[1]))
+        draw.rounded_rectangle(box, radius=36, outline=accent, width=6)
+    elif cached is not None:
         try:
-            photo = _cover_crop(Image.open(cached), box[2] - box[0], box[3] - box[1])
+            photo = _cover_crop(Image.open(cached), *box_size)
             image.paste(photo, (box[0], box[1]))
             draw.rounded_rectangle(box, radius=36, outline=accent, width=6)
         except Exception:
             _placeholder(draw, box, scene.visual, accent)
     else:
-        _placeholder(draw, box, scene.visual, accent)
+        fallback = make_graphic(scene.visual, box_size, tip, cache_dir)
+        if fallback is not None:
+            image.paste(fallback, (box[0], box[1]))
+            draw.rounded_rectangle(box, radius=36, outline=accent, width=6)
+        else:
+            _placeholder(draw, box, scene.visual, accent)
 
     y = _draw_wrapped(draw, scene.voiceover, _font(58), MARGIN, 1260,
                       WIDTH - 2 * MARGIN, (255, 255, 255))

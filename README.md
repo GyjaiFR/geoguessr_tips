@@ -47,7 +47,7 @@ Les tips s'appuieront notamment sur :
 - [ ] Durée cible par format
 - [ ] Structure d'un tip : titre, indice, explication, exemple / comparaison de deux pays
 - [x] Base de tips : `data/tips.json` (format vidéo, pays/région, catégorie d'indice, texte original, langue, image sourcée par nous, source consultée)
-- [ ] Visuels : illustrations originales / images sous licence commerciale, vues 360°
+- [x] Visuels : illustrations originales (SALIDA/SAÍDA, enseigne fictive, carte France annotée, comparaison plaques) / images sous licence commerciale ; vues 360° à venir
 - [ ] Génération vidéo (rendu, voix, sous-titres, musique)
 - [ ] Publication sur les réseaux
 
@@ -82,9 +82,14 @@ geoguessr-tips attributions <tip-id>               # description avec crédits/l
 ```
 
 Sans `--download-images`, le rendu utilise les images déjà présentes dans le
-cache local (`cache/<tip-id>/`) ou un placeholder indiquant le visuel attendu.
-Les images et vidéos générées ne sont jamais commitées (`cache/` et
-`output/` sont gitignorés).
+cache local (`cache/<tip-id>/`), les visuels graphiques originaux générés
+par le code (`src/geoguessr_tips/graphics.py` : panneaux SALIDA/SAÍDA,
+enseigne fictive « 04 00 00 00 00 », carte de France annotée 01–05,
+comparaison de plaques NL/UK) ou, à défaut, un placeholder indiquant le
+visuel attendu. La carte utilise le fond domaine public sourcé s'il est
+dans le cache (rasterisé par le code), sinon un contour schématique
+original. Les images et vidéos générées ne sont jamais commitées
+(`cache/` et `output/` sont gitignorés).
 
 ### Tests
 
@@ -97,6 +102,7 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 - ✅ Données : 4 exemples validés (un par format) dans `data/tips.json`,
   images sourcées Wikimedia Commons avec licences/attributions.
 - ✅ Squelette : validation, rendu de frames, assemblage vidéo, attributions.
+- ✅ Visuels graphiques originaux : SALIDA/SAÍDA, enseigne fictive, carte
+  France annotée 01–05 (surlignage par scène), comparaison plaques NL/UK.
 - ⏳ À venir : voix TTS, sous-titres synchronisés, musique libre de droits,
-  visuels graphiques originaux (SALIDA/SAÍDA, enseigne fictive, carte France
-  annotée), planification quotidienne, publication réseaux.
+  planification quotidienne, publication réseaux.

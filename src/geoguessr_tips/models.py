@@ -252,11 +252,14 @@ def validate(data: TipsData) -> ValidationReport:
                     f"{prefix} image {label!r} : à reconfirmer avant "
                     f"publication — {image['verify_before_publish']}"
                 )
-        if tip.graphics_alternatives:
-            report.warnings.append(
-                f"{prefix} : visuel(s) graphique(s) original(aux) à générer "
-                f"({len(tip.graphics_alternatives)})"
-            )
+        for alternative in tip.graphics_alternatives:
+            # Les alternatives déjà implémentées dans graphics.py ne sont
+            # plus un avertissement ; seules celles restant à générer le sont.
+            if "implémenté" not in alternative.lower():
+                report.warnings.append(
+                    f"{prefix} : visuel graphique original à générer — "
+                    f"{alternative}"
+                )
 
     return report
 

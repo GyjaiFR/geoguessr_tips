@@ -37,16 +37,38 @@ data/tips.json ──► validation ──► frames PNG 1080x1920 (Pillow)
 - **Rendu frames** (`render.py`) : une frame verticale 1080×1920 par scène
   + frame récap/CTA, fond coloré par format, titre, voix off en texte
   lisible, sous-titre anglais quand présent, badge réponse pour le format
-  deux pays. Zone image : photo du cache local si présente, sinon
-  placeholder propre indiquant le visuel attendu. Durées réparties au
-  prorata des mots de la voix off.
+  deux pays. Zone image, par priorité : visuel graphique original forcé,
+  photo du cache local, visuel graphique de secours, placeholder indiquant
+  le visuel attendu. Durées réparties au prorata des mots de la voix off.
+- **Visuels graphiques originaux** (`graphics.py`) : 100 % générés en
+  Pillow (sur-échantillonnage ×2), aucun asset tiers sauf le fond de carte
+  France domaine public déjà sourcé.
+  - Panneaux d'autoroute **SALIDA** (Espagne) / **SAÍDA** (Portugal),
+    accent du Í en jaune, cerclé, avec pastille zoom.
+  - **Enseigne fictive** française (« Boulangerie du Soleil », nom inventé)
+    portant le numéro manifestement fictif « 04 00 00 00 00 », indicatif
+    mis en évidence.
+  - **Carte de France annotée 01–05** : le SVG domaine public du cache est
+    rasterisé par un parseur de chemin minimal (M/L/C/Z, sans dépendance
+    supplémentaire) ; zones indicatifs colorées, étiquettes code + nom,
+    surlignage progressif selon la scène (`france_map_01_02_03` puis
+    `france_map_04_05`). Sans le SVG en cache, repli sur un contour
+    schématique original simplifié. Frontières de zones approximatives
+    (pédagogiques, pas administratives) ; la Corse (04) n'est pas dans le
+    fond sourcé.
+  - Bonus : **comparaison plaques jaunes NL vs UK** en schéma original
+    (avant/arrière), plaques de rue CALLE/RUA et écran partagé en secours
+    si les photos sourcées ne sont pas dans le cache (la photo reste
+    prioritaire quand elle y est).
 - **Vidéo** (`video.py`) : assemblage ffmpeg (H.264, yuv420p, 30 fps,
   piste audio silencieuse pour compatibilité réseaux, faststart).
 - **CLI** (`cli.py`) : `list`, `validate`, `render <tip-id>`
   (`--frames-only`, `--download-images` explicite, `--out`, `--cache`),
   `attributions <tip-id>` (description prête à publier avec crédits).
 - **Tests** (`tests/`) : validation des 4 exemples réels, règles de langue
-  et de licence, durées, attributions, rendu de frames en dossier temporaire.
+  et de licence, durées, attributions, génération et dimensions de chaque
+  graphique, surlignage progressif de la carte, repli schématique sans SVG,
+  dispatch par identifiant de visuel, rendu de frames en dossier temporaire.
 
 Les images téléchargées restent dans `cache/` (gitignoré) et les sorties
 dans `output/` (gitignoré) : le repo ne contient ni images ni vidéos.
@@ -60,10 +82,10 @@ dans `output/` (gitignoré) : le repo ne contient ni images ni vidéos.
    incrustés dans les frames ou en piste séparée.
 3. **Musique libre de droits** : fond musical sous licence commerciale,
    mixage avec la voix, crédits dans la description.
-4. **Visuels graphiques originaux** : cartes typographiques SALIDA / SAÍDA,
-   enseigne fictive « 04 00 00 00 00 », carte de France domaine public
-   annotée 01–05, zooms/annotations sur les indices (flèches, cercles),
-   vue 360° simulée par panoramique pour le format `which_country`.
+4. **Visuels graphiques originaux (suite)** : zooms/annotations sur les
+   indices des photos (flèches, cercles), vue 360° simulée par
+   panoramique pour le format `which_country`, schéma de plaque kei en
+   secours si la photo japonaise est trop basse résolution.
 5. **Base de tips élargie** : passer de 4 exemples à un stock suffisant
    pour tenir le rythme quotidien (rotation des 4 formats), avec contrôle
    qualité des faits et des licences à chaque ajout.
