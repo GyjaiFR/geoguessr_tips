@@ -40,8 +40,14 @@ class TestVariedPauses(unittest.TestCase):
     def test_human_ranges_sentence_and_comma(self):
         sentence = varied_pauses(["sentence"] * 200, seed="plages")
         comma = varied_pauses(["comma"] * 200, seed="plages")
-        self.assertTrue(0.35 <= statistics.median(sentence) <= 0.80)
-        self.assertTrue(0.10 <= statistics.median(comma) <= 0.30)
+        self.assertTrue(0.50 <= statistics.median(sentence) <= 0.85)
+        self.assertTrue(0.18 <= statistics.median(comma) <= 0.38)
+
+    def test_sentence_and_scene_floors_audible(self):
+        # Retour d'écoute 2026-12-30 : minimum entre phrases relevé.
+        for kind in ("sentence", "question", "scene"):
+            values = varied_pauses([kind] * 200, seed="plancher")
+            self.assertGreaterEqual(min(values), 0.50, kind)
 
     def test_cv_at_least_030(self):
         kinds = (["sentence"] * 40 + ["question"] * 10
@@ -84,7 +90,7 @@ class TestSplitClauses(unittest.TestCase):
             "Rua instead? Save that one for Portugal.", seed="tip")
         self.assertEqual(len(clauses), len(pauses))
         self.assertEqual(pauses[-1], 0.0)
-        self.assertTrue(0.40 <= pauses[0] <= 0.85)
+        self.assertTrue(0.50 <= pauses[0] <= 0.90)
 
 
 class FakeEngine:
@@ -114,7 +120,9 @@ class TestBuildNarrationPauses(unittest.TestCase):
             plan = build_narration(self.tip, FakeEngine(), "af_heart",
                                    cache, engine_name="kokoro")
             pauses = [s.pause_duration for s in plan.segments]
-            self.assertTrue(all(0.28 <= p <= 0.80 for p in pauses))
+            # Plancher scène 0,50 s, sauf respiration finale plafonnée.
+            self.assertTrue(all(0.50 <= p <= 0.90 for p in pauses[:-1]))
+            self.assertLessEqual(pauses[-1], 0.30)
             self.assertGreater(len(set(pauses)), 1)
             for segment in plan.segments:
                 self.assertAlmostEqual(

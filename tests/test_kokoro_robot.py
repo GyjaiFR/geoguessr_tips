@@ -27,6 +27,7 @@ from geoguessr_tips.tts import (
     KOKORO_MODEL_NAME,
     KokoroEngine,
     TtsError,
+    phonemize_mixed,
     kokoro_model_dir,
     resolve_engine_voice,
     sentence_pause,
@@ -147,8 +148,11 @@ class TestKokoroEngineSimulated(unittest.TestCase):
                     pauses=[0.6, 0.0])
             # 2 phrases de 0,1 s + pause planifiée 0,6 s.
             self.assertAlmostEqual(duration, 0.8, delta=0.01)
-            self.assertEqual([c[0] for c in calls], [3, 3])  # sid af_heart
-            self.assertEqual([c[1] for c in calls], [0.90, 0.90])
+            # Clause 1 anormalement rapide (3 mots en 0,1 s simulés) :
+            # régénérée au plancher de vitesse par la régularisation
+            # du débit, d'où 3 appels.
+            self.assertEqual([c[0] for c in calls], [3, 3, 3])
+            self.assertEqual([c[1] for c in calls], [0.90, 0.72, 0.90])
             self.assertTrue(all(c[2] for c in calls))  # codepoints remplis
             with wave.open(str(out), "rb") as wav:
                 self.assertEqual(wav.getframerate(), 24000)
@@ -158,6 +162,21 @@ class TestKokoroEngineSimulated(unittest.TestCase):
             samples.frombytes(frames)
             peak = max(abs(s) for s in samples) / 32767
             self.assertAlmostEqual(peak, 0.89, delta=0.01)  # −1 dB
+
+    def test_phonemize_mixed_foreign_words_in_their_language(self):
+        seen = []
+
+        def fake_phonemize(text, voice):
+            seen.append((text, voice))
+            return [[voice]]
+
+        with mock.patch("geoguessr_tips.tts._phonemize_espeak",
+                        fake_phonemize):
+            phonemize_mixed("Calle and salida, rua and saída.", "en-us")
+        voices = [voice for _text, voice in seen]
+        self.assertEqual(voices.count("es"), 2)   # calle, salida
+        self.assertEqual(voices.count("pt"), 2)   # rua, saída
+        self.assertIn("en-us", voices)
 
     def test_missing_model_explicit_error(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -91,6 +91,9 @@ KOKORO_MODEL_URL = (
     "kokoro-multi-lang-v1_0.tar.bz2"
 )
 SENTENCE_SILENCE_SECONDS = 0.12
+# Plafond de débit par clause (mots/min) : haut de la plage humaine
+# expressive (155–190) avec marge pour les clauses courtes.
+MAX_CLAUSE_WPM = 205
 TIMELINE_SAMPLE_RATE = 44100
 
 
@@ -436,14 +439,17 @@ class PausePolicy:
     sigma: float = 0.45
     # kind -> (médiane, min, max) en secondes.
     ranges: tuple = (
-        # Médianes dans le bas des plages humaines : sur une vidéo
-        # courte, clause + phrase + scène s'additionnent, et le ratio
-        # de silence total doit rester maîtrisé (cible 8–18 %).
-        ("sentence", 0.40, 0.35, 0.80),   # frontière de phrase
-        ("question", 0.45, 0.35, 0.85),   # question/exclamation, hook
-        ("comma", 0.14, 0.10, 0.30),      # pause interne
-        ("clue", 0.20, 0.14, 0.45),       # avant révélation / mot-clé
-        ("scene", 0.38, 0.28, 0.80),      # changement de scène/segment
+        # Planchers relevés après écoute du pilote (2026-12-30) :
+        # Jean-Guy percevait des enchaînements trop rapides entre
+        # phrases (plancher scène 0,28 s, phrases à 0,39–0,45 s).
+        # Minimum nettement audible entre phrases/scènes (0,50 s),
+        # variabilité conservée au-dessus du plancher, bornes hautes
+        # dans les plages humaines (phrase 350–800 ms).
+        ("sentence", 0.58, 0.50, 0.85),   # frontière de phrase
+        ("question", 0.62, 0.50, 0.90),   # question/exclamation, hook
+        ("comma", 0.22, 0.18, 0.38),      # pause interne
+        ("clue", 0.34, 0.26, 0.55),       # avant révélation / mot-clé
+        ("scene", 0.58, 0.50, 0.90),      # changement de scène/segment
     )
 
     def range_for(self, kind: str) -> tuple[float, float, float]:
@@ -677,6 +683,59 @@ def _phonemize_espeak(text: str, espeak_voice: str) -> list[list[str]]:
     return EspeakPhonemizer().phonemize(espeak_voice, text)
 
 
+# Mots étrangers prononcés dans leur langue (retour d'écoute
+# 2026-12-30 : calle/rua/salida/saída dits « à l'anglaise » sonnaient
+# bizarrement). Phonémisation espeak basculée en es/pt pour ces mots,
+# phonèmes injectés dans la clause anglaise : tous les phonèmes
+# produits (ʎ, ð, ʁ, ɐ…) existent dans les tokens du modèle Kokoro
+# multi-langue, vérifié. À étendre au fil des tips (mot -> voix espeak).
+FOREIGN_WORD_VOICES = {
+    "calle": "es",
+    "salida": "es",
+    "rua": "pt",
+    "saída": "pt",
+    "saida": "pt",
+}
+_FOREIGN_RE = re.compile(
+    r"\b(" + "|".join(sorted(FOREIGN_WORD_VOICES, key=len, reverse=True))
+    + r")\b",
+    re.IGNORECASE,
+)
+
+
+def phonemize_mixed(text: str, base_voice: str) -> list[list[str]]:
+    """Phonèmes d'une clause, mots étrangers phonémisés dans leur langue.
+
+    Sans mot étranger connu, identique à ``_phonemize_espeak``.
+    """
+    if not _FOREIGN_RE.search(text):
+        return _phonemize_espeak(text, base_voice)
+    phonemes: list[str] = []
+    pos = 0
+    for match in _FOREIGN_RE.finditer(text):
+        if match.start() > pos:
+            for sentence in _phonemize_espeak(text[pos:match.start()],
+                                              base_voice):
+                phonemes.extend(sentence)
+        voice = FOREIGN_WORD_VOICES[match.group(1).lower()]
+        for sentence in _phonemize_espeak(match.group(1), voice):
+            phonemes.extend(sentence)
+        phonemes.append(" ")
+        pos = match.end()
+    if pos < len(text):
+        for sentence in _phonemize_espeak(text[pos:], base_voice):
+            phonemes.extend(sentence)
+    # Espaces doublés ou en bord : nettoyés, ponctuation conservée.
+    cleaned: list[str] = []
+    for phoneme in phonemes:
+        if phoneme == " " and (not cleaned or cleaned[-1] in (" ", ",")):
+            continue
+        cleaned.append(phoneme)
+    while cleaned and cleaned[-1] == " ":
+        cleaned.pop()
+    return [cleaned]
+
+
 class KokoroEngine:
     """Kokoro-82M ONNX via sherpa-onnx : clauses synthétisées
     séparément, pauses explicites variées (``PausePolicy``, plages
@@ -743,11 +802,11 @@ class KokoroEngine:
                 raise TtsError(
                     f"plan de pauses incohérent : {len(pauses)} pause(s) "
                     f"pour {len(clauses)} clause(s)")
-        for index, clause in enumerate(clauses):
-            phonemes = _phonemize_espeak(clause, info.espeak_voice)
+        def synth_clause(clause: str, speed: float) -> list[float]:
+            phonemes = phonemize_mixed(clause, info.espeak_voice)
             gen = sherpa_onnx.GenerationConfig()
             gen.sid = info.sid
-            gen.speed = self.speed
+            gen.speed = speed
             gen.phoneme_codepoints = [
                 [ord(c) for c in "".join(sentence_phonemes)]
                 for sentence_phonemes in phonemes
@@ -763,6 +822,23 @@ class KokoroEngine:
                 pad = round(sample_rate * 0.03)
                 clause_samples = clause_samples[
                     max(0, audible[0] - pad):audible[-1] + 1 + pad]
+            return clause_samples
+
+        for index, clause in enumerate(clauses):
+            clause_samples = synth_clause(clause, self.speed)
+            # Régularisation du débit (retour d'écoute 2026-12-30 :
+            # certaines clauses partaient « super rapidement »,
+            # jusqu'à ~264 mots/min mesurés, contre 155–190 en parole
+            # humaine expressive). Clause de 3+ mots au-dessus du
+            # plafond : régénérée plus lentement, bornée.
+            words = len(clause.split())
+            duration = len(clause_samples) / sample_rate
+            if words >= 3 and duration > 0:
+                wpm = words / duration * 60
+                if wpm > MAX_CLAUSE_WPM:
+                    slower = max(0.72, self.speed * MAX_CLAUSE_WPM / wpm)
+                    if slower < self.speed - 0.01:
+                        clause_samples = synth_clause(clause, slower)
             samples.extend(clause_samples)
             if pauses[index] > 0:
                 samples.extend(
@@ -866,7 +942,7 @@ def _audio_cache_path(cache_dir: Path, voice_id: str, spoken: str,
             "speed": speed if engine == "kokoro" else None,
             "sentence_silence": (
                 SENTENCE_SILENCE_SECONDS if engine == "piper" else None),
-            "prosody": ("clauses+pauses-variees-v1"
+            "prosody": ("clauses+pauses-variees-v2-plancher+debit+es-pt"
                         if engine == "kokoro" else None),
             "pauses": ([round(p, 3) for p in pauses]
                        if engine == "kokoro" and pauses is not None

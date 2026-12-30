@@ -113,7 +113,8 @@ sous-titres incrustés + fichiers `.srt` (et `.en.srt` pour le format
 régions) sont synchronisés dessus. Depuis le casting du 2026-12-30, la
 voix anglaise par défaut est **Kokoro-82M `af_heart` en version lente**
 (`speed` 0,90, clauses découpées avec pauses variées dans les plages
-  humaines — frontière de phrase 350–800 ms, interne 150–450 ms,
+  humaines — frontière de phrase 500–850 ms, interne 180–380 ms,
+  débit par clause plafonné, mots es/pt prononcés dans leur langue,
   CV ≥ 0,30, graine stable par tip — crête −1 dB ;
 poids Apache-2.0, modèle ONNX via sherpa-onnx + phonémisation espeak).
 Aucune voix française n'ayant été retenue au casting, le français reste

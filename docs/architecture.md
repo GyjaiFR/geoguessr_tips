@@ -91,12 +91,15 @@ data/tips.json ──► validation ──► voix off par scène (Kokoro EN / P
   PyPI), clauses synthétisées séparément avec pauses explicites
   variées aux ponctuations (PausePolicy : durées déterministes par
   graine de tip, log-normale stratifiée dans les plages humaines —
-  frontière de phrase médiane 350–800 ms, interne brève
-  100–300 ms, avant indice 140–450 ms, scène 280–800 ms,
+  frontière de phrase 500–850 ms (plancher relevé après écoute
+  du pilote le 2026-12-30), interne 180–380 ms, avant indice
+  260–550 ms, scène 500–900 ms, débit par clause plafonné à
+  205 mots/min par régénération ralentie bornée,
   CV cible ≥ 0,30 ; médianes basses pour maîtriser le silence total ;
   --no-pause-variation / --pause-seed / --pause pour forcer),
-  normalisation crête −1 dB, mots étrangers
-  laissés tels quels. **Piper** reste l'option `--engine piper` et le
+  normalisation crête −1 dB, mots étrangers connus
+  (calle/salida en es, rua/saída en pt) phonémisés dans leur
+  langue via bascule espeak, phonèmes injectés dans la clause. **Piper** reste l'option `--engine piper` et le
   défaut français (aucune voix FR retenue au casting, à recaster) ; son
   texte parlé garde les réécritures de prononciation (calle → « cah-yeh »,
   indicatifs français épelés « zéro quatre », GeoGuessr → « Geo
