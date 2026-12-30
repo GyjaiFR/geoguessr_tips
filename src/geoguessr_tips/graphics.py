@@ -837,25 +837,57 @@ def flag_roulette(size=(936, 750), left: str = "ES", right: str = "PT",
     windows = [(36, 0, 428, 662), (508, 0, 900, 662)]
     spin = min(1.0, progress / 0.80)
     eased = 1 - (1 - spin) ** 3  # rapide au début, décélère, s'arrête net
+    # Mise en avant du drapeau choisi une fois arrêté (retour Jean-Guy
+    # 2026-12-30) : il grandit avec une bordure de surbrillance, le
+    # précédent et le suivant passent en retrait (plus petits, estompés)
+    # pour que l'œil lise sans ambiguïté quel drapeau est retenu.
+    highlight = min(1.0, max(0.0, (progress - 0.80) / 0.12))
+    highlight = 1 - (1 - highlight) ** 2
     sequences = [_roulette_sequence(left, 0), _roulette_sequence(right, 7)]
     for (x0, y0, x1, y1), sequence in zip(windows, sequences):
         # La cible est l'avant-dernier de la séquence (le dernier est
         # le suivant, visible sous le choisi à l'arrêt).
-        travel = (len(sequence) - 2) * pitch
+        target_index = len(sequence) - 2
+        travel = target_index * pitch
         offset = travel * eased
-        flag_x = (x0 + x1) // 2 - flag_w // 2
+        center_x = (x0 + x1) // 2
         for index, code in enumerate(sequence):
-            flag_y = center_y + index * pitch - offset - flag_h // 2
-            if flag_y + flag_h < y0 or flag_y > y1:
+            flag_center_y = center_y + index * pitch - offset
+            if flag_center_y + flag_h < y0 or flag_center_y - flag_h > y1:
                 continue
-            flag = _flag_image(code, flag_w, flag_h,
+            if index == target_index:
+                scale = 1.0 + 0.24 * highlight
+                alpha = 255
+            elif abs(index - target_index) == 1:
+                scale = 1.0 - 0.20 * highlight
+                alpha = round(255 - 125 * highlight)
+                # Écarter légèrement les voisins du centre agrandi.
+                flag_center_y += (26 if index > target_index else -26) \
+                    * highlight
+            else:
+                scale, alpha = 1.0, 255
+            w, h = round(flag_w * scale), round(flag_h * scale)
+            flag = _flag_image(code, w, h,
                                str(cache_dir) if cache_dir else None)
+            if alpha < 255:
+                flag = flag.copy()
+                flag.putalpha(alpha)
+            flag_x, flag_y = center_x - w // 2, flag_center_y - h // 2
             if spin < 0.55:  # traînée de vitesse pendant le défilement
                 ghost = flag.copy()
                 ghost.putalpha(70)
                 for dy in (-26, 26):
                     image.paste(ghost, (_s(flag_x), _s(flag_y + dy)), ghost)
             image.paste(flag, (_s(flag_x), _s(flag_y)), flag)
+            if index == target_index and highlight > 0:
+                draw = ImageDraw.Draw(image)
+                pad = 7
+                draw.rounded_rectangle(
+                    _box([flag_x - pad, flag_y - pad,
+                          flag_x + w + pad, flag_y + h + pad]),
+                    radius=_s(30), outline=(255, 205, 40,
+                                            round(255 * highlight)),
+                    width=_s(9))
         # Masquer seulement ce qui dépasse verticalement de la zone de
         # défilement, avec le fond uni : aucun cadre visible.
         draw = ImageDraw.Draw(image)
@@ -874,13 +906,23 @@ def flag_roulette(size=(936, 750), left: str = "ES", right: str = "PT",
         if pop > 0.45:
             draw.text((_s(cx), _s(cy + 4)), "VS", font=_font(int(72 * pop)),
                       fill=(30, 22, 8), anchor="mm")
-    # Noms des pays sous les fenêtres, une fois arrêtés
+    # Nom du pays en pastille collée au bas du drapeau central choisi :
+    # sans ambiguïté avec le drapeau suivant visible en dessous
+    # (retour Jean-Guy 2026-12-30 — l'œil lisait le nom sous le
+    # mauvais drapeau).
     if progress > 0.86:
         for (x0, _y0, x1, _y1), code in zip(windows, (left, right)):
             name = _country_names().get(code, code).upper()
-            font = _font(54 if len(name) <= 9 else 42)
-            draw.text((_s((x0 + x1) / 2), _s(704)), name, font=font,
-                      fill=(255, 255, 255), anchor="mm")
+            font = _font(46 if len(name) <= 9 else 38)
+            cx = (x0 + x1) / 2
+            pill_w = draw.textlength(name, font=font) / _SS + 64
+            pill_y = center_y + flag_h * 1.24 / 2 - 6
+            draw.rounded_rectangle(
+                _box([cx - pill_w / 2, pill_y, cx + pill_w / 2,
+                      pill_y + 62]),
+                radius=_s(31), fill=(255, 205, 40))
+            draw.text((_s(cx), _s(pill_y + 33)), name, font=font,
+                      fill=(30, 22, 8), anchor="mm")
     return _finish(image, size)
 
 

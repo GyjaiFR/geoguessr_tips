@@ -72,6 +72,27 @@ class TestFlagRoulette(unittest.TestCase):
                     image.getpixel((center_x, center_y))[3], 0,
                     (center_x, center_y))
 
+    def test_chosen_flag_highlighted_with_border_and_name_pill(self):
+        # À l'arrêt, le drapeau central choisi est agrandi et bordé de
+        # jaune, le nom en pastille collée à son bas ; les voisins sont
+        # en retrait (estompés), sans ambiguïté de lecture.
+        image = flag_roulette(SIZE, "ES", "PT", progress=1.0).convert("RGBA")
+        # Bordure jaune sur le pourtour du drapeau central gauche
+        # (centre 232,330, drapeau agrandi ~337x253).
+        for point in [(232, 200), (232, 460), (60, 330), (404, 330)]:
+            r, g, b, a = image.getpixel(point)
+            self.assertGreater(a, 200, point)
+            self.assertGreater(r, 200, point)
+            self.assertGreater(g, 150, point)
+            self.assertLess(b, 110, point)
+        # Pastille nom jaune sous le drapeau central, pas sous le suivant.
+        r, g, b, a = image.getpixel((150, 488))
+        self.assertGreater(r, 200)
+        self.assertGreater(g, 150)
+        self.assertLess(b, 110)
+        # Voisin du dessus estompé : alpha nettement sous l'opaque.
+        self.assertLess(image.getpixel((232, 80))[3], 200)
+
     def test_dispatch_uses_tip_countries(self):
         data = load_tips(DATA)
         tip = data.find("two-countries-spain-portugal-street-signs")

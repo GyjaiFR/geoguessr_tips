@@ -96,8 +96,9 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
 - **Rendu frames** (`render.py`) : frames verticales 1080×1920, fond
   coloré par format, titre, voix off en texte lisible, sous-titre anglais
   quand présent. Format deux pays (`recap_table`, 1 à 3 catégories) :
-  fond propre au format (carte stylisée discrète, route en pointillés,
-  logo deux pins de la chaîne ; variantes dégradé/logo en maquettes
+  fond propre au format (planisphère/globe stylisé en points turquoise
+  discret, deux pins jaune/turquoise reliés par un arc en tirets, logo
+  deux pins de la chaîne ; variantes dégradé/logo en maquettes
   comparables dans `output/layout-maquettes/`), haut en
   « drapeau + nom VS nom + drapeau », progression des tips visible
   (« TIP n/N » + segments), mise en page deux colonnes tout le long
@@ -134,8 +135,10 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
     défilent vite avec traînée de vitesse, sans cage ni bordure autour,
     décélèrent (ease-out cubique sur ~80 % de la scène) et s'arrêtent sur
     les deux pays du tip, trois drapeaux visibles à l'arrêt de chaque
-    côté (précédent / choisi au centre / suivant), « VS » central en pop
-    et noms des pays. Générique : pilotée par `countries` du tip, réutilisable pour
+    côté (précédent / choisi au centre / suivant) ; le drapeau choisi
+    est agrandi avec une bordure jaune de surbrillance, les voisins en
+    retrait (plus petits, estompés), nom du pays en pastille collée au
+    bas du drapeau central, « VS » central en pop. Générique : pilotée par `countries` du tip, réutilisable pour
     les futures paires (France/Belgique, Pays-Bas/Belgique, baltes…).
   - Panneaux d'autoroute **SALIDA** (Espagne) / **SAÍDA** (Portugal),
     accent du Í en jaune, cerclé, avec pastille zoom ; aucun petit texte

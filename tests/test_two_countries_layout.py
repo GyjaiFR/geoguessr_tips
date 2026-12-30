@@ -14,6 +14,7 @@ from geoguessr_tips.models import build_description, load_tips, validate
 from geoguessr_tips.render import (
     BACKGROUND_VARIANTS,
     _sticker,
+    _two_countries_background,
     render_frames,
     render_recap_frame,
     render_scene_frame,
@@ -118,6 +119,26 @@ class TestTwoCountriesLayout(unittest.TestCase):
                             list(images[1].getdata()))
         self.assertNotEqual(list(images[0].getdata()),
                             list(images[2].getdata()))
+
+    def test_background_planisphere_pins_dashed_arc(self):
+        # Fond retenu : planisphère en points + deux pins (turquoise /
+        # jaune) reliés en tirets dans la zone basse.
+        bg = _two_countries_background().convert("RGB")
+        self.assertEqual(bg.size, (1080, 1920))
+        # Pins présents en bas à gauche (turquoise) et à droite (jaune).
+        r, g, b = bg.getpixel((122, 1677))
+        self.assertGreater(g, 120)
+        self.assertGreater(b, 100)
+        r, g, b = bg.getpixel((922, 1677))
+        self.assertGreater(r, 180)
+        self.assertGreater(g, 130)
+        self.assertLess(b, 110)
+        # Points de continents : des pixels turquoise atténués existent
+        # dans la zone du planisphère.
+        turquoise = sum(
+            1 for x in range(0, 1080, 4) for y in range(280, 1300, 4)
+            if bg.getpixel((x, y))[2] > bg.getpixel((x, y))[0] + 18)
+        self.assertGreater(turquoise, 200)
 
     def test_sticker_contains_whole_photo(self):
         # Photo paysage : contenue entière, jamais rognée en hauteur.

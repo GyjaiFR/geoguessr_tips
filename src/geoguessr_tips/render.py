@@ -264,12 +264,155 @@ def _draw_logo(image: Image.Image, x: int, y: int, size: int = 72,
     image.paste(overlay, (x, y), overlay)
 
 
+# Continents très simplifiés (lon/lat) pour le planisphère en points du
+# fond two-countries : silhouettes génériques dessinées en code, aucun
+# asset tiers. Juste assez reconnaissables en filigrane discret.
+_CONTINENTS = [
+    # Amérique du Nord
+    [(-168, 66), (-140, 70), (-125, 72), (-110, 68), (-95, 69),
+     (-85, 66), (-80, 62), (-78, 58), (-65, 50), (-60, 46), (-70, 42),
+     (-74, 39), (-76, 35), (-81, 31), (-80, 26), (-84, 30), (-89, 30),
+     (-94, 29), (-97, 26), (-97, 22), (-94, 18), (-87, 21), (-88, 16),
+     (-83, 9), (-78, 8), (-83, 15), (-90, 14), (-95, 16), (-102, 18),
+     (-105, 20), (-110, 24), (-114, 30), (-117, 33), (-122, 37),
+     (-124, 42), (-124, 47), (-130, 54), (-145, 60), (-158, 58),
+     (-165, 60)],
+    # Amérique du Sud
+    [(-78, 8), (-72, 12), (-64, 10), (-55, 6), (-50, 0), (-44, -3),
+     (-35, -8), (-39, -13), (-40, -20), (-48, -26), (-52, -33),
+     (-58, -39), (-65, -41), (-65, -45), (-67, -50), (-68, -55),
+     (-71, -54), (-74, -50), (-73, -44), (-73, -37), (-71, -30),
+     (-70, -20), (-70, -18), (-75, -15), (-77, -12), (-80, -5),
+     (-80, 1)],
+    # Afrique
+    [(-6, 35), (10, 37), (20, 32), (30, 31), (33, 27), (35, 24),
+     (38, 20), (40, 15), (43, 12), (48, 11), (51, 12), (48, 5),
+     (42, -2), (40, -10), (38, -18), (35, -24), (32, -29), (27, -34),
+     (20, -35), (17, -32), (15, -27), (13, -18), (13, -12), (9, -2),
+     (9, 4), (2, 6), (-7, 4), (-13, 8), (-17, 15), (-17, 21),
+     (-16, 24), (-10, 29)],
+    # Europe
+    [(-9, 43), (-2, 44), (-1, 46), (-5, 48), (-2, 50), (2, 51),
+     (5, 53), (8, 55), (8, 57), (10, 59), (5, 60), (5, 62), (10, 64),
+     (14, 67), (18, 69), (25, 71), (32, 70), (40, 67), (45, 66),
+     (50, 64), (55, 60), (50, 55), (45, 52), (40, 50), (35, 48),
+     (30, 46), (28, 45), (23, 40), (22, 37), (19, 40), (15, 38),
+     (16, 40), (12, 44), (8, 44), (3, 43), (0, 39), (-1, 37),
+     (-6, 36), (-9, 37), (-9, 40)],
+    # Asie
+    [(40, 67), (55, 68), (70, 72), (85, 73), (100, 77), (115, 73),
+     (130, 72), (145, 72), (160, 70), (175, 66), (178, 64), (162, 60),
+     (157, 52), (150, 45), (142, 42), (140, 36), (129, 33), (122, 31),
+     (120, 26), (114, 22), (108, 16), (106, 9), (103, 2), (100, 6),
+     (98, 10), (94, 17), (91, 22), (88, 22), (85, 19), (80, 15),
+     (77, 8), (73, 18), (68, 23), (61, 25), (57, 27), (52, 26),
+     (50, 24), (55, 24), (59, 22), (55, 17), (48, 14), (43, 12),
+     (40, 20), (35, 28), (36, 36), (30, 36), (27, 37), (30, 41),
+     (35, 45), (40, 50), (45, 55), (50, 60)],
+    # Australie
+    [(113, -22), (114, -28), (115, -34), (118, -35), (124, -33),
+     (130, -32), (134, -33), (136, -35), (140, -38), (145, -38),
+     (150, -37), (153, -30), (153, -25), (151, -20), (146, -19),
+     (143, -15), (142, -11), (141, -13), (141, -17), (136, -15),
+     (135, -12), (132, -11), (129, -14), (126, -14), (122, -17),
+     (118, -20)],
+]
+
+
+def _point_in_polygon(x: float, y: float, polygon) -> bool:
+    inside = False
+    j = len(polygon) - 1
+    for i, (xi, yi) in enumerate(polygon):
+        xj, yj = polygon[j]
+        if (yi > y) != (yj > y) and \
+                x < (xj - xi) * (y - yi) / (yj - yi) + xi:
+            inside = not inside
+        j = i
+    return inside
+
+
+def _draw_planisphere(draw) -> None:
+    """Planisphère en points + méridiens, discret en filigrane.
+
+    Retour Jean-Guy 2026-12-30 : fond façon planisphère/globe avec
+    deux points reliés par des tirets. Les continents en points
+    turquoise restent très atténués pour ne pas nuire à la lisibilité
+    des photos, drapeaux, textes et sous-titres posés par-dessus.
+    """
+    # Logo complet globe + pins en filigrane au centre du fond
+    # (précision Jean-Guy 2026-12-30 : en haut, juste les deux pins ;
+    # le logo complet vit dans le fond, plus ou moins en filigrane).
+    gx, gy, gr = WIDTH // 2, 950, 310
+    draw.ellipse([gx - gr, gy - gr, gx + gr, gy + gr],
+                 outline=(64, 196, 190, 64), width=7)
+    for frac in (0.66, 0.33):
+        draw.ellipse([gx - gr * frac, gy - gr, gx + gr * frac, gy + gr],
+                     outline=(64, 196, 190, 48), width=5)
+    for frac in (-0.5, 0.0, 0.5):
+        y = gy + gr * frac
+        half = gr * math.sqrt(max(0.0, 1 - frac * frac))
+        draw.arc([gx - half, y - 70, gx + half, y + 70], start=0, end=180,
+                 fill=(64, 196, 190, 48), width=5)
+    _draw_pin(draw, gx - 105, gy - gr + 42, 96, (64, 196, 190, 96),
+              hole=(52, 18, 44, 160))
+    _draw_pin(draw, gx + 105, gy - gr + 42, 96, (255, 205, 40, 96),
+              hole=(52, 18, 44, 160))
+    # Méridiens/parallèles d'un grand globe centré derrière le contenu.
+    cx, cy, rx, ry = WIDTH // 2, 940, 540, 660
+    for frac in (1.0, 0.72, 0.42):
+        draw.ellipse([cx - rx * frac, cy - ry, cx + rx * frac, cy + ry],
+                     outline=(64, 196, 190, 42), width=3)
+    for frac in (-0.66, -0.33, 0.0, 0.33, 0.66):
+        y = cy + ry * frac
+        half = rx * math.sqrt(max(0.0, 1 - frac * frac))
+        draw.arc([cx - half, y - 90, cx + half, y + 90], start=0, end=180,
+                 fill=(64, 196, 190, 36), width=3)
+    # Continents en points (projection équirectangulaire simplifiée,
+    # grille quasi carrée et décalée d'une ligne sur deux pour que les
+    # silhouettes se lisent sans effet de lignes horizontales).
+    row = 0
+    lat = 74.0
+    while lat > -60:
+        lon = -177.0 + (3.0 if row % 2 else 0.0)
+        while lon < 180:
+            if any(_point_in_polygon(lon, lat, continent)
+                   for continent in _CONTINENTS):
+                x = 30 + (lon + 180) / 360 * (WIDTH - 60)
+                y = 280 + (78 - lat) / 145 * 1040
+                r = 5
+                draw.ellipse([x - r, y - r, x + r, y + r],
+                             fill=(120, 220, 210, 74))
+            lon += 6.0
+        lat -= 3.6
+        row += 1
+    # Deux pins reliés par un arc en tirets, dans la zone basse libre
+    # (sous le bandeau sous-titre, au-dessus de la signature).
+    start, end, control = (140, 1695), (WIDTH - 140, 1695), (WIDTH // 2, 1470)
+    points = []
+    for i in range(61):
+        t = i / 60
+        x = (1 - t) ** 2 * start[0] + 2 * (1 - t) * t * control[0] \
+            + t ** 2 * end[0]
+        y = (1 - t) ** 2 * start[1] + 2 * (1 - t) * t * control[1] \
+            + t ** 2 * end[1]
+        points.append((x, y))
+    for i in range(0, len(points) - 3, 6):
+        draw.line([points[i], points[i + 3]],
+                  fill=(255, 205, 40, 170), width=6)
+    _draw_pin(draw, start[0], start[1] - 18, 52, (64, 196, 190, 235),
+              hole=(52, 18, 44, 255))
+    _draw_pin(draw, end[0], end[1] - 18, 52, (255, 205, 40, 235),
+              hole=(52, 18, 44, 255))
+
+
 def _two_countries_background(variant: str = DEFAULT_BACKGROUND) -> Image.Image:
     """Fond propre au format deux pays, discret sous le contenu.
 
-    Trois variantes comparables (maquettes) : ``map_pins`` carte
-    stylisée + route en pointillés + pins, ``gradient_pins`` dégradé
-    prune→bleu nuit + pins, ``clean_logo`` fond uni + logo en filigrane.
+    Trois variantes comparables (maquettes) : ``map_pins``
+    planisphère/globe stylisé en points + deux pins reliés en tirets
+    (direction validée par Jean-Guy 2026-12-30), ``gradient_pins``
+    dégradé prune→bleu nuit + pins, ``clean_logo`` fond uni + logo en
+    filigrane.
     """
     if variant == "gradient_pins":
         top, bottom = (96, 32, 66), (18, 38, 84)
@@ -287,27 +430,17 @@ def _two_countries_background(variant: str = DEFAULT_BACKGROUND) -> Image.Image:
         draw.polygon([(0, HEIGHT), (WIDTH, HEIGHT - 260), (WIDTH, HEIGHT)],
                      fill=(74, 28, 62))
         return image
-    else:  # map_pins, variante retenue
-        image = Image.new("RGB", (WIDTH, HEIGHT), (76, 26, 60))
+    else:  # map_pins, variante retenue : planisphère/globe + pins
+        top, bottom = (76, 26, 60), (30, 24, 66)  # prune → bleu nuit
+        image = Image.new("RGB", (WIDTH, HEIGHT), top)
+        draw = ImageDraw.Draw(image)
+        for y in range(HEIGHT):
+            t = y / HEIGHT
+            draw.line([(0, y), (WIDTH, y)],
+                      fill=tuple(round(top[i] + (bottom[i] - top[i]) * t)
+                                 for i in range(3)))
         overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
-        draw = ImageDraw.Draw(overlay)
-        for x in range(0, WIDTH + 1, 90):  # grille de carte
-            draw.line([(x, 0), (x, HEIGHT)], fill=(255, 255, 255, 20),
-                      width=2)
-        for y in range(0, HEIGHT + 1, 90):
-            draw.line([(0, y), (WIDTH, y)], fill=(255, 255, 255, 20),
-                      width=2)
-        for cx, cy, r in ((120, 1560, 300), (980, 420, 340),
-                          (900, 1720, 260), (80, 700, 220)):
-            for rr in (r, int(r * 0.72), int(r * 0.45)):
-                draw.ellipse([cx - rr, cy - rr, cx + rr, cy + rr],
-                             outline=(255, 255, 255, 30), width=3)
-        # Route en pointillés reliant deux pins discrets.
-        points = [(150 + i * 26, 1660 - int(150 * math.sin(i / 6.5)))
-                  for i in range(32)]
-        for i in range(0, len(points) - 1, 2):
-            draw.line([points[i], points[i + 1]],
-                      fill=(255, 205, 40, 90), width=6)
+        _draw_planisphere(ImageDraw.Draw(overlay))
         image.paste(overlay, (0, 0), overlay)
         return image
     overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
@@ -371,9 +504,9 @@ def _draw_footer(image, tip: Tip) -> None:
     """Signature de chaîne en bas, pour ne pas laisser de zone vide."""
     if not _is_two_countries(tip):
         return
-    _draw_logo(image, WIDTH // 2 - 150, 1762, size=52, alpha=235)
+    _draw_logo(image, WIDTH // 2 - 185, 1762, size=52, alpha=235)
     draw = ImageDraw.Draw(image)
-    draw.text((WIDTH // 2 - 34, 1808), "DAILY GEOGUESSR TIPS",
+    draw.text((WIDTH // 2 - 69, 1808), "THE GEO META",
               font=_font(36), fill=(255, 226, 150), anchor="lm")
 
 
@@ -388,12 +521,11 @@ def _base_frame(tip: Tip, index_label: str,
         image = _two_countries_background(background_variant)
         draw = ImageDraw.Draw(image)
         draw.rectangle([0, 0, WIDTH, 118], fill=(52, 18, 44))
-        _draw_logo(image, 36, 18, size=42)
+        # En haut, juste les deux pins (les deux pays à différencier) :
+        # ni libellé de format ni compteur ; le logo complet globe +
+        # pins est en filigrane dans le fond (précision Jean-Guy).
+        _draw_logo(image, WIDTH // 2 - 52, 8, size=52)
         draw = ImageDraw.Draw(image)
-        draw.text((150, 38), FORMAT_LABELS.get(tip.format, tip.format.upper()),
-                  font=_font(44), fill=(255, 255, 255))
-        draw.text((WIDTH - 56, 44), index_label, font=_font(38),
-                  fill=(255, 255, 255), anchor="ra")
         if show_matchup and len(tip.countries) >= 2:
             _draw_matchup_header(image, tip, cache_dir)
             draw = ImageDraw.Draw(image)
@@ -542,10 +674,17 @@ def _draw_two_countries_scene(image, tip: Tip, scene: Scene,
     _draw_category_header(draw, tip, category, accent)
     clue_scenes = [sc for sc in tip.scenes if sc.visual != ROULETTE_VISUAL]
     for col, box in enumerate(_column_boxes()):
-        draw.rounded_rectangle(box, radius=36,
-                               fill=tuple(max(0, c - 18) for c in
-                                          FORMAT_COLORS[tip.format]),
-                               outline=accent, width=4)
+        # Panneau légèrement translucide : le planisphère du fond reste
+        # perceptible derrière les colonnes sans nuire aux photos.
+        panel = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+        panel_draw = ImageDraw.Draw(panel)
+        panel_draw.rounded_rectangle(
+            box, radius=36,
+            fill=tuple(max(0, c - 18) for c in
+                       FORMAT_COLORS[tip.format]) + (216,),
+            outline=accent + (255,), width=4)
+        image.paste(panel, (0, 0), panel)
+        draw = ImageDraw.Draw(image)
         _draw_column_header(image, draw, tip, col, box, cache_dir)
         draw = ImageDraw.Draw(image)
         revealed = col < side or col == side
