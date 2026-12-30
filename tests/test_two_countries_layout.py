@@ -120,25 +120,19 @@ class TestTwoCountriesLayout(unittest.TestCase):
         self.assertNotEqual(list(images[0].getdata()),
                             list(images[2].getdata()))
 
-    def test_background_planisphere_pins_dashed_arc(self):
-        # Fond retenu : planisphère en points + deux pins (turquoise /
-        # jaune) reliés en tirets dans la zone basse.
+    def test_background_globe_lat_long_without_planisphere_points(self):
+        # Fond retenu après retour Jean-Guy : globe latitudes /
+        # longitudes discret, sans planisphère en points ni pins du bas.
         bg = _two_countries_background().convert("RGB")
         self.assertEqual(bg.size, (1080, 1920))
-        # Pins présents en bas à gauche (turquoise) et à droite (jaune).
-        r, g, b = bg.getpixel((122, 1677))
-        self.assertGreater(g, 120)
-        self.assertGreater(b, 100)
-        r, g, b = bg.getpixel((922, 1677))
-        self.assertGreater(r, 180)
-        self.assertGreater(g, 130)
-        self.assertLess(b, 110)
-        # Points de continents : des pixels turquoise atténués existent
-        # dans la zone du planisphère.
+        # Traits turquoise atténués du globe lat/long.
         turquoise = sum(
-            1 for x in range(0, 1080, 4) for y in range(280, 1300, 4)
-            if bg.getpixel((x, y))[2] > bg.getpixel((x, y))[0] + 18)
+            1 for x in range(0, 1080, 2) for y in range(430, 1480, 2)
+            if bg.getpixel((x, y))[2] > bg.getpixel((x, y))[0] + 10)
         self.assertGreater(turquoise, 200)
+        # Anciens pins bas gauche/droite retirés avec le planisphère.
+        self.assertLess(bg.getpixel((122, 1677))[1], 80)
+        self.assertLess(bg.getpixel((922, 1677))[0], 100)
 
     def test_sticker_contains_whole_photo(self):
         # Photo paysage : contenue entière, jamais rognée en hauteur.
