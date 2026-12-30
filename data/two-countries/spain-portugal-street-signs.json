@@ -74,11 +74,11 @@
       },
       {
         "need": "panneau rua (Portugal)",
-        "library_ref": "street-signs/pt-alte-rua-dos-seremonheiros"
+        "library_ref": "street-signs/pt-lisbon-rua-nova-do-almada"
       }
     ],
     "graphics_alternatives": [
-      "salida / saída : aucune photo libre vérifiée avec le mot saída lisible (candidates Wikimedia contrôlées visuellement le 2026-12-30 : panneau absent ou illisible). Cartes typographiques originales SALIDA vs SAÍDA (accent du Í mis en évidence) implémentées dans graphics.py et utilisées en stickers dans les scènes sign_salida/sign_saida.",
+      "salida / saída : recherche renouvelée le 2026-12-30 avec critère strict (mot-clé exit sign / señal de salida / sinal de saída dans le nom ou la description, vraie photo, mot lisible, licence commerciale confirmée). Aucune photo libre vérifiée ne tient : côté Espagne, les fichiers « Salida 1117/1119/115.png » (description « Spanish Motorway Exit Sign ») sont des schémas générés montrant un pictogramme + numéro, sans le mot salida ; les photos d'autoroute candidates montrent destinations/numéros sans salida lisible. Côté Portugal, résultats = diagrammes SVG de panneaux (A8, H50a…), articles/catégories d'autoroutes ou stock payant ; les portiques portugais mettent destinations et numéro de sortie, le mot saída n'y apparaît pas en lisible. Cartes typographiques originales SALIDA vs SAÍDA (accent du Í mis en évidence) conservées en stickers. Détail et sources à re-chercher dans data/common/sources.json et data/common/exit-signs/index.json.",
       "Drapeaux officiels flag-icons (MIT, SVG 4:3, collection unique) implémentés, téléchargés explicitement dans cache/flags/ (--download-flags), utilisés par la roulette, les en-têtes de colonnes et le tableau récap ; motifs dessinés en code en repli si cache absent. Métadonnées dans data/common/flags/."
     ],
     "sourcing_date": "2026-12-30"

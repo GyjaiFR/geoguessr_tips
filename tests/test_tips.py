@@ -70,7 +70,7 @@ class TestRealExamples(unittest.TestCase):
         # de vérification ; les tips référencent, sans dupliquer.
         library = load_visual_library(DATA)
         categories = {ref.split("/")[0] for ref in library}
-        self.assertTrue({"street-signs", "flags", "license-plates",
+        self.assertTrue({"street-signs", "exit-signs", "flags", "license-plates",
                          "street-scenes", "maps"} <= categories)
         self.assertTrue((DATA / "common/bollards/index.json").is_file())
         report = validate_visual_library(library)
@@ -86,7 +86,7 @@ class TestRealExamples(unittest.TestCase):
         tip = self.data.find("two-countries-spain-portugal-street-signs")
         self.assertTrue(all(img.get("licence")
                             for img in tip.sourced_images))
-        self.assertIn("Sergei Gussev", build_description(tip))
+        self.assertIn("Sharon Hahn Darlin", build_description(tip))
 
     def test_legacy_tips_json_still_loads(self):
         import json

@@ -24,12 +24,12 @@ def _different_pixels(a: Image.Image, b: Image.Image) -> int:
 
 class TestFlagRoulette(unittest.TestCase):
     def test_flags_are_distinct_and_sized(self):
-        spain = _flag_image("ES", 330, 198)
-        portugal = _flag_image("PT", 330, 198)
-        self.assertEqual(spain.size, (330 * 2, 198 * 2))  # sur-échantillonné
+        spain = _flag_image("ES", 320, 240)  # proportions flag-icons 4:3
+        portugal = _flag_image("PT", 320, 240)
+        self.assertEqual(spain.size, (320 * 2, 240 * 2))  # sur-échantillonné
         self.assertGreater(_different_pixels(spain, portugal), 5000)
         # Code inconnu : repli neutre, pas d'erreur.
-        self.assertIsNotNone(_flag_image("XX", 330, 198))
+        self.assertIsNotNone(_flag_image("XX", 320, 240))
 
     def test_roulette_animates_and_stops_on_the_pair(self):
         early = flag_roulette(SIZE, "ES", "PT", progress=0.15)
@@ -42,6 +42,14 @@ class TestFlagRoulette(unittest.TestCase):
         # Une autre paire donne une autre image finale (générique).
         other = flag_roulette(SIZE, "FR", "BE", progress=1.0)
         self.assertGreater(_different_pixels(final, other), 5000)
+
+    def test_roulette_has_no_cage_or_border(self):
+        # Juste les drapeaux qui défilent : les anciens emplacements du
+        # cadre jaune, des repères et des ampoules restent au fond uni.
+        image = flag_roulette(SIZE, "ES", "PT", progress=0.55).convert("RGBA")
+        for point in [(36, 322), (428, 322), (508, 322), (900, 322),
+                      (60, 44), (468, 44), (60, 600), (876, 600)]:
+            self.assertEqual(image.getpixel(point)[3], 0, point)  # transparent
 
     def test_dispatch_uses_tip_countries(self):
         data = load_tips(DATA)

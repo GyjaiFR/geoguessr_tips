@@ -46,7 +46,7 @@ class TestTwoCountriesLayout(unittest.TestCase):
             flag = flag_image("ES", 168, 126, Path(tmp))
             self.assertEqual(flag.size, (168, 126))
 
-    def test_voiced_frames_pop_and_progressive_table(self):
+    def test_voiced_frames_pop_and_complete_table(self):
         durations = [4.0] * 5 + [5.0, 5.0, 6.0]
         subtitles = [f"segment {i}" for i in range(len(durations))]
         with tempfile.TemporaryDirectory() as tmp:
@@ -65,12 +65,39 @@ class TestTwoCountriesLayout(unittest.TestCase):
                 self.assertEqual(a.size, (1080, 1920))
                 self.assertNotEqual(list(a.getdata()), list(b.getdata()))
 
-    def test_recap_table_frame_renders(self):
+    def test_recap_table_complete_with_spoken_row_highlighted(self):
+        # Tableau entier dès le premier segment (pas de « · · · ») :
+        # ligne parlée jaune, autre ligne blanche mais déjà visible.
         with tempfile.TemporaryDirectory() as tmp:
-            image = render_recap_frame(
+            step0 = render_recap_frame(
                 self.tip, 8, index=6, subtitle_text="Tip one",
-                voiced=True, cache_dir=Path(tmp), recap_step=0)
-            self.assertEqual(image.size, (1080, 1920))
+                voiced=True, cache_dir=Path(tmp), recap_step=0).convert("RGB")
+            step1 = render_recap_frame(
+                self.tip, 8, index=7, subtitle_text="Tip two",
+                voiced=True, cache_dir=Path(tmp), recap_step=1).convert("RGB")
+        self.assertEqual(step0.size, (1080, 1920))
+        row1, row2 = 710 + 89, 902 + 89  # centres verticaux des lignes
+        self.assertEqual(step0.getpixel((90, row1)), (255, 205, 40))
+        self.assertEqual(step0.getpixel((90, row2)), (255, 255, 255))
+        self.assertEqual(step1.getpixel((90, row1)), (255, 255, 255))
+        self.assertEqual(step1.getpixel((90, row2)), (255, 205, 40))
+
+    def test_official_flag_rasterized_4x3_without_black_padding(self):
+        # Régression : l'ancien scale ffmpeg laissait des bandes
+        # transparentes devenues noires (drapeaux écrasés).
+        with tempfile.TemporaryDirectory() as tmp:
+            svg_dir = Path(tmp) / "flags" / "flag-icons-7.10.0" / "4x3"
+            svg_dir.mkdir(parents=True)
+            (svg_dir / "es.svg").write_text(
+                '<svg xmlns="http://www.w3.org/2000/svg" '
+                'viewBox="0 0 640 480"><rect width="640" height="480" '
+                'fill="#c60b1e"/><rect y="120" width="640" height="240" '
+                'fill="#ffc400"/></svg>')
+            flag = flag_image("ES", 168, 126, Path(tmp)).convert("RGBA")
+        self.assertEqual(flag.size, (168, 126))
+        self.assertGreater(flag.getpixel((84, 8))[0], 150)   # rouge, pas noir
+        self.assertGreater(flag.getpixel((84, 63))[1], 150)  # jaune central
+        self.assertGreater(flag.getpixel((84, 118))[0], 150)
 
 
 if __name__ == "__main__":

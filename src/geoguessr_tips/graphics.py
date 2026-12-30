@@ -716,23 +716,17 @@ def _drawn_flag_image(code: str, width: int, height: int) -> Image.Image:
         [0, 0, w - 1, h - 1], radius=int(h * 0.09), fill=255)
     out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
     out.paste(flag, (0, 0), mask)
-    ImageDraw.Draw(out).rounded_rectangle(
-        [0, 0, w - 1, h - 1], radius=int(h * 0.09),
-        outline=(255, 255, 255, 220), width=max(2, int(h * 0.025)))
     return out
 
 
 def _round_flag(flag: Image.Image) -> Image.Image:
-    """Coins arrondis + fin contour, comme les motifs dessinés."""
+    """Coins arrondis, sans contour/cadre autour du drapeau."""
     w, h = flag.size
     mask = Image.new("L", (w, h), 0)
     ImageDraw.Draw(mask).rounded_rectangle(
         [0, 0, w - 1, h - 1], radius=int(h * 0.09), fill=255)
     out = Image.new("RGBA", (w, h), (0, 0, 0, 0))
-    out.paste(flag.convert("RGB"), (0, 0), mask)
-    ImageDraw.Draw(out).rounded_rectangle(
-        [0, 0, w - 1, h - 1], radius=int(h * 0.09),
-        outline=(255, 255, 255, 220), width=max(2, int(h * 0.025)))
+    out.paste(flag.convert("RGBA"), (0, 0), mask)
     return out
 
 
@@ -749,8 +743,15 @@ def _official_flag_image(code: str, width: int, height: int,
     if not svg.is_file():
         return None
     w, h = width * _SS, height * _SS
+    # flag-icons est en 4:3, mais ffmpeg/librsvg rend le SVG (sans
+    # width/height) dans un canevas carré 100x100 : le drapeau y est
+    # letterboxé avec bandes transparentes, devenues noires après
+    # conversion RGB, d'où des drapeaux écrasés. On rasterise donc en
+    # grand, on recadre sur le contenu opaque (ratio 4:3 du viewBox),
+    # puis on redimensionne sans déformation. Suffixe v3 : invalide les
+    # anciens PNG de cache avec bandes.
     png = (flag_cache_dir(cache_dir) / "png"
-           / f"{code.lower()}-{w}x{h}.png")
+           / f"{code.lower()}-1280-v3.png")
     if not png.is_file():
         ffmpeg = shutil.which("ffmpeg")
         if ffmpeg is None:
@@ -758,15 +759,28 @@ def _official_flag_image(code: str, width: int, height: int,
         png.parent.mkdir(parents=True, exist_ok=True)
         result = subprocess.run(
             [ffmpeg, "-y", "-v", "error", "-i", str(svg),
-             "-vf", f"scale={w}:{h}", "-frames:v", "1", str(png)],
+             "-vf", "scale=1280:1280:flags=lanczos,format=rgba",
+             "-frames:v", "1", str(png)],
             capture_output=True, text=True)
         if result.returncode != 0 or not png.is_file():
             return None
     try:
         with Image.open(png) as image:
-            flag = image.convert("RGB").resize((w, h), Image.LANCZOS)
+            flag = image.convert("RGBA")
     except Exception:
         return None
+    bbox = flag.getchannel("A").getbbox()
+    if bbox is not None:
+        flag = flag.crop(bbox)  # retire le letterbox du canevas carré
+    # Le contenu recadré est en 4:3 ; redimensionner vers le format
+    # demandé (4:3 dans tous les usages) ne déforme donc pas. Si un
+    # format non 4:3 était demandé, recadrage centré plutôt qu'écrasement.
+    scale = max(w / flag.width, h / flag.height)
+    resized = flag.resize(
+        (max(w, round(flag.width * scale)),
+         max(h, round(flag.height * scale))), Image.LANCZOS)
+    left, top = (resized.width - w) // 2, (resized.height - h) // 2
+    flag = resized.crop((left, top, left + w, top + h))
     return _round_flag(flag)
 
 
@@ -810,27 +824,26 @@ def flag_roulette(size=(936, 750), left: str = "ES", right: str = "PT",
     """
     width, height = size
     progress = min(1.0, max(0.0, progress))
-    image, draw = _canvas(size, (26, 18, 44))
-    # Fond : halos discrets derrière les colonnes
-    for cx in (width * 0.25, width * 0.75):
-        draw.ellipse(_box([cx - 260, 40, cx + 260, height - 60]),
-                     fill=(44, 30, 72))
-
-    flag_w, flag_h, pitch = 330, 198, 232
+    # Fond transparent : les drapeaux défilent directement sur le fond
+    # de la frame, sans panneau/cage derrière eux.
+    image = Image.new("RGBA", (width * _SS, height * _SS), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
+    # Juste les drapeaux qui défilent : pas de cage, cadre, bordure,
+    # repères ni ampoules autour (retour Jean-Guy 2026-12-30).
+    # Proportions flag-icons 4:3 respectées (320x240).
+    flag_w, flag_h, pitch = 320, 240, 272
     center_y = 322
     windows = [(36, 70, 428, 574), (508, 70, 900, 574)]
     spin = min(1.0, progress / 0.80)
     eased = 1 - (1 - spin) ** 3  # rapide au début, décélère, s'arrête net
     sequences = [_roulette_sequence(left, 0), _roulette_sequence(right, 7)]
     for (x0, y0, x1, y1), sequence in zip(windows, sequences):
-        draw.rounded_rectangle(_box([x0, y0, x1, y1]), radius=_s(36),
-                               fill=(16, 12, 30))
         travel = (len(sequence) - 1) * pitch
         offset = travel * eased
         flag_x = (x0 + x1) // 2 - flag_w // 2
         for index, code in enumerate(sequence):
             flag_y = center_y + index * pitch - offset - flag_h // 2
-            if flag_y + flag_h < y0 - pitch or flag_y > y1 + pitch:
+            if flag_y + flag_h < y0 or flag_y > y1:
                 continue
             flag = _flag_image(code, flag_w, flag_h,
                                str(cache_dir) if cache_dir else None)
@@ -840,35 +853,13 @@ def flag_roulette(size=(936, 750), left: str = "ES", right: str = "PT",
                 for dy in (-26, 26):
                     image.paste(ghost, (_s(flag_x), _s(flag_y + dy)), ghost)
             image.paste(flag, (_s(flag_x), _s(flag_y)), flag)
-        # Masquer ce qui dépasse de la fenêtre, puis cadre + fondu haut/bas
+        # Masquer seulement ce qui dépasse verticalement de la zone de
+        # défilement, avec le fond uni : aucun cadre visible.
         draw = ImageDraw.Draw(image)
-        draw.rectangle(_box([x0 - 8, 0, x1 + 8, y0]), fill=(26, 18, 44))
+        draw.rectangle(_box([x0 - 8, 0, x1 + 8, y0]), fill=(0, 0, 0, 0))
         draw.rectangle(_box([x0 - 8, y1, x1 + 8, height]),
-                       fill=(26, 18, 44))
-        for i in range(10):
-            alpha = int(150 * (1 - i / 10))
-            overlay = Image.new("RGBA", (_s(x1 - x0), _s(9)), (16, 12, 30, alpha))
-            image.paste(overlay, (_s(x0), _s(y0 + i * 9)), overlay)
-            image.paste(overlay, (_s(x0), _s(y1 - (i + 1) * 9)), overlay)
-        draw = ImageDraw.Draw(image)
-        draw.rounded_rectangle(_box([x0, y0, x1, y1]), radius=_s(36),
-                               outline=(255, 205, 40), width=_s(7))
-        # Repères latéraux au niveau du drapeau arrêté
-        for mx in (x0 + 14, x1 - 14):
-            draw.polygon([(_s(mx), _s(center_y - 18)),
-                          (_s(mx + (20 if mx < width / 2 else -20)), _s(center_y)),
-                          (_s(mx), _s(center_y + 18))],
-                         fill=(255, 205, 40))
-
-    # Ampoules de machine à sous autour des fenêtres (clignotent en défilant)
-    lit = int(progress * 24) % 2 == 0
-    for x0, y0, x1, y1 in windows:
-        for i, bx in enumerate(range(x0 + 30, x1 - 10, 52)):
-            for by in (y0 - 26, y1 + 26):
-                on = (i % 2 == 0) == lit or progress >= 0.8
-                color = (255, 205, 40) if on else (110, 92, 40)
-                draw.ellipse(_box([bx - 9, by - 9, bx + 9, by + 9]), fill=color)
-
+                       fill=(0, 0, 0, 0))
+    draw = ImageDraw.Draw(image)
     # VS central : apparaît en grossissant une fois la roulette arrêtée
     if progress > 0.78:
         pop = min(1.0, (progress - 0.78) / 0.14)
@@ -876,7 +867,7 @@ def flag_roulette(size=(936, 750), left: str = "ES", right: str = "PT",
         radius = 78 * pop
         cx, cy = width / 2, center_y
         draw.ellipse(_box([cx - radius, cy - radius, cx + radius, cy + radius]),
-                     fill=(255, 205, 40), outline=(255, 255, 255), width=_s(8))
+                     fill=(255, 205, 40))
         if pop > 0.45:
             draw.text((_s(cx), _s(cy + 4)), "VS", font=_font(int(72 * pop)),
                       fill=(30, 22, 8), anchor="mm")

@@ -49,8 +49,9 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
 - **Bibliothèque de visuels récurrents** (`data/common/<catégorie>/`,
   idée Jean-Guy 2026-12-30) : les visuels GeoGuessr récurrents vivent
   en bibliothèque partagée par catégorie — `street-signs/` (panneaux
-  de rue), `bollards/` (potelets), `flags/` (drapeaux dessinés en
-  code), `license-plates/`, `street-scenes/`, `maps/` — mêmes
+  de rue), `exit-signs/` (panneaux de sortie), `bollards/` (potelets),
+  `flags/` (drapeaux officiels flag-icons), `license-plates/`,
+  `street-scenes/`, `maps/` — mêmes
   catégories réutilisées avec des exemples différents selon les
   vidéos (une vidéo dédiée aux bollards, une autre comparant les
   bollards par pays, etc.). Chaque catégorie a un `index.json` ;
@@ -66,6 +67,21 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
   commerciales uniquement, avertissements sur les `to_verify`).
   Nouvelle catégorie = nouveau dossier sous `data/common/` avec son
   `index.json`, dès qu'un type de visuel devient récurrent.
+  **Registre des sources** (`data/common/sources.json`, Jean-Guy
+  2026-12-30) : sources validées par catégorie, à garder de côté quand
+  une vidéo est validée et à réutiliser comme base pour les prochains
+  pays. Privilégier les sous-catégories Wikimedia Commons par type de
+  panneau et par pays (URLs vérifiées le 2026-12-30 : street signs,
+  road signs, exit signs, bollards/traffic bollards, flags, license
+  plates), puis Mapillary (CC BY-SA 4.0 par défaut, exceptions NC à
+  écarter image par image). **Critère de recherche strict** : le nom ou
+  la description source contient le mot-clé de la catégorie (ex.
+  « flag », « street sign »), l'objet est certain (vraie plaque de rue,
+  pas un panneau où le mot apparaît par hasard), vérification visuelle
+  obligatoire avant intégration, rejet si ambigu, licence commerciale
+  confirmée sur la page source. Plonk It (CC BY-NC-SA) et GeoTips :
+  recherche/vérification des faits uniquement, jamais leurs
+  images/textes pour du monétisé.
   Stratégie éditoriale (2026-12-30) : **3 thèmes** — quiz/trouve le pays,
   différencier deux pays proches, la méta/le tip (`game_elements` +
   `regions` fusionnés) ; les clés de format internes sont conservées.
@@ -85,9 +101,10 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
   de colonne), chaque indice en cliché/sticker incliné — vraie photo du
   cache si disponible, sinon carte graphique — avec mini-animation
   pop/flash à l'annonce, l'autre côté restant visible une fois révélé ;
-  conclusion en tableau récapitulatif (ligne par catégorie, colonne par
-  pays avec drapeau en en-tête) rempli ligne par ligne, un segment parlé
-  par catégorie (« Tip one, street signs: … »). La scène `flag_roulette` est
+  conclusion en tableau récapitulatif complet dès le départ (ligne par
+  catégorie, colonne par pays avec drapeau en en-tête), ligne dont la
+  voix parle surlignée en jaune, un segment parlé par catégorie
+  (« Tip one, street signs: … ») ; pas de remplissage progressif. La scène `flag_roulette` est
   animée : sous-frames à 15 fps sur toute sa durée (durées alignées sur la
   grille 1/30 s de l'assemblage, somme inchangée à l'arrondi près),
   défilement ~2,6 s puis arrêt « VS » tenu jusqu'à la fin du segment parlé.
@@ -107,10 +124,10 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
     crédit MIT en description (`attributions`). Motifs simplifiés
     dessinés en code en repli si le cache est absent.
   - **Roulette drapeaux** (`flag_roulette`) : ouverture du format deux
-    pays. Deux colonnes de drapeaux officiels défilent vite avec traînée de
-    vitesse, décélèrent (ease-out cubique sur ~80 % de la scène) et
-    s'arrêtent sur les deux pays du tip, « VS » central en pop et noms des
-    pays. Générique : pilotée par `countries` du tip, réutilisable pour
+    pays. Deux colonnes de drapeaux officiels 4:3 (jamais déformés)
+    défilent vite avec traînée de vitesse, sans cage ni bordure autour,
+    décélèrent (ease-out cubique sur ~80 % de la scène) et s'arrêtent sur
+    les deux pays du tip, « VS » central en pop et noms des pays. Générique : pilotée par `countries` du tip, réutilisable pour
     les futures paires (France/Belgique, Pays-Bas/Belgique, baltes…).
   - Panneaux d'autoroute **SALIDA** (Espagne) / **SAÍDA** (Portugal),
     accent du Í en jaune, cerclé, avec pastille zoom.

@@ -25,7 +25,8 @@ est un cliché/sticker incliné (vraie photo du cache si disponible, sinon
 carte graphique) qui apparaît en mini-animation pop/flash quand il est
 annoncé ; l'autre côté reste visible une fois révélé. La conclusion est
 un tableau récapitulatif (une ligne par catégorie, une colonne par pays)
-qui se remplit ligne par ligne, synchronisé avec les phrases du récap.
+affiché en entier dès le départ, avec surlignage de la ligne dont la
+voix parle (pas de remplissage progressif ni de points d'attente).
 """
 
 from __future__ import annotations
@@ -411,8 +412,16 @@ def _draw_two_countries_scene(image, tip: Tip, scene: Scene,
 
 
 def _draw_recap_table(image, tip: Tip, cache_dir: Path,
-                      filled: int, current: int | None = None):
-    """Tableau récap : ligne par catégorie, colonne par pays (drapeaux)."""
+                      filled: int | None = None,
+                      current: int | None = None):
+    """Tableau récap complet dès le départ, ligne parlée surlignée.
+
+    Une ligne par catégorie, une colonne par pays (drapeaux en en-tête).
+    ``current`` = ligne dont la voix parle : fond jaune + contour fort ;
+    les autres lignes restent entièrement visibles sur fond blanc.
+    ``filled`` est conservé pour compatibilité mais ignoré : plus de
+    remplissage progressif ni de « · · · » (retour Jean-Guy 2026-12-30).
+    """
     draw = ImageDraw.Draw(image)
     accent = tuple(min(255, c + 90)
                    for c in FORMAT_COLORS.get(tip.format, (30, 30, 30)))
@@ -438,25 +447,18 @@ def _draw_recap_table(image, tip: Tip, cache_dir: Path,
     for i, row in enumerate(tip.recap_table):
         y = y0 + header_h + 14 + i * (row_h + 14)
         is_current = current is not None and i == current
-        is_filled = i < filled or is_current
-        fill = (255, 255, 255) if is_filled else tuple(
-            max(0, c - 10) for c in FORMAT_COLORS[tip.format])
-        draw.rounded_rectangle([x0, y, x1, y + row_h], radius=28, fill=fill,
-                               outline=(255, 205, 40) if is_current else accent,
-                               width=7 if is_current else 4)
-        text_fill = (30, 30, 30) if is_filled else (255, 255, 255)
+        draw.rounded_rectangle(
+            [x0, y, x1, y + row_h], radius=28,
+            fill=(255, 205, 40) if is_current else (255, 255, 255),
+            outline=(255, 255, 255) if is_current else accent,
+            width=8 if is_current else 4)
         _draw_wrapped(draw, row.category, _font(42), x0 + 28, y + 34,
-                      cat_w - 48, text_fill)
+                      cat_w - 48, (30, 22, 8))
         for col in range(2):
             cx = x0 + cat_w + col * col_w + col_w // 2
-            if is_filled:
-                draw.text((cx, y + row_h // 2), row.values[col],
-                          font=_font(60), fill=(30, 22, 8), anchor="mm")
-            else:
-                draw.text((cx, y + row_h // 2), "· · ·", font=_font(48),
-                          fill=(255, 255, 255), anchor="mm")
+            draw.text((cx, y + row_h // 2), row.values[col],
+                      font=_font(60), fill=(30, 22, 8), anchor="mm")
     return image
-
 
 def render_scene_frame(tip: Tip, scene: Scene, index: int, total: int,
                        cache_dir: Path, subtitle_text: str | None = None,
@@ -484,8 +486,12 @@ def render_scene_frame(tip: Tip, scene: Scene, index: int, total: int,
     cached = None if graphic is not None else find_cached_image(
         tip, scene, cache_dir)
     if graphic is not None:
-        image.paste(graphic, (box[0], box[1]))
-        draw.rounded_rectangle(box, radius=36, outline=accent, width=6)
+        if graphic.mode == "RGBA":  # roulette transparente, sans cage
+            image.paste(graphic, (box[0], box[1]), graphic)
+        else:
+            image.paste(graphic, (box[0], box[1]))
+        if scene.visual != ROULETTE_VISUAL:  # roulette : aucun cadre
+            draw.rounded_rectangle(box, radius=36, outline=accent, width=6)
     elif cached is not None:
         try:
             photo = _cover_crop(Image.open(cached), *box_size)
@@ -533,10 +539,10 @@ def render_recap_frame(tip: Tip, total: int, index: int | None = None,
                        voiced: bool = False, segment: str = "recap",
                        cache_dir: Path | None = None,
                        recap_step: int | None = None) -> Image.Image:
-    """Frame récap/CTA. Deux pays : tableau rempli jusqu'à ``recap_step``.
+    """Frame récap/CTA. Deux pays : tableau complet dès le départ.
 
-    ``recap_step`` = ligne en cours d'annonce (0-based) en mode voix ;
-    None = tableau complet (mode sans voix).
+    ``recap_step`` = ligne dont la voix parle (0-based, surlignée) en
+    mode voix ; None = tableau complet sans surlignage (sans voix).
     """
     image, draw, accent = _base_frame(
         tip, f"{index if index is not None else total}/{total}")
@@ -554,10 +560,8 @@ def render_recap_frame(tip: Tip, total: int, index: int | None = None,
     draw.text((MARGIN, 420), "À RETENIR" if tip.language == "fr" else "REMEMBER",
               font=_font(52), fill=(255, 226, 150))
     if _two_countries_layout(tip):
-        filled = (len(tip.recap_table) if recap_step is None
-                  else recap_step)
         _draw_recap_table(image, tip, cache_dir or Path("cache"),
-                          filled=filled, current=recap_step)
+                          current=recap_step)
         draw = ImageDraw.Draw(image)
         if voiced:
             if subtitle_text:

@@ -1,6 +1,6 @@
 {
   "category": "street-signs",
-  "description": "Panneaux de rue récurrents (mot pour « rue », plaques) : mêmes catégories réutilisées avec des exemples différents selon les vidéos (différencier deux pays, méta langage…).",
+  "description": "Panneaux de rue récurrents (mot pour « rue », plaques) : mêmes catégories réutilisées avec des exemples différents selon les vidéos. Critère strict (Jean-Guy, 2026-12-30) : le nom ou la description source contient le mot-clé de catégorie (street sign / plaque / placa toponímica…), l'objet est certain (vraie plaque de rue, pas un panneau où le mot apparaît par hasard), vérification visuelle obligatoire avant intégration, rejet si ambigu. Chercher d'abord dans les sous-catégories Wikimedia Commons par pays (voir data/common/sources.json).",
   "visuals": [
     {
       "id": "es-motril-calle-pontanilla",
@@ -36,15 +36,33 @@
       "countries": [
         "PT"
       ],
-      "verification_status": "to_verify",
+      "verification_status": "verified",
       "file": "Alte (22347107309).jpg",
       "author": "Sergei Gussev",
-      "licence": "CC BY (version à confirmer sur la page, probablement 2.0)",
-      "attribution": "Photo : Sergei Gussev, CC BY, via Wikimedia Commons",
+      "licence": "CC BY 2.0",
+      "attribution": "Photo : Sergei Gussev, CC BY 2.0, via Wikimedia Commons",
       "source_page": "https://commons.wikimedia.org/wiki/File:Alte_(22347107309).jpg",
-      "verify_before_publish": "Vérifier le numéro de version CC BY sur la page source et le citer.",
       "direct_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Alte_%2822347107309%29.jpg/960px-Alte_%2822347107309%29.jpg",
-      "readability": "Vérifiée visuellement le 2026-12-30 : plaque azulejo « RUA DOS SEREMONHEIROS » très lisible."
+      "readability": "Vérifiée visuellement le 2026-12-30 : plaque azulejo ovale décorative « RUA DOS SEREMONHEIROS » très lisible. C'est bien une plaque de nom de rue (description source : « decorative tile street name sign »), mais forme ovale peu classique : remplacée dans le pilote par une plaque rectangulaire, conservée en bibliothèque comme alternative.",
+      "source_description": "A decorative tile street name sign that designates the Rua dos Seremonheiros within the village of Alte (Loulé, Algarve, Portugal).",
+      "visual_check": "2026-12-30 : plaque ovale crème/bleue sur mur blanc, texte lisible."
+    },
+    {
+      "id": "pt-lisbon-rua-nova-do-almada",
+      "kind": "photo",
+      "countries": [
+        "PT"
+      ],
+      "verification_status": "verified",
+      "file": "Rua Nova do Almada.jpg",
+      "author": "Sharon Hahn Darlin",
+      "licence": "CC BY 2.0",
+      "attribution": "Photo : Sharon Hahn Darlin, CC BY 2.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Rua_Nova_do_Almada.jpg",
+      "direct_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Rua_Nova_do_Almada.jpg/960px-Rua_Nova_do_Almada.jpg",
+      "source_description": "Placa toponímica da Rua Nova do Almada, no cruzamento com a Rua da Conceição (Lisbonne).",
+      "visual_check": "2026-12-30 : plaque rectangulaire classique vissée au mur, « RUA NOVA DO ALMADA » lisible ; image 610x503 un peu floue mais lisible en sticker.",
+      "readability": "Vérifiée visuellement le 2026-12-30 : RUA lisible en gros plan malgré le léger flou."
     }
   ]
 }
