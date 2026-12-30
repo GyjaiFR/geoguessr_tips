@@ -703,8 +703,15 @@ def _draw_recap_table(image, tip: Tip, cache_dir: Path,
             fill=(255, 205, 40) if is_current else (255, 255, 255),
             outline=(255, 255, 255) if is_current else accent,
             width=8 if is_current else 4)
-        _draw_wrapped(draw, row.category, _font(46), x0 + 28, y + 40,
-                      cat_w - 48, (30, 22, 8))
+        # Libellé de catégorie centré verticalement dans la ligne
+        # (retour Jean-Guy 2026-12-30 : il était collé vers le haut).
+        cat_font = _font(46)
+        cat_lines = _wrap(draw, row.category, cat_font, cat_w - 48)
+        line_h = int(cat_font.size * 1.25)
+        first_cy = y + row_h // 2 - (len(cat_lines) - 1) * line_h // 2
+        for j, line in enumerate(cat_lines):
+            draw.text((x0 + 28, first_cy + j * line_h), line,
+                      font=cat_font, fill=(30, 22, 8), anchor="lm")
         for col in range(2):
             cx = x0 + cat_w + col * col_w + col_w // 2
             draw.text((cx, y + row_h // 2), row.values[col],

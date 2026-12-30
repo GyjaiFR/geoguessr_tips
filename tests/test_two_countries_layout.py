@@ -89,6 +89,24 @@ class TestTwoCountriesLayout(unittest.TestCase):
         self.assertEqual(step1.getpixel((60, row1)), (255, 255, 255))
         self.assertEqual(step1.getpixel((60, row2)), (255, 205, 40))
 
+    def test_recap_category_labels_vertically_centered(self):
+        # Retour Jean-Guy : libellés de catégories centrés
+        # verticalement dans leur ligne, pas collés vers le haut.
+        with tempfile.TemporaryDirectory() as tmp:
+            img = render_recap_frame(
+                self.tip, 8, index=6, subtitle_text="Tip one",
+                voiced=True, cache_dir=Path(tmp),
+                recap_step=0).convert("RGB")
+        # Lignes du tableau : y 694..964 et 978..1248 (row_h 270),
+        # colonne catégorie x 48..348, texte foncé (30, 22, 8).
+        for row_y in (694, 978):
+            dark_ys = [y for y in range(row_y, row_y + 270)
+                       for x in range(60, 348)
+                       if sum(img.getpixel((x, y))) < 150]
+            self.assertTrue(dark_ys)
+            label_center = (min(dark_ys) + max(dark_ys)) / 2
+            self.assertAlmostEqual(label_center, row_y + 135, delta=20)
+
     def test_official_flag_rasterized_4x3_without_black_padding(self):
         # Régression : l'ancien scale ffmpeg laissait des bandes
         # transparentes devenues noires (drapeaux écrasés).
