@@ -238,6 +238,15 @@ BACKGROUND_VARIANTS = ("logo_watermark", "globe_lat_long", "gradient_pins", "cle
 DEFAULT_BACKGROUND = "logo_watermark"
 PIN_CORAL = (255, 107, 87)
 PIN_VIOLET = (139, 92, 246)
+# Filigrane centré dans la gouttière entre les deux colonnes
+# (456..624) : à 520 px, les pins du logo (corail x≈471..555,
+# violet x≈539..622) restent entiers et visibles, sans être
+# masqués par les panneaux ni les stickers (retour Jean-Guy
+# 2026-12-30, frame 15 s).
+LOGO_WATERMARK_SIZE = 520
+LOGO_WATERMARK_Y = 520
+LOGO_WATERMARK_ALPHA = 112
+COLUMN_PANEL_ALPHA = 104
 LOGO_AVATAR_PATH = (Path(__file__).resolve().parents[2]
                     / "data" / "common" / "branding"
                     / "the-geo-meta-avatar.png")
@@ -305,7 +314,8 @@ def _draw_globe_lat_long(draw) -> None:
         draw.line(points, fill=(64, 196, 190, alpha), width=3)
 
 
-def _paste_logo_watermark(image: Image.Image, alpha: int = 72) -> None:
+def _paste_logo_watermark(image: Image.Image,
+                          alpha: int = LOGO_WATERMARK_ALPHA) -> None:
     """Logo final The Geo Meta (globe + pins corail/violet) en filigrane."""
     if LOGO_AVATAR_PATH.exists():
         logo = Image.open(LOGO_AVATAR_PATH).convert("RGBA")
@@ -316,16 +326,20 @@ def _paste_logo_watermark(image: Image.Image, alpha: int = 72) -> None:
             return
         logo = Image.open(io.BytesIO(
             base64.b64decode(b64.read_text()))).convert("RGBA")
-    logo = logo.resize((860, 860), Image.LANCZOS)
+    logo = logo.resize((LOGO_WATERMARK_SIZE, LOGO_WATERMARK_SIZE),
+                       Image.LANCZOS)
     # Masque circulaire large : pas de carré visible, mais le pin du
     # haut (vers Stockholm, qui dépasse du globe) ne doit pas être
-    # rogné — retour Jean-Guy 2026-12-30, pin coupé par l'ancien
-    # masque [70, 70, 850, 850] sur 920 px.
+    # rogné. Le logo est dimensionné/positionné pour que ses deux
+    # pins tombent dans la gouttière centrale entre les colonnes.
     mask = Image.new("L", logo.size, 0)
-    ImageDraw.Draw(mask).ellipse([10, 10, 850, 850], fill=255)
+    ImageDraw.Draw(mask).ellipse(
+        [6, 6, LOGO_WATERMARK_SIZE - 6, LOGO_WATERMARK_SIZE - 6],
+        fill=255)
     a = mask.point(lambda v: v * alpha // 255)
     logo.putalpha(a)
-    image.paste(logo, ((WIDTH - 860) // 2, 530), logo)
+    image.paste(logo, ((WIDTH - LOGO_WATERMARK_SIZE) // 2,
+                       LOGO_WATERMARK_Y), logo)
 
 
 def _two_countries_background(variant: str = DEFAULT_BACKGROUND) -> Image.Image:
@@ -516,9 +530,10 @@ def _clue_position(tip: Tip, scene: Scene) -> tuple[int, int] | None:
 
 
 def _column_boxes() -> list[tuple[int, int, int, int]]:
-    # Colonnes larges et hautes : la zone photos occupe la hauteur
-    # utile, plus de grande zone basse vide (retour Jean-Guy).
-    return [(36, 440, 528, 1345), (552, 440, WIDTH - 36, 1345)]
+    # Colonnes hautes occupant la hauteur utile, séparées par une
+    # gouttière centrale de 168 px où le logo filigrane et ses deux
+    # pins restent entiers et visibles (retours Jean-Guy).
+    return [(24, 440, 456, 1345), (624, 440, WIDTH - 24, 1345)]
 
 
 def _draw_category_header(draw, tip: Tip, category: int, accent) -> None:
@@ -547,7 +562,7 @@ def _draw_column_header(image, draw, tip: Tip, side: int, box,
               fill=(255, 255, 255), anchor="mm")
 
 
-def _sticker(source: Image.Image, size=(416, 500), angle=-3.0,
+def _sticker(source: Image.Image, size=(360, 480), angle=-3.0,
              pop: float = 1.0) -> Image.Image:
     """Cliché/sticker : photo bordée de blanc, inclinée, ombre portée.
 
@@ -597,14 +612,15 @@ def _draw_two_countries_scene(image, tip: Tip, scene: Scene,
     _draw_category_header(draw, tip, category, accent)
     clue_scenes = [sc for sc in tip.scenes if sc.visual != ROULETTE_VISUAL]
     for col, box in enumerate(_column_boxes()):
-        # Panneau légèrement translucide : le globe du fond reste
-        # perceptible derrière les colonnes sans nuire aux photos.
+        # Panneau translucide : le logo filigrane reste perceptible
+        # derrière les colonnes, ses pins entiers dans la gouttière
+        # centrale, sans nuire aux photos.
         panel = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
         panel_draw = ImageDraw.Draw(panel)
         panel_draw.rounded_rectangle(
             box, radius=36,
             fill=tuple(max(0, c - 18) for c in
-                       FORMAT_COLORS[tip.format]) + (216,),
+                       FORMAT_COLORS[tip.format]) + (COLUMN_PANEL_ALPHA,),
             outline=accent + (255,), width=4)
         image.paste(panel, (0, 0), panel)
         draw = ImageDraw.Draw(image)

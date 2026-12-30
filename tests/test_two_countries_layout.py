@@ -135,7 +135,9 @@ class TestTwoCountriesLayout(unittest.TestCase):
         self.assertLess(bg.getpixel((922, 1677))[0], 100)
 
     def test_pins_coral_violet_and_logo_watermark(self):
-        from geoguessr_tips.render import PIN_CORAL, PIN_VIOLET, _draw_logo
+        from geoguessr_tips.render import (
+            LOGO_WATERMARK_SIZE, LOGO_WATERMARK_Y, PIN_CORAL,
+            PIN_VIOLET, WIDTH, _column_boxes, _draw_logo)
         self.assertEqual(PIN_VIOLET, (139, 92, 246))
         self.assertEqual(PIN_CORAL, (255, 107, 87))
         img = Image.new("RGB", (300, 200), (0, 0, 0))
@@ -143,6 +145,16 @@ class TestTwoCountriesLayout(unittest.TestCase):
         colors = set(img.getdata())
         self.assertIn(PIN_VIOLET, colors)
         self.assertIn(PIN_CORAL, colors)
+        # Pins du logo filigrane entiers dans la gouttière centrale
+        # entre les colonnes : boîtes des pins dans l'avatar 640 px
+        # (corail x 235..338, violet x 319..421), mises à l'échelle.
+        left, right = _column_boxes()
+        scale = LOGO_WATERMARK_SIZE / 640
+        logo_x = (WIDTH - LOGO_WATERMARK_SIZE) // 2
+        for pin_x0, pin_x1 in ((235, 338), (319, 421)):
+            self.assertGreaterEqual(logo_x + pin_x0 * scale, left[2])
+            self.assertLessEqual(logo_x + pin_x1 * scale, right[0])
+        self.assertGreaterEqual(LOGO_WATERMARK_Y, left[1])
         # Fond par défaut = logo filigrane, différent du lat/long seul.
         self.assertNotEqual(
             list(_two_countries_background().getdata()),
