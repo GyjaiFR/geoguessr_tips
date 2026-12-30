@@ -9,6 +9,11 @@ description = "Génération de vidéos quotidiennes de tips GeoGuessr (frames Pi
 requires-python = ">=3.11"
 dependencies = ["Pillow>=10"]
 
+[project.optional-dependencies]
+# Voix TTS locale (GPL-3.0-or-later) ; les voix ont leurs propres licences,
+# voir docs/architecture.md. Sans cet extra, utiliser render --no-voice.
+tts = ["piper-tts>=1.5,<2"]
+
 [project.scripts]
 geoguessr-tips = "geoguessr_tips.cli:main"
 

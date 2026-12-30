@@ -71,6 +71,7 @@ class Tip:
     images: dict[str, Any]
     sources_consulted: list[str]
     recap_subtitle_en: str | None = None
+    cta_subtitle_en: str | None = None
     raw: dict[str, Any] = field(default_factory=dict)
 
     @property
@@ -136,6 +137,7 @@ def _tip_from_dict(raw: dict[str, Any]) -> Tip:
         images=dict(raw.get("images") or {}),
         sources_consulted=list(raw.get("sources_consulted") or []),
         recap_subtitle_en=raw.get("recap_subtitle_en"),
+        cta_subtitle_en=raw.get("cta_subtitle_en"),
         raw=raw,
     )
 
@@ -264,8 +266,8 @@ def validate(data: TipsData) -> ValidationReport:
     return report
 
 
-def build_description(tip: Tip) -> str:
-    """Texte de description à publier : crédits images/licences + sources."""
+def build_description(tip: Tip, voice_credit: str | None = None) -> str:
+    """Texte de description à publier : crédits images/voix + sources."""
     lines = [tip.title, "", tip.recap, ""]
     credits = []
     for image in tip.sourced_images:
@@ -278,6 +280,9 @@ def build_description(tip: Tip) -> str:
         lines.append("")
     if tip.graphics_alternatives:
         lines.append("Visuels graphiques originaux créés pour cette vidéo.")
+        lines.append("")
+    if voice_credit:
+        lines.append(voice_credit)
         lines.append("")
     if tip.sources_consulted:
         lines.append("Sources consultées pour vérifier les faits :")

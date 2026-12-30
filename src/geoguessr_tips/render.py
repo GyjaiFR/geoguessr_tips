@@ -6,6 +6,12 @@ SALIDA/SAÍDA, enseigne fictive, carte annotée, comparaison de plaques),
 sinon photo sourcée déjà dans le cache local (ou téléchargée explicitement
 via ``download_images``), sinon visuel graphique de secours, sinon
 placeholder indiquant le visuel attendu. Aucun téléchargement silencieux.
+
+En mode voix (``voiced=True``), le gros texte de voix off disparaît : un
+bandeau sous-titre synchronisé, sous la zone image, porte le texte de la
+scène (en anglais pour le format regions) pendant sa durée audio. Le récap
+et le CTA deviennent deux frames distinctes, chacune synchronisée sur son
+segment parlé. Le mode sans voix garde la mise en page d'origine.
 """
 
 from __future__ import annotations
@@ -214,8 +220,27 @@ def _base_frame(tip: Tip, index_label: str) -> tuple[Image.Image, ImageDraw.Imag
     return image, draw, accent
 
 
+def _draw_subtitle_band(draw, text: str, accent, top: int = 1300) -> int:
+    """Bandeau sous-titre lisible en vertical, sous la zone image."""
+    font = _font(48)
+    max_width = WIDTH - 2 * MARGIN - 64
+    lines = _wrap(draw, text, font, max_width)
+    line_h = int(font.size * 1.3)
+    height = len(lines) * line_h + 56
+    box = (MARGIN - 24, top, WIDTH - MARGIN + 24, top + height)
+    draw.rounded_rectangle(box, radius=32, fill=(16, 16, 16),
+                           outline=accent, width=4)
+    y = top + 28
+    for line in lines:
+        draw.text((WIDTH // 2, y), line, font=font, fill=(255, 255, 255),
+                  anchor="ma")
+        y += line_h
+    return top + height
+
+
 def render_scene_frame(tip: Tip, scene: Scene, index: int, total: int,
-                       cache_dir: Path) -> Image.Image:
+                       cache_dir: Path, subtitle_text: str | None = None,
+                       voiced: bool = False) -> Image.Image:
     image, draw, accent = _base_frame(tip, f"{index}/{total}")
     box = (MARGIN, 430, WIDTH - MARGIN, 1180)
     box_size = (box[2] - box[0], box[3] - box[1])
@@ -242,6 +267,19 @@ def render_scene_frame(tip: Tip, scene: Scene, index: int, total: int,
         else:
             _placeholder(draw, box, scene.visual, accent)
 
+    if voiced:
+        # Le badge réponse passe entre l'image et le bandeau sous-titre.
+        if scene.answer:
+            draw.rounded_rectangle(
+                [MARGIN, 1204, MARGIN + 220, 1292], radius=24,
+                fill=(255, 255, 255))
+            draw.text((MARGIN + 110, 1248), scene.answer, font=_font(50),
+                      fill=(30, 30, 30), anchor="mm")
+        _draw_subtitle_band(
+            draw, subtitle_text or scene.voiceover, accent,
+            top=1330 if scene.answer else 1260)
+        return image
+
     y = _draw_wrapped(draw, scene.voiceover, _font(58), MARGIN, 1260,
                       WIDTH - 2 * MARGIN, (255, 255, 255))
     if scene.subtitle_en:
@@ -256,12 +294,33 @@ def render_scene_frame(tip: Tip, scene: Scene, index: int, total: int,
     return image
 
 
-def render_recap_frame(tip: Tip, total: int) -> Image.Image:
-    image, draw, accent = _base_frame(tip, f"{total}/{total}")
+def render_recap_frame(tip: Tip, total: int, index: int | None = None,
+                       subtitle_text: str | None = None,
+                       voiced: bool = False, segment: str = "recap") -> Image.Image:
+    image, draw, accent = _base_frame(
+        tip, f"{index if index is not None else total}/{total}")
+    if voiced and segment == "cta":
+        draw.text((MARGIN, 470),
+                  "À TOI DE JOUER" if tip.language == "fr" else "YOUR TURN",
+                  font=_font(52), fill=(255, 226, 150))
+        draw.rounded_rectangle([MARGIN, 620, WIDTH - MARGIN, 1020],
+                               radius=36, fill=(255, 255, 255))
+        _draw_wrapped(draw, tip.cta, _font(68), MARGIN + 56, 700,
+                      WIDTH - 2 * MARGIN - 112, (30, 30, 30))
+        if subtitle_text and subtitle_text != tip.cta:
+            _draw_subtitle_band(draw, subtitle_text, accent, top=1240)
+        return image
     draw.text((MARGIN, 470), "À RETENIR" if tip.language == "fr" else "REMEMBER",
               font=_font(52), fill=(255, 226, 150))
     y = _draw_wrapped(draw, tip.recap, _font(72), MARGIN, 580,
                       WIDTH - 2 * MARGIN, (255, 255, 255))
+    if voiced:
+        # Le récap reste l'élément visuel ; le bandeau ne porte que la
+        # traduction quand elle diffère du texte affiché.
+        if subtitle_text and subtitle_text != tip.recap:
+            _draw_subtitle_band(draw, subtitle_text, accent,
+                                top=max(1240, y + 80))
+        return image
     if tip.recap_subtitle_en:
         y += 28
         y = _draw_wrapped(draw, tip.recap_subtitle_en, _font(46, bold=False),
@@ -274,17 +333,49 @@ def render_recap_frame(tip: Tip, total: int) -> Image.Image:
     return image
 
 
-def render_frames(tip: Tip, out_dir: Path, cache_dir: Path) -> list[Frame]:
-    """Écrit une frame PNG par scène + récap, retourne leurs durées."""
+def render_frames(tip: Tip, out_dir: Path, cache_dir: Path,
+                  durations: list[float] | None = None,
+                  subtitle_texts: list[str] | None = None,
+                  voiced: bool = False) -> list[Frame]:
+    """Écrit une frame PNG par scène + récap (+ CTA en mode voix).
+
+    Sans ``durations``, les durées sont estimées au nombre de mots (mode
+    sans voix). En mode voix, ``durations`` et ``subtitle_texts`` viennent
+    du plan de narration : une entrée par scène, puis récap, puis CTA.
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
-    durations = scene_durations(tip)
-    total = len(tip.scenes) + 1
+    expected = len(tip.scenes) + (2 if voiced else 1)
+    if durations is None:
+        durations = scene_durations(tip)
+    if len(durations) != expected:
+        raise ValueError(
+            f"{len(durations)} durées pour {expected} frames attendues")
+    if subtitle_texts is not None and len(subtitle_texts) != expected:
+        raise ValueError(
+            f"{len(subtitle_texts)} sous-titres pour {expected} frames")
+    total = expected
     frames: list[Frame] = []
     for i, scene in enumerate(tip.scenes, 1):
         path = out_dir / f"frame_{i:02d}_{scene.visual}.png"
-        render_scene_frame(tip, scene, i, total, cache_dir).save(path)
+        subtitle = subtitle_texts[i - 1] if subtitle_texts else None
+        render_scene_frame(tip, scene, i, total, cache_dir,
+                           subtitle_text=subtitle, voiced=voiced).save(path)
         frames.append(Frame(path=path, duration=durations[i - 1], label=scene.visual))
-    recap_path = out_dir / f"frame_{total:02d}_recap.png"
-    render_recap_frame(tip, total).save(recap_path)
-    frames.append(Frame(path=recap_path, duration=durations[-1], label="recap"))
+    recap_index = len(tip.scenes) + 1
+    recap_path = out_dir / f"frame_{recap_index:02d}_recap.png"
+    recap_subtitle = subtitle_texts[recap_index - 1] if subtitle_texts else None
+    render_recap_frame(tip, total, index=recap_index,
+                       subtitle_text=recap_subtitle, voiced=voiced,
+                       segment="recap").save(recap_path)
+    frames.append(Frame(path=recap_path, duration=durations[recap_index - 1],
+                        label="recap"))
+    if voiced:
+        cta_index = len(tip.scenes) + 2
+        cta_path = out_dir / f"frame_{cta_index:02d}_cta.png"
+        cta_subtitle = subtitle_texts[cta_index - 1] if subtitle_texts else None
+        render_recap_frame(tip, total, index=cta_index,
+                           subtitle_text=cta_subtitle, voiced=True,
+                           segment="cta").save(cta_path)
+        frames.append(Frame(path=cta_path, duration=durations[cta_index - 1],
+                            label="cta"))
     return frames

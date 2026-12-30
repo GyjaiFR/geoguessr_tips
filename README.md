@@ -48,7 +48,7 @@ Les tips s'appuieront notamment sur :
 - [ ] Structure d'un tip : titre, indice, explication, exemple / comparaison de deux pays
 - [x] Base de tips : `data/tips.json` (format vidéo, pays/région, catégorie d'indice, texte original, langue, image sourcée par nous, source consultée)
 - [x] Visuels : illustrations originales (SALIDA/SAÍDA, enseigne fictive, carte France annotée, comparaison plaques) / images sous licence commerciale ; vues 360° à venir
-- [ ] Génération vidéo (rendu, voix, sous-titres, musique)
+- [x] Génération vidéo (rendu, voix TTS locale, sous-titres synchronisés ; musique à venir)
 - [ ] Publication sur les réseaux
 
 ## Statut
@@ -66,7 +66,8 @@ Squelette de génération vidéo en Python (Pillow pour les frames verticales
 Prérequis : Python ≥ 3.11, ffmpeg dans le PATH (pour la vidéo).
 
 ```bash
-pip install -e .
+pip install -e '.[tts]'   # avec la voix TTS locale (Piper)
+pip install -e .          # sans voix : utiliser render --no-voice
 # ou sans installation : PYTHONPATH=src python3 -m geoguessr_tips ...
 ```
 
@@ -75,11 +76,24 @@ pip install -e .
 ```bash
 geoguessr-tips list                 # lister les tips de data/tips.json
 geoguessr-tips validate             # schéma, formats, langues, licences images
-geoguessr-tips render <tip-id>      # frames PNG + vidéo MP4 dans output/<tip-id>/
+geoguessr-tips render <tip-id>      # frames + voix + sous-titres + MP4 dans output/<tip-id>/
+geoguessr-tips render <tip-id> --download-voices   # télécharge le modèle de voix dans cache/ (explicite, 1re fois)
+geoguessr-tips render <tip-id> --no-voice          # sans voix : durées estimées, audio silencieux
 geoguessr-tips render <tip-id> --frames-only
 geoguessr-tips render <tip-id> --download-images   # télécharge les images sourcées dans cache/ (explicite)
-geoguessr-tips attributions <tip-id>               # description avec crédits/licences
+geoguessr-tips attributions <tip-id>               # description avec crédits/licences (images + voix)
 ```
+
+La voix est synthétisée en local avec Piper (`src/geoguessr_tips/tts.py`),
+une scène à la fois ; les durées des frames sont calées sur l'audio réel et
+les sous-titres incrustés + fichiers `.srt` (et `.en.srt` pour le format
+régions) sont synchronisés dessus. Voix par défaut, choisies pour leur
+licence compatible avec la monétisation (chaîne d'entraînement vérifiée,
+détails dans [docs/architecture.md](docs/architecture.md)) : anglais
+`en_US-ljspeech-medium` (LJ Speech, domaine public), français
+`fr_FR-siwis-medium` (SIWIS + Hi-Fi TTS, CC BY 4.0, attributions générées
+par `attributions`). Les modèles vivent dans `cache/tts/voices/` et ne sont
+téléchargés que via `--download-voices`.
 
 Sans `--download-images`, le rendu utilise les images déjà présentes dans le
 cache local (`cache/<tip-id>/`), les visuels graphiques originaux générés
@@ -104,5 +118,7 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 - ✅ Squelette : validation, rendu de frames, assemblage vidéo, attributions.
 - ✅ Visuels graphiques originaux : SALIDA/SAÍDA, enseigne fictive, carte
   France annotée 01–05 (surlignage par scène), comparaison plaques NL/UK.
-- ⏳ À venir : voix TTS, sous-titres synchronisés, musique libre de droits,
-  planification quotidienne, publication réseaux.
+- ✅ Voix TTS locale (Piper, licences commerciales vérifiées) + sous-titres
+  synchronisés incrustés et exportés en `.srt` / `.en.srt`.
+- ⏳ À venir : musique libre de droits, planification quotidienne,
+  publication réseaux.
