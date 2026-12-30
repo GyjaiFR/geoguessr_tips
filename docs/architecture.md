@@ -167,12 +167,26 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
   durées estimées en `--no-voice`).
 - **Vidéo** (`video.py`) : assemblage ffmpeg (H.264, yuv420p, 30 fps,
   piste voix, ou piste silencieuse en `--no-voice`, faststart).
+- **Musique de fond optionnelle** (`video.py`, `--music <fichier>`) :
+  fond très léger sous la voix, niveau mesuré (volumedetect) à
+  `--music-under-voice-db` dB sous le niveau moyen de la voix (défaut
+  20 dB), départ `--music-start` (défaut 5 s), fondu entrée 1 s /
+  sortie 2 s, boucle si la piste est plus courte que la vidéo, voix et
+  timings inchangés (`amix normalize=0`). La piste vit dans `cache/`
+  (jamais commitée), licence commerciale vérifiée avant usage ;
+  `--music-credit` ajoute l'attribution à la description via
+  `attributions`. Testé le 2026-12-30 avec « Wallpaper » de Kevin
+  MacLeod (CC BY 4.0) sur le pilote Espagne/Portugal, en attente du
+  verdict d'écoute de Jean-Guy (voix seule pressentie sur ce format
+  court).
 - **CLI** (`cli.py`) : `list`, `validate`, `render <tip-id>`
   (`--frames-only`, `--download-images` et `--download-voices` explicites,
   `--no-voice`, `--engine kokoro|piper`, `--voice`, `--speed` Kokoro,
-  `--length-scale` Piper, `--pause`, `--no-robot-check`, `--out`,
-  `--cache`), `attributions <tip-id>` (`--engine`/`--voice`, description
-  prête à publier avec crédits images et voix).
+  `--length-scale` Piper, `--pause`, `--no-robot-check`, `--music`,
+  `--music-under-voice-db`, `--music-start`, `--music-credit`,
+  `--video-name`, `--out`, `--cache`), `attributions <tip-id>`
+  (`--engine`/`--voice`/`--music-credit`, description prête à publier
+  avec crédits images, voix et musique).
 - **Tests** (`tests/`) : validation des 4 exemples réels, règles de langue
   et de licence, durées, attributions, génération et dimensions de chaque
   graphique, roulette drapeaux (animation, arrêt sur la paire, générique,
@@ -235,8 +249,10 @@ française, reproductible en local.
 
 ## À venir (non implémenté)
 
-1. **Musique libre de droits** : fond musical sous licence commerciale,
-   mixage avec la voix, crédits dans la description.
+1. **Choix musique par format** : mixage implémenté (voir ci-dessus) ;
+   reste à décider à l'écoute quels formats portent un fond musical
+   (formats sans voix type cartes de France pressentis) et quelle
+   piste/licence par projet.
 2. **Visuels graphiques originaux (suite)** : zooms/annotations sur les
    indices des photos (flèches, cercles), vue 360° simulée par
    panoramique pour le format `which_country`, schéma de plaque kei en

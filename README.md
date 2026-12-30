@@ -67,7 +67,7 @@ Les tips s'appuieront notamment sur :
 - [ ] Structure d'un tip : titre, indice, explication, exemple / comparaison de deux pays
 - [x] Base de tips : `data/` — un dossier par type de contenu (`which-country/`, `two-countries/`, `meta/`), un JSON par vidéo nommé par son sujet ; partagé GeoGuessr dans `data/common/` (catalogue, lexique de prononciation, pays, bibliothèque de visuels récurrents par catégorie : street-signs, bollards, flags, license-plates… avec licence/attribution/source et statut de vérification par visuel)
 - [x] Visuels : illustrations originales (SALIDA/SAÍDA, enseigne fictive, carte France annotée, comparaison plaques) / images sous licence commerciale ; vues 360° à venir
-- [x] Génération vidéo (rendu, voix TTS locale, sous-titres synchronisés ; musique à venir)
+- [x] Génération vidéo (rendu, voix TTS locale, sous-titres synchronisés ; musique de fond optionnelle `--music`)
 - [ ] Publication sur les réseaux
 
 ## Statut
@@ -179,5 +179,5 @@ PYTHONPATH=src python3 -m unittest discover -s tests -v
 - ✅ Voix anglaise Kokoro `af_heart` lente par défaut (casting
   2026-12-30, Apache-2.0), Piper en option et défaut français (voix FR
   à recaster), validation robot atelier-commun optionnelle.
-- ⏳ À venir : musique libre de droits, planification quotidienne,
+- ⏳ À venir : choix musique par format, planification quotidienne,
   publication réseaux.

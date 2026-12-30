@@ -466,8 +466,9 @@ def validate(data: TipsData) -> ValidationReport:
     return report
 
 
-def build_description(tip: Tip, voice_credit: str | None = None) -> str:
-    """Texte de description à publier : crédits images/voix + sources."""
+def build_description(tip: Tip, voice_credit: str | None = None,
+                      music_credit: str | None = None) -> str:
+    """Texte de description à publier : crédits images/voix/musique + sources."""
     lines = [tip.title, "", tip.recap, ""]
     credits = []
     for image in tip.sourced_images:
@@ -483,6 +484,9 @@ def build_description(tip: Tip, voice_credit: str | None = None) -> str:
         lines.append("")
     if voice_credit:
         lines.append(voice_credit)
+        lines.append("")
+    if music_credit:
+        lines.append(music_credit)
         lines.append("")
     if tip.sources_consulted:
         lines.append("Sources consultées pour vérifier les faits :")

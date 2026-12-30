@@ -36,7 +36,7 @@ from .tts import (
     resolve_engine_voice,
     voice_credit,
 )
-from .video import FfmpegMissing, assemble_video
+from .video import FfmpegMissing, MusicMix, assemble_video
 
 DEFAULT_DATA = Path("data")
 
@@ -107,6 +107,23 @@ def build_parser() -> argparse.ArgumentParser:
                           help="graine des pauses variées "
                                "(défaut : identifiant du tip, "
                                "rendu reproductible)")
+    p_render.add_argument("--music", type=Path, default=None,
+                          help="piste de fond musical (fichier local, "
+                               "licence commerciale vérifiée ; jamais "
+                               "commitée, vit dans cache/)")
+    p_render.add_argument("--music-under-voice-db", type=float,
+                          default=20.0,
+                          help="niveau de la musique sous la voix, "
+                               "en dB (défaut 20, fond très léger)")
+    p_render.add_argument("--music-start", type=float, default=5.0,
+                          help="départ dans la piste musique, en "
+                               "secondes (défaut 5)")
+    p_render.add_argument("--music-credit", default=None,
+                          help="crédit musique pour la description "
+                               "(attribution licence, ex. CC BY)")
+    p_render.add_argument("--video-name", default=None,
+                          help="nom du fichier vidéo de sortie "
+                               "(défaut : <tip-id>.mp4)")
     p_render.add_argument("--no-robot-check", action="store_true",
                           help="ne pas scorer la piste voix avec le "
                                "vérificateur robot atelier-commun "
@@ -123,6 +140,9 @@ def build_parser() -> argparse.ArgumentParser:
                         help="voix utilisée (défaut selon la langue)")
     p_attr.add_argument("--no-voice", action="store_true",
                         help="ne pas inclure le crédit de la voix")
+    p_attr.add_argument("--music-credit", default=None,
+                        help="crédit musique à inclure dans la "
+                             "description (attribution licence)")
     return parser
 
 
@@ -172,7 +192,9 @@ def main(argv: list[str] | None = None) -> int:
                 credit = voice_credit(voice_id, engine_name)
             except TtsError:
                 credit = None
-        print(build_description(tip, voice_credit=credit), end="")
+        print(build_description(tip, voice_credit=credit,
+                                music_credit=args.music_credit),
+              end="")
         return 0
 
     if args.command == "render":
@@ -254,9 +276,20 @@ def main(argv: list[str] | None = None) -> int:
             print(f"Piste voix : {audio_path}")
         if args.frames_only:
             return 0
-        video_path = out_dir / f"{tip.id}.mp4"
+        video_path = out_dir / (args.video_name or f"{tip.id}.mp4")
+        music = None
+        if args.music is not None:
+            music = MusicMix(
+                path=args.music,
+                under_voice_db=args.music_under_voice_db,
+                start_seconds=args.music_start,
+                credit=args.music_credit,
+            )
+            print(f"Musique : {args.music} "
+                  f"({args.music_under_voice_db:.0f} dB sous la voix)")
         try:
-            assemble_video(frames, video_path, audio_path=audio_path)
+            assemble_video(frames, video_path, audio_path=audio_path,
+                           music=music)
         except FfmpegMissing as exc:
             print(f"⚠️  {exc}", file=sys.stderr)
             return 1
