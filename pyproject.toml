@@ -1,0 +1,16 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "geoguessr-tips"
+version = "0.1.0"
+description = "Génération de vidéos quotidiennes de tips GeoGuessr (frames Pillow + assemblage ffmpeg)"
+requires-python = ">=3.11"
+dependencies = ["Pillow>=10"]
+
+[project.scripts]
+geoguessr-tips = "geoguessr_tips.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

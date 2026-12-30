@@ -46,11 +46,57 @@ Les tips s'appuieront notamment sur :
 
 - [ ] Durée cible par format
 - [ ] Structure d'un tip : titre, indice, explication, exemple / comparaison de deux pays
-- [ ] Base de tips : format de données (format vidéo, pays/région, catégorie d'indice, texte original, langue, image sourcée par nous, source consultée)
+- [x] Base de tips : `data/tips.json` (format vidéo, pays/région, catégorie d'indice, texte original, langue, image sourcée par nous, source consultée)
 - [ ] Visuels : illustrations originales / images sous licence commerciale, vues 360°
 - [ ] Génération vidéo (rendu, voix, sous-titres, musique)
 - [ ] Publication sur les réseaux
 
 ## Statut
 
-Projet en démarrage — concept, sources et formats définis le 2026-12-29.
+Concept, sources et formats définis le 2026-12-29 ; 4 exemples validés et images sourcées le 2026-12-30 ; squelette de code fonctionnel (voir section Code).
+
+## Code
+
+Squelette de génération vidéo en Python (Pillow pour les frames verticales
+1080×1920, ffmpeg pour l'assemblage MP4). Détails et pipeline complet :
+[docs/architecture.md](docs/architecture.md).
+
+### Installation
+
+Prérequis : Python ≥ 3.11, ffmpeg dans le PATH (pour la vidéo).
+
+```bash
+pip install -e .
+# ou sans installation : PYTHONPATH=src python3 -m geoguessr_tips ...
+```
+
+### Commandes
+
+```bash
+geoguessr-tips list                 # lister les tips de data/tips.json
+geoguessr-tips validate             # schéma, formats, langues, licences images
+geoguessr-tips render <tip-id>      # frames PNG + vidéo MP4 dans output/<tip-id>/
+geoguessr-tips render <tip-id> --frames-only
+geoguessr-tips render <tip-id> --download-images   # télécharge les images sourcées dans cache/ (explicite)
+geoguessr-tips attributions <tip-id>               # description avec crédits/licences
+```
+
+Sans `--download-images`, le rendu utilise les images déjà présentes dans le
+cache local (`cache/<tip-id>/`) ou un placeholder indiquant le visuel attendu.
+Les images et vidéos générées ne sont jamais commitées (`cache/` et
+`output/` sont gitignorés).
+
+### Tests
+
+```bash
+PYTHONPATH=src python3 -m unittest discover -s tests -v
+```
+
+### État d'avancement
+
+- ✅ Données : 4 exemples validés (un par format) dans `data/tips.json`,
+  images sourcées Wikimedia Commons avec licences/attributions.
+- ✅ Squelette : validation, rendu de frames, assemblage vidéo, attributions.
+- ⏳ À venir : voix TTS, sous-titres synchronisés, musique libre de droits,
+  visuels graphiques originaux (SALIDA/SAÍDA, enseigne fictive, carte France
+  annotée), planification quotidienne, publication réseaux.
