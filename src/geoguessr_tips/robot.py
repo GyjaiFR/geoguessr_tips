@@ -12,9 +12,10 @@ Découverte, dans l'ordre :
 2. ``ATELIER_COMMUN_HOME`` puis ``~/workspace/atelier-commun`` puis
    ``./atelier-commun`` / ``../atelier-commun`` : on y cherche d'abord un
    paquet Python importable ``atelier_commun`` exposant
-   ``score_voice(audio_path, text, language) -> dict`` (alias acceptés :
-   ``robot_score``, ``check_voice`` ; modules ``atelier_commun.robot`` /
-   ``atelier_commun.voice`` acceptés), sinon un exécutable
+   ``atelier_commun.robot_check.scorer(audio, texte, langue) -> dict``
+   (interface réelle d'atelier-commun ; alias ``score_audio`` /
+   ``score_voice`` / ``robot_score`` / ``check_voice`` acceptés), sinon
+   un exécutable
    ``atelier-commun`` / ``robot-check`` / ``voice-robot-check`` dans
    ``.venv/bin/``, ``bin/`` ou à la racine, invoqué comme au point 1
    (sans le sous-verbe ``robot-check`` si l'exécutable s'appelle déjà
@@ -29,6 +30,7 @@ numérique sous ``score`` / ``robot_score`` / ``composite_score`` /
 from __future__ import annotations
 
 import importlib
+import inspect
 import json
 import os
 import shlex
@@ -48,7 +50,8 @@ def _candidate_homes() -> list[Path]:
     homes: list[Path] = []
     env_home = os.environ.get(ENV_HOME)
     if env_home:
-        homes.append(Path(env_home).expanduser())
+        # Chemin explicite : il fait foi, pas de repli silencieux ailleurs.
+        return [Path(env_home).expanduser()]
     homes.append(Path.home() / "workspace" / "atelier-commun")
     homes.append(Path.cwd() / "atelier-commun")
     homes.append(Path.cwd().parent / "atelier-commun")
@@ -103,14 +106,16 @@ def _find_python_scorer():
             if added:
                 sys.path.insert(0, str(root))
             try:
-                for module_name in ("atelier_commun",
+                for module_name in ("atelier_commun.robot_check",
+                                    "atelier_commun",
                                     "atelier_commun.robot",
                                     "atelier_commun.voice"):
                     try:
                         module = importlib.import_module(module_name)
                     except ImportError:
                         continue
-                    for func_name in ("score_voice", "robot_score",
+                    for func_name in ("scorer", "score_audio",
+                                      "score_voice", "robot_score",
                                       "check_voice"):
                         func = getattr(module, func_name, None)
                         if callable(func):
@@ -142,10 +147,19 @@ def score_voice_track(audio_path: Path, text: str, language: str,
     result: dict | None = None
     source = None
     try:
-        scorer = _find_python_scorer()
+        # Commande explicite prioritaire sur la découverte par import.
+        scorer = None if os.environ.get(ENV_CMD) else _find_python_scorer()
         if scorer is not None:
             source = "atelier-commun (import Python)"
-            result = scorer(str(audio_path), text, language)
+            kwargs = {}
+            params = inspect.signature(scorer).parameters
+            if "asr" in params:
+                # Intelligibilité ASR si dispo, sans téléchargement
+                # silencieux de modèle Whisper.
+                kwargs["asr"] = True
+                if "whisper_local_only" in params:
+                    kwargs["whisper_local_only"] = True
+            result = scorer(str(audio_path), text, language, **kwargs)
         else:
             command = _find_cli()
             if command is not None:

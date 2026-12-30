@@ -86,7 +86,7 @@ data/tips.json ──► validation ──► voix off par scène (Kokoro EN / P
   piste voix, si le vérificateur du projet transverse atelier-commun est
   disponible (découverte : `ATELIER_COMMUN_CMD`, `ATELIER_COMMUN_HOME`,
   `~/workspace/atelier-commun`, PATH ; import Python
-  `atelier_commun.score_voice(audio, texte, langue)` ou CLI
+  `atelier_commun.robot_check.scorer(audio, texte, langue)` ou CLI
   `atelier-commun robot-check --audio … --text … --language …` imprimant
   un JSON), la piste est scorée, le score affiché et le JSON enregistré
   dans `output/<tip-id>/voice.robot.json`. Absent ou en erreur : message

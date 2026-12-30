@@ -240,18 +240,25 @@ class TestRobotOptional(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             audio = self._wav(tmp)
             home = Path(tmp) / "atelier-commun"
-            package = home / "src" / "atelier_commun"
+            package = home / "src" / "atelier_commun" / "robot_check"
             package.mkdir(parents=True)
             (package / "__init__.py").write_text(
-                "def score_voice(audio, text, language):\n"
-                "    return {'robot_score': 77, 'language': language}\n")
+                "def scorer(audio, texte, langue='en', asr=False,\n"
+                "           whisper_local_only=False):\n"
+                "    return {'score': 77, 'langue': langue, 'asr': asr,\n"
+                "            'local_only': whisper_local_only}\n")
             out_json = Path(tmp) / "voice.robot.json"
+            sys.modules.pop("atelier_commun.robot_check", None)
+            sys.modules.pop("atelier_commun", None)
             with mock.patch.dict(os.environ, {robot.ENV_HOME: str(home)}), \
                     contextlib.redirect_stdout(io.StringIO()):
                 result = robot.score_voice_track(audio, "Spain.", "en",
                                                  out_json)
-            self.assertEqual(result["robot_score"], 77)
+            self.assertEqual(result["score"], 77)
+            self.assertTrue(result["asr"])
+            self.assertTrue(result["local_only"])
             self.assertTrue(out_json.is_file())
+            sys.modules.pop("atelier_commun.robot_check", None)
             sys.modules.pop("atelier_commun", None)
 
     def test_broken_checker_never_blocks(self):
