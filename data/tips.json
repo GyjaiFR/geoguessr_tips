@@ -45,12 +45,46 @@
       "recap": "Left-hand traffic + Japanese script + yellow kei plate = Japan.",
       "cta": "One GeoGuessr tip a day — follow to get better.",
       "images": {
-        "status": "to_source",
+        "status": "sourced",
         "needs": [
           "vue 360 ou rue au Japon",
           "gros plan plaque jaune kei car"
         ],
-        "licence": "commercial_use_required"
+        "licence": "commercial_use_verified_with_notes",
+        "sourced": [
+          {
+            "need": "rue japonaise, panneaux kanji/kana, conduite à gauche",
+            "file": "Green and yellow taxi at night in Yasukuni-dori Avenue, Shinjuku, Tokyo.jpg",
+            "author": "Basile Morin",
+            "licence": "CC BY-SA 4.0",
+            "attribution": "Photo : Basile Morin, CC BY-SA 4.0, via Wikimedia Commons",
+            "source_page": "https://commons.wikimedia.org/wiki/File:Green_and_yellow_taxi_at_night_in_Yasukuni-dori_Avenue,_Shinjuku,_Tokyo.jpg",
+            "direct_url": "https://upload.wikimedia.org/wikipedia/commons/9/9a/Green_and_yellow_taxi_at_night_in_Yasukuni-dori_Avenue%2C_Shinjuku%2C_Tokyo.jpg",
+            "verify_before_publish": "Reconfirmer la version exacte de la licence sur la page source (bandeau tronqué lors de la recherche). Share-alike sur les adaptations."
+          },
+          {
+            "need": "alternative rue, plan plus large",
+            "file": "Night in Shinjuku 3.JPG",
+            "author": "Martin Falbisoner",
+            "licence": "CC BY-SA 3.0",
+            "attribution": "Photo : Martin Falbisoner, CC BY-SA 3.0, via Wikimedia Commons",
+            "source_page": "https://commons.wikimedia.org/wiki/File:Night_in_Shinjuku_3.JPG"
+          },
+          {
+            "need": "kei car, plaque jaune visible",
+            "file": "Suzuki Kei 005 (cropped).JPG",
+            "author": "Tennen-Gas",
+            "licence": "CC BY-SA 4.0",
+            "attribution": "Photo : Tennen-Gas, CC BY-SA 4.0, via Wikimedia Commons",
+            "source_page": "https://commons.wikimedia.org/wiki/File:Suzuki_Kei_005_(cropped).JPG",
+            "direct_url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Suzuki_Kei_005_%28cropped%29.JPG",
+            "note": "Résolution modeste 1215x640 : plan bref, zoom modéré."
+          }
+        ],
+        "graphics_alternatives": [
+          "Schéma original de plaque kei dessinée si la photo est trop basse résolution."
+        ],
+        "sourcing_date": "2026-12-30"
       },
       "sources_consulted": [
         "https://www.plonkit.net/guide",
@@ -104,14 +138,46 @@
       "recap": "Calle / salida = Spain. Rua / saída = Portugal. The street sign gives it away.",
       "cta": "One GeoGuessr tip a day — follow to get better.",
       "images": {
-        "status": "to_source",
+        "status": "sourced_with_original_graphics",
         "needs": [
           "panneau calle Espagne",
           "panneau rua Portugal",
           "panneau salida",
           "panneau saída"
         ],
-        "licence": "commercial_use_required"
+        "licence": "commercial_use_verified_with_notes",
+        "sourced": [
+          {
+            "need": "panneau calle (Espagne), option recommandée",
+            "file": "Motril - Callejero 4.jpg",
+            "author": "Zarateman",
+            "licence": "CC0 1.0",
+            "attribution": "Aucune requise (CC0). Crédit courtois : Zarateman, CC0, via Wikimedia Commons",
+            "source_page": "https://commons.wikimedia.org/wiki/File:Motril_-_Callejero_4.jpg",
+            "verify_before_publish": "Confirmer visuellement que la plaque « CALLE PONTANILLA » est lisible."
+          },
+          {
+            "need": "panneau calle (Espagne), option B mot prouvé par la page",
+            "file": "Calle de la Priora (Madrid) 01.jpg",
+            "author": "Luis García (Zaqarbal)",
+            "licence": "CC BY-SA 3.0 ES",
+            "attribution": "Photo : Luis García, CC BY-SA 3.0 ES, via Wikimedia Commons",
+            "source_page": "https://commons.wikimedia.org/wiki/File:Calle_de_la_Priora_(Madrid)_01.jpg"
+          },
+          {
+            "need": "panneau rua (Portugal)",
+            "file": "Alte (22347107309).jpg",
+            "author": "Sergei Gussev",
+            "licence": "CC BY (version à confirmer sur la page, probablement 2.0)",
+            "attribution": "Photo : Sergei Gussev, CC BY, via Wikimedia Commons",
+            "source_page": "https://commons.wikimedia.org/wiki/File:Alte_(22347107309).jpg",
+            "verify_before_publish": "Vérifier le numéro de version CC BY sur la page source et le citer."
+          }
+        ],
+        "graphics_alternatives": [
+          "salida / saída : aucune photo libre vérifiée. Cartes typographiques originales générées par le code, façon panneau d'autoroute : SALIDA vs SAÍDA, accent sur le Í mis en évidence."
+        ],
+        "sourcing_date": "2026-12-30"
       },
       "sources_consulted": [
         "https://www.plonkit.net/guide",
@@ -156,12 +222,53 @@
       "recap": "Front and back yellow = Netherlands. Back only = UK.",
       "cta": "One GeoGuessr tip a day — follow to get better.",
       "images": {
-        "status": "to_source",
+        "status": "sourced",
         "needs": [
           "voiture plaques jaunes avant/arrière Pays-Bas",
           "voiture plaque avant blanche arrière jaune Royaume-Uni"
         ],
-        "licence": "commercial_use_required"
+        "licence": "commercial_use_verified_with_notes",
+        "sourced": [
+          {
+            "need": "Pays-Bas, plaque jaune avant",
+            "file": "2022 Toyota Aygo X 1.0 VVT-i front.jpg",
+            "author": "Rutger van der Maar",
+            "licence": "CC BY 2.0",
+            "attribution": "Photo : Rutger van der Maar, CC BY 2.0, via Wikimedia Commons",
+            "source_page": "https://commons.wikimedia.org/wiki/File:2022_Toyota_Aygo_X_1.0_VVT-i_front.jpg",
+            "direct_url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/2022_Toyota_Aygo_X_1.0_VVT-i_front.jpg"
+          },
+          {
+            "need": "Pays-Bas, plaque jaune arrière (même voiture)",
+            "file": "2022 Toyota Aygo X 1.0 VVT-i rear.jpg",
+            "author": "Rutger van der Maar",
+            "licence": "CC BY 2.0",
+            "attribution": "Photo : Rutger van der Maar, CC BY 2.0, via Wikimedia Commons",
+            "source_page": "https://commons.wikimedia.org/wiki/File:2022_Toyota_Aygo_X_1.0_VVT-i_rear.jpg",
+            "direct_url": "https://upload.wikimedia.org/wikipedia/commons/f/fd/2022_Toyota_Aygo_X_1.0_VVT-i_rear.jpg",
+            "verify_before_publish": "Vérifier visuellement la lisibilité de la plaque arrière."
+          },
+          {
+            "need": "Royaume-Uni, plaque avant blanche",
+            "file": "2022 Toyota Aygo X Edge 1.0 VVT-i (Front).jpg",
+            "author": "DieselFordMondeo",
+            "licence": "CC BY-SA 4.0",
+            "attribution": "Photo : DieselFordMondeo, CC BY-SA 4.0, via Wikimedia Commons",
+            "source_page": "https://commons.wikimedia.org/wiki/File:2022_Toyota_Aygo_X_Edge_1.0_VVT-i_(Front).jpg",
+            "direct_url": "https://upload.wikimedia.org/wikipedia/commons/5/50/2022_Toyota_Aygo_X_Edge_1.0_VVT-i_%28Front%29.jpg"
+          },
+          {
+            "need": "Royaume-Uni, plaque arrière jaune (même voiture)",
+            "file": "2022 Toyota Aygo X Edge 1.0 VVT-i (Rear).jpg",
+            "author": "DieselFordMondeo",
+            "licence": "CC BY-SA 4.0",
+            "attribution": "Photo : DieselFordMondeo, CC BY-SA 4.0, via Wikimedia Commons",
+            "source_page": "https://commons.wikimedia.org/wiki/File:2022_Toyota_Aygo_X_Edge_1.0_VVT-i_(Rear).jpg",
+            "direct_url": "https://upload.wikimedia.org/wikipedia/commons/f/fb/2022_Toyota_Aygo_X_Edge_1.0_VVT-i_%28Rear%29.jpg"
+          }
+        ],
+        "graphics_alternatives": [],
+        "sourcing_date": "2026-12-30"
       },
       "sources_consulted": [
         "https://www.plonkit.net/guide",
@@ -204,12 +311,27 @@
       "recap_subtitle_en": "One number, and you already know which quarter of the country you're in.",
       "cta": "Un tip GeoGuessr par jour, abonne-toi pour progresser.",
       "images": {
-        "status": "to_source",
+        "status": "sourced_with_original_graphics",
         "needs": [
           "enseigne avec numéro de fixe en France",
           "carte de France libre de droits à annoter 01-05"
         ],
-        "licence": "commercial_use_required"
+        "licence": "commercial_use_verified",
+        "sourced": [
+          {
+            "need": "carte de France annotable 01-05",
+            "file": "Blank France map, no Departments.svg",
+            "author": "Emmanuel.boutet (SuperManu), modifications Lokal_Profil",
+            "licence": "Domaine public",
+            "attribution": "Aucune requise (domaine public)",
+            "source_page": "https://commons.wikimedia.org/wiki/File:Blank_France_map,_no_Departments.svg",
+            "direct_url": "https://upload.wikimedia.org/wikipedia/commons/1/13/Blank_France_map%2C_no_Departments.svg"
+          }
+        ],
+        "graphics_alternatives": [
+          "Enseigne avec numéro fixe : aucune photo libre vérifiée avec numéro 01-05 lisible. Enseigne fictive dessinée en code (SVG) avec numéro fictif « 04 00 00 00 00 », puis carte domaine public annotée 01-05."
+        ],
+        "sourcing_date": "2026-12-30"
       },
       "sources_consulted": [
         "https://www.plonkit.net/guide",
