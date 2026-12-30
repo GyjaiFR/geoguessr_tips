@@ -91,8 +91,9 @@ data/tips.json ──► validation ──► voix off par scène (Kokoro EN / P
   PyPI), clauses synthétisées séparément avec pauses explicites
   variées aux ponctuations (PausePolicy : durées déterministes par
   graine de tip, log-normale stratifiée dans les plages humaines —
-  frontière de phrase médiane 350–800 ms, interne 150–450 ms,
-  avant indice 250–650 ms, scène 350–850 ms, CV cible ≥ 0,30 ;
+  frontière de phrase médiane 350–800 ms, interne brève
+  100–300 ms, avant indice 140–450 ms, scène 280–800 ms,
+  CV cible ≥ 0,30 ; médianes basses pour maîtriser le silence total ;
   --no-pause-variation / --pause-seed / --pause pour forcer),
   normalisation crête −1 dB, mots étrangers
   laissés tels quels. **Piper** reste l'option `--engine piper` et le

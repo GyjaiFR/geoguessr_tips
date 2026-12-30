@@ -41,7 +41,7 @@ class TestVariedPauses(unittest.TestCase):
         sentence = varied_pauses(["sentence"] * 200, seed="plages")
         comma = varied_pauses(["comma"] * 200, seed="plages")
         self.assertTrue(0.35 <= statistics.median(sentence) <= 0.80)
-        self.assertTrue(0.15 <= statistics.median(comma) <= 0.45)
+        self.assertTrue(0.10 <= statistics.median(comma) <= 0.30)
 
     def test_cv_at_least_030(self):
         kinds = (["sentence"] * 40 + ["question"] * 10
@@ -114,7 +114,7 @@ class TestBuildNarrationPauses(unittest.TestCase):
             plan = build_narration(self.tip, FakeEngine(), "af_heart",
                                    cache, engine_name="kokoro")
             pauses = [s.pause_duration for s in plan.segments]
-            self.assertTrue(all(0.35 <= p <= 0.85 for p in pauses))
+            self.assertTrue(all(0.28 <= p <= 0.80 for p in pauses))
             self.assertGreater(len(set(pauses)), 1)
             for segment in plan.segments:
                 self.assertAlmostEqual(
