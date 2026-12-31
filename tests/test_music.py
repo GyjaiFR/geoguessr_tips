@@ -6,6 +6,7 @@ from pathlib import Path
 
 import pytest
 
+from geoguessr_tips.cli import build_parser, resolve_music
 from geoguessr_tips.models import build_description, load_tips
 from geoguessr_tips.render import Frame
 from geoguessr_tips.video import MusicMix, assemble_video, music_gain_db
@@ -16,6 +17,41 @@ def test_music_gain_places_music_under_voice():
     # (défaut validé à l’écoute par Jean-Guy le 2026-12-30).
     assert music_gain_db(-18.0, -11.4, 23.0) == pytest.approx(-29.6)
     assert MusicMix(path=Path("wallpaper.mp3")).under_voice_db == 23.0
+
+
+def test_negative_under_voice_db_rejected():
+    # Incident 2026-12-31 : -23 passé au lieu de 23 = musique
+    # 23 dB au-dessus de la voix. Refusé partout.
+    with pytest.raises(ValueError):
+        MusicMix(path=Path("wallpaper.mp3"), under_voice_db=-23.0)
+    with pytest.raises(SystemExit):
+        build_parser().parse_args(
+            ["render", "x", "--music-under-voice-db", "-23"])
+
+
+def test_default_music_applies_without_manual_option(tmp_path: Path):
+    # Sans --music ni --no-music : Wallpaper du cache, 23 dB sous
+    # la voix, crédit par défaut. C'est le comportement de tous
+    # les rendus, aucune option manuelle requise.
+    cache = tmp_path / "cache"
+    (cache / "music").mkdir(parents=True)
+    (cache / "music" / "wallpaper.mp3").write_bytes(b"fake")
+    args = build_parser().parse_args(
+        ["render", "x", "--cache", str(cache)])
+    music = resolve_music(args)
+    assert music is not None
+    assert music.path == cache / "music" / "wallpaper.mp3"
+    assert music.under_voice_db == 23.0
+    assert "Wallpaper" in (music.credit or "")
+
+
+def test_no_music_opt_out_and_missing_default(tmp_path: Path):
+    args = build_parser().parse_args(["render", "x", "--no-music"])
+    assert resolve_music(args) is None
+    # Cache sans la piste par défaut : pas d'échec, rendu sans musique.
+    args = build_parser().parse_args(
+        ["render", "x", "--cache", str(tmp_path / "vide")])
+    assert resolve_music(args) is None
 
 
 def test_description_includes_music_credit():

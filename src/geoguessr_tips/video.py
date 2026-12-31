@@ -40,6 +40,18 @@ class MusicMix:
     fade_out_seconds: float = 2.0
     credit: str | None = None
 
+    def __post_init__(self) -> None:
+        # Garde-fou (incident du 2026-12-31) : « -23 dB sous la voix »
+        # se dit under_voice_db=23 (écart positif). Passer -23 plaçait
+        # la musique 23 dB AU-DESSUS de la voix (gain +16 dB au lieu
+        # de -30 dB) : on refuse toute valeur négative ou nulle.
+        if self.under_voice_db <= 0:
+            raise ValueError(
+                "under_voice_db doit être un écart positif en dB sous "
+                f"la voix (défaut 23), reçu {self.under_voice_db} : "
+                "pour « -23 dB sous la voix », passer 23, pas -23"
+            )
+
 
 def _ffmpeg() -> str:
     ffmpeg = shutil.which("ffmpeg")

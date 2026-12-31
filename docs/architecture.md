@@ -101,7 +101,16 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
   visibles, sur globe latitudes/longitudes discret, sans
   planisphère en points ; avatar source
   `data/common/branding/the-geo-meta-avatar.png`),
-  deux pins corail/violet côte à côte en haut, signature
+  deux pins corail/violet côte à côte en haut avec le petit titre
+  du format « SPOT THE DIFFERENCE » (nom appliqué en attendant le
+  choix de Jean-Guy, alternatives : « Which One Is It? »,
+  « Tell Them Apart ») et la date de l'épisode discrète à droite
+  (champ `publish_date` ISO dans les données, affichée en anglais
+  « Jan 5, 2027 » : chaque épisode est daté et unique), accent
+  variable par continent (champ `continent` : halo + liseré sous
+  le bandeau — Europe violet, Asie corail renforcé, Amériques
+  turquoise discret, Afrique orange, Océanie bleu ; petit
+  changement, effet de marque gardé), signature
   « THE GEO META » en bas, haut en
   « drapeau + nom VS nom + drapeau », progression des tips visible
   (« TIP n/N » + segments), mise en page deux colonnes tout le long
@@ -127,7 +136,15 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
   conclusion en tableau récapitulatif complet dès le départ (ligne par
   catégorie, colonne par pays avec drapeau en en-tête), ligne dont la
   voix parle surlignée en jaune, un segment parlé par catégorie
-  (« Tip one, street signs: … ») ; pas de remplissage progressif. La scène `flag_roulette` est
+  (« Tip one, street signs: … ») ; pas de remplissage progressif.
+  Tout texte de cellule est wrappé et/ou réduit automatiquement
+  (`_fit_cell_text`, une ligne lisible préférée à deux lignes avec
+  orpheline) pour rester dans sa cellule — retour Jean-Guy
+  2026-12-31, « ulica · ł ę » collait « ulice · ř ů ». Trois
+  variantes comparables (`recap_variant`) : `multiline` (défaut),
+  `large` (tableau agrandi), `inverted` (pays sur le côté en
+  lignes, indices en colonnes, colonne parlée surlignée) ; planche
+  comparative produite pour Jean-Guy, choix en attente. La scène `flag_roulette` est
   animée : sous-frames à 15 fps sur toute sa durée (durées alignées sur la
   grille 1/30 s de l'assemblage, somme inchangée à l'arrondi près),
   défilement ~2,6 s puis arrêt « VS » tenu jusqu'à la fin du segment parlé.
@@ -228,27 +245,32 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
   durées estimées en `--no-voice`).
 - **Vidéo** (`video.py`) : assemblage ffmpeg (H.264, yuv420p, 30 fps,
   piste voix, ou piste silencieuse en `--no-voice`, faststart).
-- **Musique de fond optionnelle** (`video.py`, `--music <fichier>`) :
-  fond très léger sous la voix, niveau mesuré (volumedetect) à
-  `--music-under-voice-db` dB sous le niveau moyen de la voix (défaut
-  23 dB, niveau validé à l’écoute par Jean-Guy le 2026-12-30
-  après un test à 20 dB), départ `--music-start` (défaut 5 s), fondu entrée 1 s /
-  sortie 2 s, boucle si la piste est plus courte que la vidéo, voix et
-  timings inchangés (`amix normalize=0`). La piste vit dans `cache/`
-  (jamais commitée), licence commerciale vérifiée avant usage ;
-  `--music-credit` ajoute l'attribution à la description via
-  `attributions`. Testé le 2026-12-30 avec « Wallpaper » de Kevin
-  MacLeod (CC BY 4.0) sur le pilote Espagne/Portugal : verdict de
-  Jean-Guy le 2026-12-30, ça rend bien avec la musique « un poil plus
-  bas » que le test à 20 dB, d’où le défaut à 23 dB.
+- **Musique de fond par défaut** (`video.py`, `cli.py`) : appliquée
+  automatiquement à **tous les rendus, sans option manuelle** —
+  « Wallpaper » Kevin MacLeod (CC BY 4.0) depuis
+  `cache/music/wallpaper.mp3`, fond très léger sous la voix, niveau
+  mesuré (volumedetect) à 23 dB sous le niveau moyen de la voix
+  (niveau validé à l’écoute par Jean-Guy le 2026-12-30 après un
+  test à 20 dB), départ 5 s, fondu entrée 1 s / sortie 2 s, boucle
+  si la piste est plus courte que la vidéo, voix et timings
+  inchangés (`amix normalize=0`). `--no-music` pour s'en passer,
+  `--music <fichier>` pour une autre piste (licence commerciale
+  vérifiée, jamais commitée), `--music-under-voice-db` pour un
+  autre écart **positif** : passer 23 pour « -23 dB sous la voix »,
+  jamais -23 (incident du 2026-12-31 : deux pilotes rendus avec
+  -23, musique 23 dB au-dessus de la voix, gain +16 dB au lieu de
+  -30 dB ; les valeurs ≤ 0 sont désormais refusées par la CLI et
+  par `MusicMix`). Si la piste par défaut est absente du cache,
+  avertissement clair et rendu sans musique. Le crédit Wallpaper
+  est inclus par défaut dans `attributions` (`--no-music` l'ôte).
 - **CLI** (`cli.py`) : `list`, `validate`, `render <tip-id>`
   (`--frames-only`, `--download-images` et `--download-voices` explicites,
   `--no-voice`, `--engine kokoro|piper`, `--voice`, `--speed` Kokoro,
   `--length-scale` Piper, `--pause`, `--no-robot-check`, `--download-flags`,
-  `--music`,
+  `--music`, `--no-music`,
   `--music-under-voice-db`, `--music-start`, `--music-credit`,
   `--video-name`, `--out`, `--cache`), `attributions <tip-id>`
-  (`--engine`/`--voice`/`--music-credit`, description prête à publier
+  (`--engine`/`--voice`/`--music-credit`/`--no-music`, description prête à publier
   avec crédits images, voix et musique).
 - **Tests** (`tests/`) : validation des 4 exemples réels, règles de langue
   et de licence, durées, attributions, génération et dimensions de chaque

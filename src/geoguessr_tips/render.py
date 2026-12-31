@@ -59,9 +59,26 @@ FORMAT_COLORS = {
     "game_elements": (12, 74, 54),        # vert profond
     "regions": (110, 58, 14),             # ocre brûlé
 }
+# Titre du format deux pays affiché en haut avec les deux pins
+# (Jean-Guy, 2026-12-31). Choix appliqué en attendant sa validation :
+# « Spot the Difference » ; alternatives proposées : « Which One
+# Is It? », « Tell Them Apart ».
+TWO_COUNTRIES_TITLE = "Spot the Difference"
+
+# Teinte de halo par continent (accent variable validé par Jean-Guy,
+# 2026-12-31 : petit changement, effet de marque gardé). (couleur,
+# alpha max du halo) — Asie corail renforcé, Amériques turquoise discret.
+CONTINENT_HALOS = {
+    "europe": ((139, 92, 246), 64),    # violet
+    "asia": ((255, 107, 87), 88),      # corail renforcé
+    "americas": ((45, 212, 191), 44),  # turquoise discret
+    "africa": ((249, 115, 22), 64),    # orange
+    "oceania": ((59, 130, 246), 64),   # bleu
+}
+
 FORMAT_LABELS = {
     "which_country": "WHICH COUNTRY?",
-    "two_countries_mixed": "TWO COUNTRIES, ONE CLUE",
+    "two_countries_mixed": "SPOT THE DIFFERENCE",
     "game_elements": "GEOGUESSR META",
     "regions": "REGIONS",
 }
@@ -138,6 +155,63 @@ def _wrap(draw: ImageDraw.ImageDraw, text: str, font, max_width: int) -> list[st
                 current = word
         lines.append(current)
     return lines
+
+
+def _fit_cell_text(draw, text: str, max_width: int, max_height: int,
+                   start_size: int = 68, min_size: int = 30):
+    """Texte tenant dans une cellule : retour à la ligne + police réduite.
+
+    Essaie de la plus grande à la plus petite police ; à chaque taille,
+    le texte est wrappé sur ``max_width`` et doit tenir en hauteur.
+    Un mot unique plus large que la cellule force la réduction, puis
+    en dernier recours la coupure du mot. Générique : aucun texte de
+    cellule ne doit déborder sur la colonne voisine (retour Jean-Guy
+    2026-12-31, récap Pologne/Tchéquie « ulica · ł ę » collé à
+    « ulice · ř ů »).
+    Retourne (font, lignes, hauteur de ligne).
+    """
+    multi = None
+    for size in range(start_size, min_size - 1, -2):
+        font = _font(size)
+        lines = _wrap(draw, text, font, max_width)
+        line_h = int(size * 1.22)
+        if (len(lines) * line_h <= max_height
+                and all(draw.textlength(line, font=font) <= max_width
+                        for line in lines)):
+            if len(lines) == 1:
+                return font, lines, line_h
+            if multi is None:
+                multi = (font, lines, line_h)
+            # Une ligne en police encore lisible vaut mieux que deux
+            # lignes avec un mot/une lettre orpheline (« ę » seul).
+            if size <= 46:
+                return multi
+    if multi is not None:
+        return multi
+    font = _font(min_size)
+    lines: list[str] = []
+    for line in _wrap(draw, text, font, max_width):
+        while draw.textlength(line, font=font) > max_width and len(line) > 1:
+            cut = len(line) - 1
+            while cut > 1 and draw.textlength(line[:cut], font=font) > max_width:
+                cut -= 1
+            lines.append(line[:cut])
+            line = line[cut:]
+        lines.append(line)
+    return font, lines, int(min_size * 1.22)
+
+
+def _draw_cell_text(draw, text: str, cx: int, cy: int, max_width: int,
+                    max_height: int, fill, start_size: int = 68,
+                    min_size: int = 30):
+    """Texte centré dans sa cellule, jamais débordant (voir _fit_cell_text)."""
+    font, lines, line_h = _fit_cell_text(
+        draw, text, max_width, max_height, start_size, min_size)
+    first_cy = cy - (len(lines) - 1) * line_h // 2
+    for j, line in enumerate(lines):
+        draw.text((cx, first_cy + j * line_h), line, font=font,
+                  fill=fill, anchor="mm")
+    return font, lines
 
 
 def _draw_wrapped(draw, text, font, x, y, max_width, fill, line_spacing=1.25):
@@ -356,7 +430,28 @@ def _paste_logo_watermark(image: Image.Image,
                        LOGO_WATERMARK_Y), logo)
 
 
-def _two_countries_background(variant: str = DEFAULT_BACKGROUND) -> Image.Image:
+def _continent_halo(image: Image.Image, continent: str | None) -> None:
+    """Halo radial teinté par continent, discret derrière le contenu."""
+    spec = CONTINENT_HALOS.get(continent or "")
+    if spec is None:
+        return
+    color, alpha_max = spec
+    cx, cy, radius = WIDTH // 2, 820, 620
+    overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+    steps = 28
+    for i in range(steps, 0, -1):
+        r = radius * i / steps
+        alpha = int(alpha_max * (1 - i / steps) ** 1.6)
+        if alpha <= 0:
+            continue
+        draw.ellipse([cx - r, cy - r, cx + r, cy + r],
+                     fill=color + (alpha,))
+    image.paste(overlay, (0, 0), overlay)
+
+
+def _two_countries_background(variant: str = DEFAULT_BACKGROUND,
+                              continent: str | None = None) -> Image.Image:
     """Fond propre au format deux pays, discret sous le contenu.
 
     Variante retenue ``logo_watermark`` : logo final The Geo Meta en
@@ -389,6 +484,7 @@ def _two_countries_background(variant: str = DEFAULT_BACKGROUND) -> Image.Image:
             draw.line([(0, y), (WIDTH, y)],
                       fill=tuple(round(top[i] + (bottom[i] - top[i]) * t)
                                  for i in range(3)))
+        _continent_halo(image, continent)
         overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
         _draw_globe_lat_long(ImageDraw.Draw(overlay))
         image.paste(overlay, (0, 0), overlay)
@@ -470,13 +566,37 @@ def _base_frame(tip: Tip, index_label: str,
     bg = FORMAT_COLORS.get(tip.format, (30, 30, 30))
     accent = tuple(min(255, c + 90) for c in bg)
     if _is_two_countries(tip):
-        image = _two_countries_background(background_variant)
+        image = _two_countries_background(background_variant,
+                                          continent=tip.continent)
         draw = ImageDraw.Draw(image)
         draw.rectangle([0, 0, WIDTH, 118], fill=(52, 18, 44))
-        # En haut, juste les deux pins corail/violet côte à côte (les
-        # deux pays à différencier) ; logo final en fond filigrane.
-        _draw_logo(image, WIDTH // 2 - 52, 8, size=52)
+        halo = CONTINENT_HALOS.get(tip.continent or "")
+        if halo is not None:
+            draw.rectangle([0, 118, WIDTH, 124], fill=halo[0])
+        # En haut : les deux pins corail/violet côte à côte (les deux
+        # pays à différencier, à garder — Jean-Guy) + petit titre du
+        # format, groupe centré sans encombrer ; logo en filigrane.
+        title = TWO_COUNTRIES_TITLE.upper()
+        title_font = _font(40)
+        title_w = draw.textlength(title, font=title_font)
+        group_w = 104 + 18 + title_w
+        # Légèrement décentré à gauche pour laisser la date à droite.
+        group_x = int(500 - group_w // 2)
+        _draw_logo(image, group_x, 12, size=48)
         draw = ImageDraw.Draw(image)
+        draw.text((group_x + 122, 60), title, font=title_font,
+                  fill=(255, 226, 150), anchor="lm")
+        # Date de l'épisode, discrète à droite du titre : chaque
+        # épisode est daté et unique (« le two countries du … »).
+        if tip.publish_date:
+            try:
+                from datetime import date as _date
+                label = _date.fromisoformat(
+                    tip.publish_date).strftime("%b %-d, %Y")
+            except ValueError:
+                label = tip.publish_date
+            draw.text((WIDTH - 44, 60), label, font=_font(30, bold=False),
+                      fill=(216, 196, 214), anchor="rm")
         if show_matchup and len(tip.countries) >= 2:
             _draw_matchup_header(image, tip, cache_dir)
             draw = ImageDraw.Draw(image)
@@ -703,19 +823,27 @@ def _draw_two_countries_scene(image, tip: Tip, scene: Scene,
             image.paste(flash, (box[0], 620), flash)
             draw = ImageDraw.Draw(image)
         value = tip.recap_table[category].values[col]
-        font = _font(64)
-        chip_w = draw.textlength(value, font=font) + 80
+        # Pastille bornée à la colonne : police réduite si la valeur
+        # est longue, jamais de débordement sur l'autre pays.
+        font, lines, _ = _fit_cell_text(draw, value, 400, 84,
+                                        start_size=64, min_size=30)
+        text_w = max(draw.textlength(line, font=font) for line in lines)
+        chip_w = min(460, text_w + 80)
         draw.rounded_rectangle([cx - chip_w / 2, 1172, cx + chip_w / 2, 1272],
                                radius=50, fill=(255, 205, 40)
                                if is_current else (255, 255, 255))
-        draw.text((cx, 1224), value, font=font, fill=(30, 22, 8),
-                  anchor="mm")
+        _draw_cell_text(draw, value, cx, 1224, chip_w - 48, 84,
+                        (30, 22, 8), start_size=64, min_size=30)
     return image
+
+
+RECAP_VARIANTS = ("multiline", "large", "inverted")
 
 
 def _draw_recap_table(image, tip: Tip, cache_dir: Path,
                       filled: int | None = None,
-                      current: int | None = None):
+                      current: int | None = None,
+                      variant: str = "multiline"):
     """Tableau récap complet dès le départ, ligne parlée surlignée.
 
     Une ligne par catégorie, une colonne par pays (drapeaux en en-tête).
@@ -723,16 +851,32 @@ def _draw_recap_table(image, tip: Tip, cache_dir: Path,
     les autres lignes restent entièrement visibles sur fond blanc.
     ``filled`` est conservé pour compatibilité mais ignoré : plus de
     remplissage progressif ni de « · · · » (retour Jean-Guy 2026-12-30).
+    Tout texte de cellule est wrappé/réduit pour rester dans sa
+    cellule (``_fit_cell_text``). Variantes à comparer (Jean-Guy,
+    2026-12-31) : ``multiline`` (défaut, texte sur plusieurs lignes),
+    ``large`` (tableau agrandi pleine largeur/hauteur), ``inverted``
+    (pays sur le côté en lignes, indices en colonnes).
     """
+    if variant == "inverted":
+        return _draw_recap_table_inverted(image, tip, cache_dir, current)
     draw = ImageDraw.Draw(image)
     accent = tuple(min(255, c + 90)
                    for c in FORMAT_COLORS.get(tip.format, (30, 30, 30)))
-    x0, x1 = 48, WIDTH - 48
-    cat_w = 300
+    if variant == "large":
+        x0, x1 = 24, WIDTH - 24
+        cat_w = 250
+        header_h = 230
+        row_h = 350 if len(tip.recap_table) <= 2 else 250
+        y0 = 445
+        value_size = 76
+    else:
+        x0, x1 = 48, WIDTH - 48
+        cat_w = 300
+        header_h = 210
+        row_h = 270 if len(tip.recap_table) <= 2 else 190
+        y0 = 470
+        value_size = 68
     col_w = (x1 - x0 - cat_w) // 2
-    header_h = 210
-    row_h = 270 if len(tip.recap_table) <= 2 else 190
-    y0 = 470
     # En-tête : catégorie vide + drapeau et nom par pays.
     draw.rounded_rectangle([x0, y0, x1, y0 + header_h], radius=28,
                            fill=tuple(max(0, c - 18) for c in
@@ -744,9 +888,9 @@ def _draw_recap_table(image, tip: Tip, cache_dir: Path,
         image.paste(flag, (cx - 72, y0 + 18), flag)
         draw = ImageDraw.Draw(image)
         name = country_name(tip.countries[col]).upper()
-        draw.text((cx, y0 + 168), name,
-                  font=_font(42 if len(name) <= 9 else 34),
-                  fill=(255, 255, 255), anchor="mm")
+        _draw_cell_text(draw, name, cx, y0 + header_h - 42,
+                        col_w - 24, 64, (255, 255, 255),
+                        start_size=42, min_size=26)
     for i, row in enumerate(tip.recap_table):
         y = y0 + header_h + 14 + i * (row_h + 14)
         is_current = current is not None and i == current
@@ -756,22 +900,83 @@ def _draw_recap_table(image, tip: Tip, cache_dir: Path,
             outline=(255, 255, 255) if is_current else accent,
             width=8 if is_current else 4)
         # Libellé de catégorie centré verticalement dans la ligne
-        # (retour Jean-Guy 2026-12-30 : il était collé vers le haut).
-        cat_font = _font(46)
-        cat_lines = _wrap(draw, row.category, cat_font, cat_w - 48)
-        line_h = int(cat_font.size * 1.25)
+        # (retour Jean-Guy 2026-12-30 : il était collé vers le haut),
+        # wrappé/réduit pour rester dans sa cellule.
+        cat_font, cat_lines, line_h = _fit_cell_text(
+            draw, row.category, cat_w - 48, row_h - 110,
+            start_size=46, min_size=28)
         first_cy = y + row_h // 2 - (len(cat_lines) - 1) * line_h // 2
         for j, line in enumerate(cat_lines):
             draw.text((x0 + 28, first_cy + j * line_h), line,
                       font=cat_font, fill=(30, 22, 8), anchor="lm")
-        # Rappel de l'étiquette de difficulté sous la catégorie,
-        # sans déplacer le libellé centré verticalement.
+        # Rappel de l'étiquette de difficulté sous la catégorie.
         _difficulty_badge(draw, row.difficulty, x0 + cat_w // 2,
                           y + row_h - 42, font_size=26)
         for col in range(2):
             cx = x0 + cat_w + col * col_w + col_w // 2
-            draw.text((cx, y + row_h // 2), row.values[col],
-                      font=_font(68), fill=(30, 22, 8), anchor="mm")
+            _draw_cell_text(draw, row.values[col], cx, y + row_h // 2,
+                            col_w - 36, row_h - 48, (30, 22, 8),
+                            start_size=value_size, min_size=30)
+    return image
+
+
+def _draw_recap_table_inverted(image, tip: Tip, cache_dir: Path,
+                               current: int | None = None):
+    """Variante inversée : pays sur le côté (lignes), indices en colonnes.
+
+    La colonne de l'indice dont la voix parle est surlignée en jaune.
+    Mêmes garanties anti-débordement (``_fit_cell_text`` partout).
+    """
+    draw = ImageDraw.Draw(image)
+    accent = tuple(min(255, c + 90)
+                   for c in FORMAT_COLORS.get(tip.format, (30, 30, 30)))
+    x0, x1 = 48, WIDTH - 48
+    country_w = 300
+    n = len(tip.recap_table)
+    col_w = (x1 - x0 - country_w) // max(1, n)
+    header_h = 210
+    row_h = 270
+    y0 = 470
+    # En-tête : coin vide + une colonne par indice (catégorie + difficulté).
+    draw.rounded_rectangle([x0, y0, x1, y0 + header_h], radius=28,
+                           fill=tuple(max(0, c - 18) for c in
+                                      FORMAT_COLORS[tip.format]),
+                           outline=accent, width=4)
+    for i, row in enumerate(tip.recap_table):
+        cx = x0 + country_w + i * col_w + col_w // 2
+        _draw_cell_text(draw, row.category, cx, y0 + header_h // 2 - 28,
+                        col_w - 32, header_h - 90, (255, 255, 255),
+                        start_size=46, min_size=28)
+        _difficulty_badge(draw, row.difficulty, cx,
+                          y0 + header_h - 42, font_size=26)
+    # Une ligne par pays : drapeau + nom à gauche, valeurs par indice.
+    for col in range(2):
+        y = y0 + header_h + 14 + col * (row_h + 14)
+        draw.rounded_rectangle(
+            [x0, y, x1, y + row_h], radius=28,
+            fill=(255, 255, 255), outline=accent, width=4)
+        if current is not None and 0 <= current < n:
+            hx = x0 + country_w + current * col_w
+            draw.rounded_rectangle(
+                [hx + 6, y + 6, hx + col_w - 6, y + row_h - 6],
+                radius=22, fill=(255, 205, 40))
+        flag = flag_image(tip.countries[col], 144, 108, cache_dir)
+        flag_x = x0 + country_w // 2 - 72
+        image.paste(flag, (flag_x, y + 34), flag)
+        draw = ImageDraw.Draw(image)
+        # Contour : drapeau à dominante blanche (Pologne) sur fond blanc.
+        draw.rounded_rectangle([flag_x, y + 34, flag_x + 144, y + 142],
+                               radius=10, outline=(170, 160, 170), width=3)
+        _draw_cell_text(
+            draw, country_name(tip.countries[col]).upper(),
+            x0 + country_w // 2, y + row_h - 62,
+            country_w - 32, 70, (30, 22, 8),
+            start_size=42, min_size=26)
+        for i, row in enumerate(tip.recap_table):
+            cx = x0 + country_w + i * col_w + col_w // 2
+            _draw_cell_text(draw, row.values[col], cx, y + row_h // 2,
+                            col_w - 36, row_h - 48, (30, 22, 8),
+                            start_size=68, min_size=30)
     return image
 
 def render_scene_frame(tip: Tip, scene: Scene, index: int, total: int,
@@ -863,7 +1068,8 @@ def render_recap_frame(tip: Tip, total: int, index: int | None = None,
                        voiced: bool = False, segment: str = "recap",
                        cache_dir: Path | None = None,
                        recap_step: int | None = None,
-                       background_variant: str = DEFAULT_BACKGROUND
+                       background_variant: str = DEFAULT_BACKGROUND,
+                       recap_variant: str = "multiline"
                        ) -> Image.Image:
     """Frame récap/CTA. Deux pays : tableau complet dès le départ.
 
@@ -902,7 +1108,7 @@ def render_recap_frame(tip: Tip, total: int, index: int | None = None,
             else len(tip.recap_table) - 1, y=388)
     if _two_countries_layout(tip):
         _draw_recap_table(image, tip, cache_dir or Path("cache"),
-                          current=recap_step)
+                          current=recap_step, variant=recap_variant)
         draw = ImageDraw.Draw(image)
         if voiced:
             if subtitle_text:

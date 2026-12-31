@@ -41,6 +41,64 @@ from .video import FfmpegMissing, MusicMix, assemble_video
 
 DEFAULT_DATA = Path("data")
 
+# Musique de fond par défaut, appliquée à TOUS les rendus sans option
+# manuelle (décision Jean-Guy, incident du 2026-12-31 : deux pilotes
+# rendus avec --music-under-voice-db -23 au lieu du défaut 23, musique
+# 23 dB au-dessus de la voix). « Wallpaper » Kevin MacLeod, CC BY 4.0,
+# vit dans le cache local (jamais commitée). --no-music pour s'en
+# passer, --music <fichier> pour une autre piste.
+DEFAULT_MUSIC_RELATIVE = Path("music") / "wallpaper.mp3"
+DEFAULT_MUSIC_CREDIT = (
+    '"Wallpaper" Kevin MacLeod (incompetech.com) / '
+    "Licensed under Creative Commons: By Attribution 4.0 / "
+    "https://creativecommons.org/licenses/by/4.0/"
+)
+DEFAULT_MUSIC_UNDER_VOICE_DB = 23.0
+
+
+def resolve_music(args: argparse.Namespace) -> MusicMix | None:
+    """Musique du rendu : défaut automatique, sauf --no-music.
+
+    Sans --music, la piste par défaut du cache est utilisée à
+    23 dB sous la voix. Si elle est absente du cache, on rend sans
+    musique avec un avertissement clair plutôt que d'échouer.
+    """
+    if getattr(args, "no_music", False):
+        return None
+    if args.music is not None:
+        return MusicMix(
+            path=args.music,
+            under_voice_db=args.music_under_voice_db,
+            start_seconds=args.music_start,
+            credit=args.music_credit,
+        )
+    default_path = args.cache / DEFAULT_MUSIC_RELATIVE
+    if not default_path.is_file():
+        print(f"⚠️  Musique par défaut introuvable ({default_path}) : "
+              "rendu sans musique. Déposer la piste dans le cache ou "
+              "passer --music <fichier>.", file=sys.stderr)
+        return None
+    return MusicMix(
+        path=default_path,
+        under_voice_db=args.music_under_voice_db,
+        start_seconds=args.music_start,
+        credit=args.music_credit or DEFAULT_MUSIC_CREDIT,
+    )
+
+
+def _positive_db(value: str) -> float:
+    """Écart musique/voix : positif. -23 est l'erreur classique."""
+    try:
+        db = float(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"nombre attendu : {value!r}")
+    if db <= 0:
+        raise argparse.ArgumentTypeError(
+            "écart positif en dB sous la voix (défaut 23) : "
+            f"pour « -23 dB sous la voix », passer 23, pas {value}"
+        )
+    return db
+
 
 def _add_data_arg(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--data", type=Path, default=DEFAULT_DATA,
@@ -115,12 +173,20 @@ def build_parser() -> argparse.ArgumentParser:
     p_render.add_argument("--music", type=Path, default=None,
                           help="piste de fond musical (fichier local, "
                                "licence commerciale vérifiée ; jamais "
-                               "commitée, vit dans cache/)")
-    p_render.add_argument("--music-under-voice-db", type=float,
-                          default=23.0,
-                          help="niveau de la musique sous la voix, "
-                               "en dB (défaut 23, fond très léger, "
-                               "validé à l’écoute)")
+                               "commitée, vit dans cache/). Sans cette "
+                               "option, la piste par défaut "
+                               "cache/music/wallpaper.mp3 est appliquée "
+                               "automatiquement à tous les rendus")
+    p_render.add_argument("--no-music", action="store_true",
+                          help="rendre sans musique de fond "
+                               "(par défaut : Wallpaper à 23 dB "
+                               "sous la voix, sans option manuelle)")
+    p_render.add_argument("--music-under-voice-db", type=_positive_db,
+                          default=DEFAULT_MUSIC_UNDER_VOICE_DB,
+                          help="écart positif de la musique sous la "
+                               "voix, en dB (défaut 23, fond très "
+                               "léger, validé à l’écoute ; passer 23 "
+                               "pour « -23 dB sous la voix », pas -23)")
     p_render.add_argument("--music-start", type=float, default=5.0,
                           help="départ dans la piste musique, en "
                                "secondes (défaut 5)")
@@ -148,7 +214,12 @@ def build_parser() -> argparse.ArgumentParser:
                         help="ne pas inclure le crédit de la voix")
     p_attr.add_argument("--music-credit", default=None,
                         help="crédit musique à inclure dans la "
-                             "description (attribution licence)")
+                             "description (attribution licence ; "
+                             "défaut : crédit Wallpaper, musique "
+                             "appliquée par défaut aux rendus)")
+    p_attr.add_argument("--no-music", action="store_true",
+                        help="ne pas inclure le crédit musique "
+                             "(rendu fait avec --no-music)")
     return parser
 
 
@@ -198,8 +269,11 @@ def main(argv: list[str] | None = None) -> int:
                 credit = voice_credit(voice_id, engine_name)
             except TtsError:
                 credit = None
+        music_credit = None
+        if not args.no_music:
+            music_credit = args.music_credit or DEFAULT_MUSIC_CREDIT
         print(build_description(tip, voice_credit=credit,
-                                music_credit=args.music_credit),
+                                music_credit=music_credit),
               end="")
         return 0
 
@@ -288,16 +362,10 @@ def main(argv: list[str] | None = None) -> int:
         if args.frames_only:
             return 0
         video_path = out_dir / (args.video_name or f"{tip.id}.mp4")
-        music = None
-        if args.music is not None:
-            music = MusicMix(
-                path=args.music,
-                under_voice_db=args.music_under_voice_db,
-                start_seconds=args.music_start,
-                credit=args.music_credit,
-            )
-            print(f"Musique : {args.music} "
-                  f"({args.music_under_voice_db:.0f} dB sous la voix)")
+        music = resolve_music(args)
+        if music is not None:
+            print(f"Musique : {music.path} "
+                  f"({music.under_voice_db:.0f} dB sous la voix)")
         try:
             assemble_video(frames, video_path, audio_path=audio_path,
                            music=music)

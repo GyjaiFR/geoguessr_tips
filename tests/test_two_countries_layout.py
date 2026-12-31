@@ -135,12 +135,80 @@ class TestTwoCountriesLayout(unittest.TestCase):
         # Lignes du tableau : y 694..964 et 978..1248 (row_h 270),
         # colonne catégorie x 48..348, texte foncé (30, 22, 8).
         for row_y in (694, 978):
-            dark_ys = [y for y in range(row_y, row_y + 270)
-                       for x in range(60, 348)
+            # Zone intérieure : éviter les coins arrondis du tableau
+            # (fond sombre visible) qui faussent la mesure.
+            dark_ys = [y for y in range(row_y + 12, row_y + 258)
+                       for x in range(80, 340)
                        if sum(img.getpixel((x, y))) < 150]
             self.assertTrue(dark_ys)
             label_center = (min(dark_ys) + max(dark_ys)) / 2
             self.assertAlmostEqual(label_center, row_y + 135, delta=20)
+
+    def test_recap_long_values_stay_in_their_cell(self):
+        # Retour Jean-Guy 2026-12-31 (Pologne/Tchéquie) : « ulica ·
+        # ł ę » sortait de sa cellule et collait « ulice · ř ů ».
+        # Wrap + réduction de police : aucun pixel de texte foncé
+        # dans la gouttière entre les deux colonnes pays.
+        from PIL import ImageDraw
+        from geoguessr_tips.render import _fit_cell_text
+        img = Image.new("RGB", (1080, 400), (255, 255, 255))
+        draw = ImageDraw.Draw(img)
+        for text in ("ulica · ł ę", "ulice · ř ů",
+                     "a very long value indeed here"):
+            font, lines, line_h = _fit_cell_text(draw, text, 306, 222)
+            self.assertTrue(all(
+                draw.textlength(line, font=font) <= 306
+                for line in lines))
+            self.assertLessEqual(len(lines) * line_h, 222)
+        pl = self.data.find("two-countries-poland-czechia-street-signs")
+        with tempfile.TemporaryDirectory() as tmp:
+            frame = render_recap_frame(
+                pl, 8, index=6, subtitle_text="Tip one", voiced=True,
+                cache_dir=Path("cache"), recap_step=0).convert("RGB")
+        # Colonnes pays : x 348..690 et 690..1032, ligne 1 y 694..964.
+        # Aucun texte foncé à cheval sur la frontière x=690.
+        for x in range(682, 699):
+            for y in range(700, 958):
+                self.assertGreater(sum(frame.getpixel((x, y))), 300,
+                                   f"texte débordant en ({x},{y})")
+
+    def test_recap_variants_render(self):
+        # 3 versions à comparer (Jean-Guy) : multiline / large /
+        # inverted, toutes en 1080x1920 sans erreur.
+        pl = self.data.find("two-countries-poland-czechia-street-signs")
+        for variant in ("multiline", "large", "inverted"):
+            frame = render_recap_frame(
+                pl, 8, index=6, subtitle_text="Tip one", voiced=True,
+                cache_dir=Path("cache"), recap_step=0,
+                recap_variant=variant)
+            self.assertEqual(frame.size, (1080, 1920))
+
+    def test_continent_halo_date_and_format_title(self):
+        # Accent par continent + épisode daté + titre du format
+        # avec les pins (Jean-Guy, 2026-12-31).
+        from geoguessr_tips.render import CONTINENT_HALOS, TWO_COUNTRIES_TITLE
+        self.assertEqual(TWO_COUNTRIES_TITLE, "Spot the Difference")
+        self.assertEqual(set(CONTINENT_HALOS),
+                         {"europe", "asia", "americas", "africa", "oceania"})
+        pl = self.data.find("two-countries-poland-czechia-street-signs")
+        th = self.data.find("two-countries-thailand-laos-plates")
+        self.assertEqual((pl.continent, pl.publish_date),
+                         ("europe", "2027-01-05"))
+        self.assertEqual((th.continent, th.publish_date),
+                         ("asia", "2027-01-09"))
+        self.assertTrue(validate(self.data).ok)
+        frames = {}
+        for tip in (pl, th):
+            frames[tip.id] = render_recap_frame(
+                tip, 8, index=6, subtitle_text="Tip one", voiced=True,
+                cache_dir=Path("cache"), recap_step=0).convert("RGB")
+        # Liseré continent sous le bandeau (y=121) : violet Europe,
+        # corail Asie.
+        self.assertEqual(frames[pl.id].getpixel((540, 121)), (139, 92, 246))
+        self.assertEqual(frames[th.id].getpixel((540, 121)), (255, 107, 87))
+        # Halos différents entre continents (fond sous le tableau).
+        self.assertNotEqual(frames[pl.id].getpixel((540, 1350)),
+                            frames[th.id].getpixel((540, 1350)))
 
     def test_official_flag_rasterized_4x3_without_black_padding(self):
         # Régression : l'ancien scale ffmpeg laissait des bandes

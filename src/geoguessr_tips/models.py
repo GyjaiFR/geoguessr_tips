@@ -26,6 +26,7 @@ import json
 import os
 import re
 from dataclasses import dataclass, field
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -102,6 +103,11 @@ class RecapRow:
     raw: dict[str, Any] = field(default_factory=dict)
 
 
+# Accent variable par continent (Jean-Guy, 2026-12-31) : teinte de
+# halo du format deux pays, effet de marque gardé.
+CONTINENTS = {"europe", "asia", "americas", "africa", "oceania"}
+
+
 @dataclass
 class Tip:
     id: str
@@ -119,6 +125,11 @@ class Tip:
     images: dict[str, Any]
     sources_consulted: list[str]
     recap_table: list[RecapRow] = field(default_factory=list)
+    # Continent de l'épisode (teinte de halo) et date de publication
+    # prévue ISO (AAAA-MM-JJ), affichée discrètement avec le titre
+    # du format pour rendre chaque épisode unique (Jean-Guy).
+    continent: str | None = None
+    publish_date: str | None = None
     recap_subtitle_en: str | None = None
     cta_subtitle_en: str | None = None
     raw: dict[str, Any] = field(default_factory=dict)
@@ -201,6 +212,10 @@ def _tip_from_dict(raw: dict[str, Any]) -> Tip:
             )
             for row in raw.get("recap_table") or []
         ],
+        continent=(str(raw["continent"]).strip().lower()
+                   if raw.get("continent") else None),
+        publish_date=(str(raw["publish_date"]).strip()
+                      if raw.get("publish_date") else None),
         recap_subtitle_en=raw.get("recap_subtitle_en"),
         cta_subtitle_en=raw.get("cta_subtitle_en"),
         raw=raw,
@@ -450,6 +465,17 @@ def validate(data: TipsData) -> ValidationReport:
                         f"{prefix} recap_table {i} : difficulté "
                         f"{row.difficulty!r} invalide, attendue parmi "
                         f"{list(DIFFICULTY_LEVELS)} (étiquette couleur)")
+        if tip.continent is not None and tip.continent not in CONTINENTS:
+            report.errors.append(
+                f"{prefix} : continent {tip.continent!r} invalide, "
+                f"attendu parmi {sorted(CONTINENTS)}")
+        if tip.publish_date is not None:
+            try:
+                date.fromisoformat(tip.publish_date)
+            except ValueError:
+                report.errors.append(
+                    f"{prefix} : publish_date {tip.publish_date!r} "
+                    "invalide, format ISO AAAA-MM-JJ attendu")
         if tip.duration_seconds_target <= 0:
             report.errors.append(f"{prefix} : durée cible invalide")
         if not tip.scenes:
