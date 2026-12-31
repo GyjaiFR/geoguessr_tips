@@ -32,6 +32,8 @@ annoncé ; l'autre côté reste visible une fois révélé. La conclusion est
 un tableau récapitulatif (une ligne par catégorie, une colonne par pays)
 affiché en entier dès le départ, avec surlignage de la ligne dont la
 voix parle (pas de remplissage progressif ni de points d'attente).
+Chaque cellule réutilise en vignette le visuel déjà montré pour le
+tip, avec le texte court en complément (Jean-Guy, 2026-12-31).
 """
 
 from __future__ import annotations
@@ -59,11 +61,11 @@ FORMAT_COLORS = {
     "game_elements": (12, 74, 54),        # vert profond
     "regions": (110, 58, 14),             # ocre brûlé
 }
-# Titre du format deux pays affiché en haut avec les deux pins
-# (Jean-Guy, 2026-12-31). Choix appliqué en attendant sa validation :
-# « Spot the Difference » ; alternatives proposées : « Which One
-# Is It? », « Tell Them Apart ».
-TWO_COUNTRIES_TITLE = "Spot the Difference"
+# Titre du format deux pays affiché en haut avec les deux pins :
+# « Tell Them Apart », choisi par Jean-Guy le 2026-12-31 (pas
+# « Spot the Difference ») — la formule est déjà prononcée dans
+# l'ouverture, bon pour l'effet de marque.
+TWO_COUNTRIES_TITLE = "Tell Them Apart"
 
 # Teinte de halo par continent (accent variable validé par Jean-Guy,
 # 2026-12-31 : petit changement, effet de marque gardé). (couleur,
@@ -78,7 +80,7 @@ CONTINENT_HALOS = {
 
 FORMAT_LABELS = {
     "which_country": "WHICH COUNTRY?",
-    "two_countries_mixed": "SPOT THE DIFFERENCE",
+    "two_countries_mixed": "TELL THEM APART",
     "game_elements": "GEOGUESSR META",
     "regions": "REGIONS",
 }
@@ -840,6 +842,61 @@ def _draw_two_countries_scene(image, tip: Tip, scene: Scene,
 RECAP_VARIANTS = ("multiline", "large", "inverted")
 
 
+def _recap_scene(tip: Tip, category: int, col: int) -> Scene | None:
+    """Scène d'indice correspondant à une cellule du tableau récap."""
+    clue_scenes = [sc for sc in tip.scenes if sc.visual != ROULETTE_VISUAL]
+    index = category * 2 + col
+    return clue_scenes[index] if 0 <= index < len(clue_scenes) else None
+
+
+def _draw_recap_cell(image, tip: Tip, category: int, col: int,
+                     cache_dir: Path, box: tuple[int, int, int, int],
+                     value_size: int = 68) -> None:
+    """Cellule récap : vignette du visuel déjà montré + texte court.
+
+    Retour Jean-Guy (2026-12-31) : revoir les deux images du tip dans
+    le tableau, pas seulement lire la description (« 3 characters »
+    / « 2 characters »). La vignette réutilise exactement la source
+    de la scène d'indice (vraie photo du cache, sinon carte
+    graphique originale, ex. SALIDA/SAÍDA), en contain pour ne rien
+    rogner du panneau ; le texte court reste en complément sous la
+    vignette. Sans visuel disponible, repli texte seul centré.
+    """
+    x, y, w, h = box
+    cx = x + w // 2
+    value = tip.recap_table[category].values[col]
+    scene = _recap_scene(tip, category, col)
+    source = (_scene_visual_image(tip, scene, cache_dir)
+              if scene is not None else None)
+    draw = ImageDraw.Draw(image)
+    if source is None:
+        _draw_cell_text(draw, value, cx, y + h // 2,
+                        w - 36, h - 48, (30, 22, 8),
+                        start_size=value_size, min_size=30)
+        return
+    text_h = 68 if h >= 240 else 52
+    pad = 14
+    thumb_max_w = w - 2 * pad - 12  # bordure blanche de 6 px incluse
+    thumb_max_h = h - text_h - pad - 12
+    fit = min(thumb_max_w / source.width, thumb_max_h / source.height)
+    tw = max(1, round(source.width * fit))
+    th = max(1, round(source.height * fit))
+    thumb = source.convert("RGB").resize((tw, th), Image.LANCZOS)
+    card = Image.new("RGB", (tw + 12, th + 12), (255, 255, 255))
+    card.paste(thumb, (6, 6))
+    thumb_x = cx - card.width // 2
+    thumb_y = y + pad + max(0, (thumb_max_h + 12 - card.height) // 2)
+    image.paste(card, (thumb_x, thumb_y))
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle(
+        [thumb_x, thumb_y, thumb_x + card.width - 1,
+         thumb_y + card.height - 1],
+        radius=10, outline=(90, 70, 90), width=3)
+    _draw_cell_text(draw, value, cx, y + h - text_h // 2 - 10,
+                    w - 28, text_h, (30, 22, 8),
+                    start_size=min(value_size, 48), min_size=28)
+
+
 def _draw_recap_table(image, tip: Tip, cache_dir: Path,
                       filled: int | None = None,
                       current: int | None = None,
@@ -920,10 +977,13 @@ def _draw_recap_table(image, tip: Tip, cache_dir: Path,
             block_top + len(cat_lines) * line_h + badge_gap
             + badge_h / 2, font_size=26)
         for col in range(2):
-            cx = x0 + cat_w + col * col_w + col_w // 2
-            _draw_cell_text(draw, row.values[col], cx, y + row_h // 2,
-                            col_w - 36, row_h - 48, (30, 22, 8),
-                            start_size=value_size, min_size=30)
+            # Vignette du visuel du tip + texte court en complément
+            # (Jean-Guy, 2026-12-31), pas le texte seul.
+            _draw_recap_cell(
+                image, tip, i, col, cache_dir,
+                (x0 + cat_w + col * col_w, y, col_w, row_h),
+                value_size=value_size)
+            draw = ImageDraw.Draw(image)
     return image
 
 
@@ -991,10 +1051,11 @@ def _draw_recap_table_inverted(image, tip: Tip, cache_dir: Path,
             country_w - 32, 70, (30, 22, 8),
             start_size=42, min_size=26)
         for i, row in enumerate(tip.recap_table):
-            cx = x0 + country_w + i * col_w + col_w // 2
-            _draw_cell_text(draw, row.values[col], cx, y + row_h // 2,
-                            col_w - 36, row_h - 48, (30, 22, 8),
-                            start_size=68, min_size=30)
+            _draw_recap_cell(
+                image, tip, i, col, cache_dir,
+                (x0 + country_w + i * col_w, y, col_w, row_h),
+                value_size=68)
+            draw = ImageDraw.Draw(image)
     return image
 
 def render_scene_frame(tip: Tip, scene: Scene, index: int, total: int,

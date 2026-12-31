@@ -132,7 +132,7 @@ class TestSpainPortugalScript(unittest.TestCase):
         self.assertEqual(visuals, ["flag_roulette", "street_sign_calle",
                                    "street_sign_rua", "sign_salida",
                                    "sign_saida"])
-        self.assertIn("Two clues", self.tip.scenes[0].voiceover)
+        self.assertIn("two clues", self.tip.scenes[0].voiceover)
 
     def test_no_fake_guess_and_no_redundancy(self):
         spoken = " ".join(scene.voiceover for scene in self.tip.scenes)

@@ -160,7 +160,7 @@ class TestSubtitles(unittest.TestCase):
             self.assertEqual(len(primary),
                              len(tip.scenes) + len(tip.recap_table) + 1)
             srt = cues_to_srt(primary)
-            self.assertIn("Spain or Portugal?", srt)
+            self.assertIn("Spain, Portugal.", srt)
             self.assertIn("00:00:00,000 -->", srt)
             paths = write_subtitles(tip, Path(tmp) / "out", primary, english)
             self.assertEqual([p.name for p in paths], [f"{tip.id}.srt"])

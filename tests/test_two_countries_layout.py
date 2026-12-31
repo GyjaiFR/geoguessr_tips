@@ -192,6 +192,33 @@ class TestTwoCountriesLayout(unittest.TestCase):
                 self.assertGreater(sum(frame.getpixel((x, y))), 300,
                                    f"texte débordant en ({x},{y})")
 
+    def test_recap_cells_reuse_tip_visuals_as_thumbnails(self):
+        # Retour Jean-Guy 2026-12-31 : dans le tableau, revoir les
+        # deux images déjà montrées pour chaque tip (ex. stops
+        # Thaïlande/Laos), pas seulement le texte « 3 characters ».
+        from geoguessr_tips.render import _recap_scene
+        th = self.data.find("two-countries-thailand-laos-plates")
+        self.assertEqual(
+            [_recap_scene(th, cat, col).visual
+             for cat in range(2) for col in range(2)],
+            ["stop_sign_thailand", "stop_sign_laos",
+             "license_plate_thailand", "license_plate_laos"])
+        frame = render_recap_frame(
+            th, 8, index=6, subtitle_text="Tip one", voiced=True,
+            cache_dir=Path("cache"), recap_step=0).convert("RGB")
+        # Cellules pays : x 348..690 / 690..1032, lignes y 694..964
+        # et 978..1248. La zone vignette (haut de cellule) doit
+        # contenir une vraie image : beaucoup de couleurs distinctes,
+        # pas un fond uni jaune/blanc avec du texte.
+        for row_y in (694, 978):
+            for cell_x in (348, 690):
+                colors = {
+                    frame.getpixel((x, y))
+                    for x in range(cell_x + 30, cell_x + 312, 3)
+                    for y in range(row_y + 20, row_y + 190, 3)}
+                self.assertGreater(len(colors), 40,
+                                   (row_y, cell_x, len(colors)))
+
     def test_recap_variants_render(self):
         # 3 versions à comparer (Jean-Guy) : multiline / large /
         # inverted, toutes en 1080x1920 sans erreur.
@@ -207,7 +234,20 @@ class TestTwoCountriesLayout(unittest.TestCase):
         # Accent par continent + épisode daté + titre du format
         # avec les pins (Jean-Guy, 2026-12-31).
         from geoguessr_tips.render import CONTINENT_HALOS, TWO_COUNTRIES_TITLE
-        self.assertEqual(TWO_COUNTRIES_TITLE, "Spot the Difference")
+        self.assertEqual(TWO_COUNTRIES_TITLE, "Tell Them Apart")
+        # Hook d'ouverture standard (Jean-Guy, 2026-12-31) : la
+        # formule du format est prononcée dès l'ouverture, nombre
+        # d'indices adapté à l'épisode, sur les 3 pilotes.
+        number_words = {1: "one clue", 2: "two clues", 3: "three clues"}
+        for tip in self.data.tips:
+            if not tip.recap_table:
+                continue
+            opening = tip.scenes[0].voiceover
+            self.assertIn("Do you know how to tell them apart?",
+                          opening, tip.id)
+            self.assertIn(
+                f"Today, {number_words[len(tip.recap_table)]} "
+                "to help you find the geo meta.", opening, tip.id)
         self.assertEqual(set(CONTINENT_HALOS),
                          {"europe", "asia", "americas", "africa", "oceania"})
         pl = self.data.find("two-countries-poland-czechia-street-signs")

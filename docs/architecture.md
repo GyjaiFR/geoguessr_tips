@@ -90,7 +90,13 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
   question de fin demande une autre manière de différencier les deux pays
   (règle Jean-Guy du 2026-12-31) : « Know another way to tell X and Y
   apart? Tell me in the comments, and follow for a daily GeoGuessr
-  tip. », avec les noms des deux pays de l'épisode.
+  tip. », avec les noms des deux pays de l'épisode. Hook d'ouverture
+  standard du format « Tell Them Apart » (idée Jean-Guy du
+  2026-12-31, formule du format prononcée par la voix dès
+  l'ouverture, effet de marque) : « [Pays A], [Pays B]. Do you know
+  how to tell them apart? Today, [one/two/three] clue(s) to help
+  you find the geo meta. », nombre d'indices adapté à l'épisode
+  (nombre de lignes `recap_table`), sans redondance avec la suite.
 - **Chargement + validation** (`models.py`) : schéma, formats connus, règles
   de langue (formats 1–3 en anglais ; `regions` en langue locale avec
   sous-titres anglais), format deux pays = exactement 2 pays et ouverture
@@ -106,9 +112,9 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
   planisphère en points ; avatar source
   `data/common/branding/the-geo-meta-avatar.png`),
   deux pins corail/violet côte à côte en haut avec le petit titre
-  du format « SPOT THE DIFFERENCE » (nom appliqué en attendant le
-  choix de Jean-Guy, alternatives : « Which One Is It? »,
-  « Tell Them Apart ») et la date de l'épisode discrète à droite
+  du format « TELL THEM APART » (nom choisi par Jean-Guy le
+  2026-12-31, pas « Spot the Difference » : la formule est déjà
+  prononcée dans l'ouverture, bon pour l'effet de marque) et la date de l'épisode discrète à droite
   (champ `publish_date` ISO dans les données, affichée en anglais
   « Jan 5, 2027 » : chaque épisode est daté et unique), accent
   variable par continent (champ `continent` : halo + liseré sous
@@ -141,6 +147,14 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
   catégorie, colonne par pays avec drapeau en en-tête), ligne dont la
   voix parle surlignée en jaune, un segment parlé par catégorie
   (« Tip one, street signs: … ») ; pas de remplissage progressif.
+  Chaque cellule réutilise en vignette (contain, jamais rognée) le
+  visuel déjà montré pour le tip — vraie photo du cache ou carte
+  graphique — avec le texte court en complément dessous, au lieu du
+  texte seul (retour Jean-Guy 2026-12-31 : revoir les deux images
+  du tip dans le tableau, ex. stops Thaïlande/Laos plutôt que
+  « 3 characters » / « 2 characters » seuls) ; repli texte seul
+  centré si aucun visuel n'est disponible. Vaut pour les trois
+  variantes du tableau.
   Tout texte de cellule est wrappé et/ou réduit automatiquement
   (`_fit_cell_text`, une ligne lisible préférée à deux lignes avec
   orpheline) pour rester dans sa cellule — retour Jean-Guy
