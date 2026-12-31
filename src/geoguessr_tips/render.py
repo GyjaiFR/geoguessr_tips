@@ -16,7 +16,13 @@ segment parlé. Le mode sans voix garde la mise en page d'origine.
 La scène ``flag_roulette`` (ouverture du format deux pays) est animée :
 elle se déploie en sous-frames à ``ROULETTE_FPS`` images/seconde sur toute
 sa durée (audio ou estimée), drapeaux défilant puis s'arrêtant sur les
-deux pays du tip avec un « VS » central.
+deux pays du tip avec un « VS » central. Après l'arrêt, l'ouverture ne
+reste pas figée pendant le hook parlé (~9 s, retour Jean-Guy
+2026-12-31) : les pins corail/violet rebondissent, le titre
+« TELL THEM APART » se révèle mot à mot sur « Do you know how to tell
+them apart? », les drapeaux choisis pulsent, puis un bandeau
+« TODAY · N CLUES » apparaît sur « Today, two clues… » avec les
+segments des tips qui se remplissent jusqu'au premier indice.
 
 Format deux pays (``recap_table`` présent) : fond propre au format
 (logo final The Geo Meta en filigrane sur globe latitudes/longitudes discret, deux pins corail/violet côte à côte en haut), haut en
@@ -88,8 +94,10 @@ FORMAT_LABELS = {
 # Roulette drapeaux : cadence des sous-frames d'animation de la scène
 # d'ouverture (l'assemblage ffmpeg reste à 30 fps ; les durées des
 # sous-frames sont alignées sur la grille 1/30 s pour ne rien perdre à
-# l'assemblage). Le défilement dure ~2,6 s, puis l'arrêt VS est tenu
-# jusqu'à la fin du segment parlé.
+# l'assemblage). Le défilement dure ~2,6 s ; ensuite l'animation
+# d'ouverture (titre, pins, bandeau clues) prend le relais jusqu'à la
+# fin du segment parlé, sans écran figé (retour Jean-Guy 2026-12-31 :
+# ~7 s d'image immobile entre l'arrêt des drapeaux et le tip 1).
 ROULETTE_FPS = 15
 ROULETTE_SPIN_SECONDS = 2.6
 ROULETTE_VISUAL = "flag_roulette"
@@ -1058,12 +1066,158 @@ def _draw_recap_table_inverted(image, tip: Tip, cache_dir: Path,
             draw = ImageDraw.Draw(image)
     return image
 
+def _clamp01(value: float) -> float:
+    return min(1.0, max(0.0, value))
+
+
+def _ease_out_back(t: float, overshoot: float = 1.9) -> float:
+    """Pop avec léger dépassement, pour les révélations de l'ouverture."""
+    t = _clamp01(t)
+    return 1 + (overshoot + 1) * (t - 1) ** 3 + overshoot * (t - 1) ** 2
+
+
+def _bounce_drop(t: float) -> float:
+    """Chute avec rebond amorti (0 = en haut, 1 = posé)."""
+    t = _clamp01(t)
+    if t < 0.55:
+        return (t / 0.55) ** 2
+    return 1 - 0.16 * math.sin((t - 0.55) / 0.45 * math.pi) * (1 - t)
+
+
+def _draw_opening_animation(image: Image.Image, tip: Tip,
+                            elapsed: float, duration: float) -> None:
+    """Animation post-roulette pendant le hook parlé (mode voix).
+
+    Le défilement s'arrête vers 2,6 s alors que le hook dure ~9 s :
+    sans rien, l'écran restait figé ~7 s avant le premier tip
+    (retour Jean-Guy 2026-12-31). Phases calées en fraction de la
+    durée du segment, donc synchronisées en proportion sur les
+    phrases du hook quelle que soit la paire de pays :
+
+    - les drapeaux choisis pulsent (anneau jaune qui s'étend), le
+      « VS » respire ;
+    - les deux pins corail/violet tombent en rebond, puis le titre
+      « TELL THEM APART » se révèle mot à mot en pop, sur « Do you
+      know how to tell them apart? » ;
+    - le titre s'efface en rétrécissant et le bandeau « TODAY · N
+      CLUES » poppe sur « Today, two clues… », segments des tips se
+      remplissant un à un jusqu'à l'arrivée du tip 1.
+
+    Identité inchangée : mêmes pins, même jaune, zone libre entre les
+    drapeaux et le bandeau sous-titre ; la progression « N TIPS »
+    statique est remplacée par les segments animés du bandeau.
+    """
+    if duration <= 0:
+        return
+    f = _clamp01(elapsed / duration)
+    overlay = Image.new("RGBA", (WIDTH, HEIGHT), (0, 0, 0, 0))
+    draw = ImageDraw.Draw(overlay)
+
+    # --- Drapeaux choisis : anneau pulsant + voisins qui s'estompent
+    if f > 0.24:
+        phase = ((elapsed - ROULETTE_SPIN_SECONDS) % 1.4) / 1.4
+        grow = 6 + 26 * phase
+        alpha = round(135 * (1 - phase) * _clamp01((f - 0.24) / 0.05))
+        for cx in (304, 776):  # centres des drapeaux choisis (frame)
+            draw.rounded_rectangle(
+                [cx - 176 - grow, 630 - 134 - grow,
+                 cx + 176 + grow, 630 + 134 + grow],
+                radius=38, outline=(255, 205, 40, alpha), width=7)
+        # « VS » qui respire, redessiné par-dessus celui de la roulette.
+        radius = 80 + 5 * math.sin(elapsed * 4.2)
+        draw.ellipse([WIDTH // 2 - radius, 630 - radius,
+                      WIDTH // 2 + radius, 630 + radius],
+                     fill=(255, 205, 40, 255))
+        draw.text((WIDTH // 2, 634), "VS", font=_font(72),
+                  fill=(30, 22, 8, 255), anchor="mm")
+    # Voisins déjà estompés par la roulette elle-même : pas de voile
+    # par-dessus (essai visuel 2026-12-31 : les rectangles se voyaient).
+
+    # --- Pins corail/violet : chute en rebond, puis léger flottement
+    pin_t = _clamp01((f - 0.235) / 0.13)
+    title_fade = _clamp01((f - 0.60) / 0.08)  # 0 visible, 1 effacé
+    if pin_t > 0 and title_fade < 1:
+        for i, (cx, color) in enumerate(
+                ((452, PIN_CORAL), (628, PIN_VIOLET))):
+            drop = _bounce_drop(_clamp01(pin_t * 1.15 - i * 0.12))
+            bob = 5 * math.sin(elapsed * 3.1 + i * 1.7) if drop >= 0.99 else 0
+            cy = 972 + 118 * drop + bob - 26 * title_fade
+            alpha = round(255 * (1 - title_fade))
+            _draw_pin(draw, cx, cy, 64, color + (alpha,),
+                      hole=(255, 255, 255, alpha))
+
+    # --- Titre TELL THEM APART : pop mot à mot sur la question
+    if title_fade < 1:
+        words = TWO_COUNTRIES_TITLE.upper().split()
+        base_size = 90
+        measure = ImageDraw.Draw(Image.new("RGBA", (8, 8)))
+        widths = [measure.textlength(w, font=_font(base_size))
+                  for w in words]
+        gap = 30
+        total_w = sum(widths) + gap * (len(words) - 1)
+        x = (WIDTH - total_w) / 2
+        shrink = 1 - 0.18 * title_fade
+        for i, (word, word_w) in enumerate(zip(words, widths)):
+            pop = _clamp01((f - (0.265 + i * 0.08)) / 0.045)
+            if pop > 0:
+                scale = max(0.05, _ease_out_back(pop)) * shrink
+                font = _font(max(12, round(base_size * scale)))
+                alpha = round(255 * min(1.0, pop * 2) * (1 - title_fade))
+                cx = x + word_w / 2
+                cy = 1236 - 30 * title_fade
+                draw.text((cx + 4, cy + 5), word, font=font,
+                          fill=(20, 8, 24, round(alpha * 0.55)),
+                          anchor="mm")
+                draw.text((cx, cy), word, font=font,
+                          fill=(255, 226, 150, alpha), anchor="mm")
+            x += word_w + gap
+
+    # --- Bandeau TODAY · N CLUES + segments, sur « Today, two clues… »
+    banner_t = _clamp01((f - 0.635) / 0.05)
+    if banner_t > 0:
+        n = max(1, len(tip.recap_table))
+        label = f"TODAY · {n} CLUE" + ("S" if n != 1 else "")
+        scale = max(0.05, _ease_out_back(banner_t)) \
+            * (1 + 0.014 * math.sin(elapsed * 3.4))
+        font = _font(max(12, round(64 * scale)))
+        text_w = draw.textlength(label, font=font)
+        pill_w, pill_h = text_w + 116 * scale, 108 * scale
+        cx, cy = WIDTH // 2, 1218
+        draw.rounded_rectangle(
+            [cx - pill_w / 2, cy - pill_h / 2,
+             cx + pill_w / 2, cy + pill_h / 2],
+            radius=pill_h / 2, fill=(255, 205, 40, 255),
+            outline=(255, 255, 255, 255), width=5)
+        draw.text((cx, cy + 3), label, font=font,
+                  fill=(30, 22, 8, 255), anchor="mm")
+        # Segments des tips : se remplissent un à un, le dernier juste
+        # avant l'arrivée du tip 1 (pont visuel vers la suite).
+        seg_total_w, seg_gap, seg_h, seg_y = 560, 16, 20, 1338
+        seg_w = (seg_total_w - seg_gap * (n - 1)) / n
+        fill_progress = _clamp01((f - 0.70) / 0.27) * n
+        for i in range(n):
+            x0 = WIDTH // 2 - seg_total_w / 2 + i * (seg_w + seg_gap)
+            draw.rounded_rectangle(
+                [x0, seg_y, x0 + seg_w, seg_y + seg_h], radius=seg_h / 2,
+                fill=(255, 255, 255, 72))
+            filled = _clamp01(fill_progress - i)
+            if filled > 0:
+                draw.rounded_rectangle(
+                    [x0, seg_y, x0 + seg_w * filled, seg_y + seg_h],
+                    radius=seg_h / 2,
+                    fill=(PIN_CORAL if i % 2 == 0 else PIN_VIOLET)
+                    + (255,))
+    image.paste(overlay, (0, 0), overlay)
+
+
 def render_scene_frame(tip: Tip, scene: Scene, index: int, total: int,
                        cache_dir: Path, subtitle_text: str | None = None,
                        voiced: bool = False,
                        roulette_progress: float = 1.0,
                        pop_progress: float = 1.0,
-                       background_variant: str = DEFAULT_BACKGROUND
+                       background_variant: str = DEFAULT_BACKGROUND,
+                       opening_elapsed: float | None = None,
+                       opening_duration: float | None = None
                        ) -> Image.Image:
     two = _is_two_countries(tip)
     image, draw, accent = _base_frame(
@@ -1120,7 +1274,15 @@ def render_scene_frame(tip: Tip, scene: Scene, index: int, total: int,
                 fill=(255, 255, 255))
             draw.text((MARGIN + 110, 1248), scene.answer, font=_font(50),
                       fill=(30, 30, 30), anchor="mm")
-        if two:
+        if two and scene.visual == ROULETTE_VISUAL \
+                and opening_elapsed is not None \
+                and opening_duration is not None:
+            # Ouverture animée après l'arrêt de la roulette (titre,
+            # pins, bandeau clues) : remplace la progression statique.
+            _draw_opening_animation(image, tip, opening_elapsed,
+                                    opening_duration)
+            draw = ImageDraw.Draw(image)
+        elif two:
             _draw_tip_progress(draw, tip, -1, y=1140)
         _draw_subtitle_band(
             draw, subtitle_text or scene.voiceover, accent,
@@ -1253,7 +1415,10 @@ def render_frames(tip: Tip, out_dir: Path, cache_dir: Path,
             # Scène animée : sous-frames sur toute la durée de la scène.
             # Durées en unités de 1/30 s (grille de l'assemblage ffmpeg)
             # pour que la somme reste celle du segment, sans rognage.
-            steps = max(15, min(90, round(durations[i - 1] * ROULETTE_FPS)))
+            # Vraie cadence ROULETTE_FPS sur toute la durée du hook
+            # (avant : plafond 90 sous-frames, soit ~9,5 fps effectifs
+            # et une image figée après l'arrêt des drapeaux).
+            steps = max(15, round(durations[i - 1] * ROULETTE_FPS))
             total_units = max(steps, round(durations[i - 1] * 30))
             base_units, extra = divmod(total_units, steps)
             elapsed = 0.0
@@ -1261,12 +1426,14 @@ def render_frames(tip: Tip, out_dir: Path, cache_dir: Path,
                 units = base_units + (1 if step < extra else 0)
                 step_duration = units / 30
                 elapsed += step_duration
-                path = out_dir / f"frame_{i:02d}_{scene.visual}_{step:02d}.png"
+                path = out_dir / f"frame_{i:02d}_{scene.visual}_{step:03d}.png"
                 render_scene_frame(
                     tip, scene, i, total, cache_dir,
                     subtitle_text=subtitle, voiced=voiced,
                     roulette_progress=min(
-                        1.0, elapsed / ROULETTE_SPIN_SECONDS)).save(path)
+                        1.0, elapsed / ROULETTE_SPIN_SECONDS),
+                    opening_elapsed=elapsed - step_duration / 2,
+                    opening_duration=durations[i - 1]).save(path)
                 frames.append(Frame(path=path, duration=step_duration,
                                     label=scene.visual))
             continue

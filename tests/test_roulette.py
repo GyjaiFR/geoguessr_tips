@@ -16,7 +16,11 @@ from geoguessr_tips.graphics import (
     make_graphic,
 )
 from geoguessr_tips.models import load_tips, validate
-from geoguessr_tips.render import ROULETTE_FPS, render_frames
+from geoguessr_tips.render import (
+    ROULETTE_FPS,
+    render_frames,
+    render_scene_frame,
+)
 
 DATA = Path(__file__).resolve().parents[1] / "data"
 SIZE = (936, 750)
@@ -119,6 +123,37 @@ class TestFlagRoulette(unittest.TestCase):
             self.assertEqual(frames[:len(roulette)], roulette)
             names = [f.path.name for f in roulette]
             self.assertEqual(names, sorted(names))
+
+    def test_opening_stays_animated_after_flags_stop(self):
+        # Retour Jean-Guy 2026-12-31 : entre l'arrêt des drapeaux
+        # (~2,6 s) et le tip 1, le hook parlé dure encore ~6 s ;
+        # l'image ne doit plus rester figée (titre TELL THEM APART
+        # mot à mot, pins, bandeau TODAY · N CLUES, segments).
+        data = load_tips(DATA)
+        tip = data.find("two-countries-spain-portugal-street-signs")
+        scene = tip.scenes[0]
+        duration = 9.5  # durée réelle du segment d'ouverture parlé
+
+        def frame_at(elapsed):
+            return render_scene_frame(
+                tip, scene, 1, 8, Path("cache"),
+                subtitle_text=scene.voiceover, voiced=True,
+                roulette_progress=1.0, opening_elapsed=elapsed,
+                opening_duration=duration)
+
+        stopped = frame_at(2.8)       # drapeaux arrêtés, titre en cours
+        title = frame_at(4.8)         # TELL THEM APART révélé + pins
+        banner = frame_at(7.2)        # bandeau TODAY · 2 CLUES
+        segments = frame_at(9.2)      # segments presque remplis
+        for earlier, later in ((stopped, title), (title, banner),
+                               (banner, segments)):
+            self.assertGreater(_different_pixels(earlier, later), 5000)
+        # Le bandeau jaune est bien dans la zone libre sous les
+        # drapeaux (centre ~1218) une fois apparu.
+        r, g, b = banner.convert("RGB").getpixel((540, 1218))
+        self.assertGreater(r, 200)
+        self.assertGreater(g, 150)
+        self.assertLess(b, 110)
 
 
 class TestSpainPortugalScript(unittest.TestCase):

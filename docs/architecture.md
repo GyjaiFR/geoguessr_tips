@@ -165,7 +165,17 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
   comparative produite pour Jean-Guy, choix en attente. La scène `flag_roulette` est
   animée : sous-frames à 15 fps sur toute sa durée (durées alignées sur la
   grille 1/30 s de l'assemblage, somme inchangée à l'arrondi près),
-  défilement ~2,6 s puis arrêt « VS » tenu jusqu'à la fin du segment parlé.
+  défilement ~2,6 s puis, pendant le reste du hook parlé (~9 s au
+  total), animation d'ouverture pour ne pas laisser l'écran figé
+  entre l'arrêt des drapeaux et le premier tip (retour Jean-Guy
+  2026-12-31, ~7 s d'image immobile avant) : drapeaux choisis qui
+  pulsent (anneau jaune), « VS » qui respire, pins corail/violet en
+  chute rebondissante, titre « TELL THEM APART » révélé mot à mot en
+  pop sur « Do you know how to tell them apart? », puis bandeau
+  « TODAY · N CLUES » sur « Today, two clues… » avec segments des
+  tips se remplissant jusqu'au tip 1. Phases calées en fraction de
+  la durée du segment, donc synchronisées en proportion sur les
+  phrases quelle que soit la paire ; voix et pauses inchangées.
   Zone image, par priorité : visuel graphique original forcé,
   photo du cache local, visuel graphique de secours, placeholder indiquant
   le visuel attendu. Durées réparties au prorata des mots de la voix off.
