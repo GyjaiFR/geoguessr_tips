@@ -1,0 +1,99 @@
+{
+  "id": "two-countries-thailand-laos-plates",
+  "format": "two_countries_mixed",
+  "status": "pilot_random",
+  "language": "en",
+  "subtitle_language": null,
+  "countries": [
+    "TH",
+    "LA"
+  ],
+  "category": "language_signs",
+  "title": "Thailand or Laos?",
+  "duration_seconds_target": 45,
+  "scenes": [
+    {
+      "timing": "roulette",
+      "visual": "flag_roulette",
+      "voiceover": "Thailand or Laos? Two clues to tell them apart."
+    },
+    {
+      "timing": "clue_1a",
+      "visual": "stop_sign_thailand",
+      "voiceover": "Clue one: count the stop sign. Three characters on the Thai stop."
+    },
+    {
+      "timing": "clue_1b",
+      "visual": "stop_sign_laos",
+      "voiceover": "Only two characters? That is Laos. No need to read either language."
+    },
+    {
+      "timing": "clue_2a",
+      "visual": "license_plate_thailand",
+      "voiceover": "Clue two: the plate. A normal Thai car wears a big white plate."
+    },
+    {
+      "timing": "clue_2b",
+      "visual": "license_plate_laos",
+      "voiceover": "A short yellow plate on a normal car? Laos."
+    }
+  ],
+  "recap": "Tip one, stop signs: three characters in Thailand, two in Laos. Tip two, plates: big and white in Thailand, short and yellow in Laos.",
+  "recap_table": [
+    {
+      "category": "Stop signs",
+      "values": [
+        "3 characters",
+        "2 characters"
+      ],
+      "difficulty": "easy",
+      "voiceover": "Tip one, stop signs: three characters in Thailand, two in Laos."
+    },
+    {
+      "category": "License plates",
+      "values": [
+        "big white",
+        "short yellow"
+      ],
+      "difficulty": "easy",
+      "voiceover": "Tip two, plates: big and white in Thailand, short and yellow in Laos."
+    }
+  ],
+  "cta": "Would you count the stop sign, or check the plate first? Tell me in the comments, and follow for a daily GeoGuessr tip.",
+  "images": {
+    "status": "sourced",
+    "needs": [
+      "stop thaï 3 caractères",
+      "stop lao 2 caractères",
+      "plaque blanche Thaïlande",
+      "plaque jaune Laos"
+    ],
+    "licence": "commercial_use_verified_with_notes",
+    "sourced": [
+      {
+        "need": "stop thaï",
+        "library_ref": "road-signs/th-stop-sign-hyut"
+      },
+      {
+        "need": "stop lao",
+        "library_ref": "road-signs/la-stop-sign-luang-prabang"
+      },
+      {
+        "need": "plaque blanche Thaïlande",
+        "library_ref": "license-plates/th-license-plate-white-bangkok"
+      },
+      {
+        "need": "plaque jaune Laos",
+        "library_ref": "license-plates/la-license-plate-yellow-solara"
+      }
+    ],
+    "graphics_alternatives": [
+      "Drapeaux officiels flag-icons (MIT)."
+    ],
+    "sourcing_date": "2026-12-31"
+  },
+  "sources_consulted": [
+    "https://www.plonkit.net/guide",
+    "https://geotips.net/"
+  ]
+}

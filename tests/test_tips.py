@@ -26,7 +26,7 @@ class TestRealExamples(unittest.TestCase):
         cls.data = load_tips(DATA)
 
     def test_four_examples_one_per_format(self):
-        self.assertEqual(len(self.data.tips), 4)
+        self.assertEqual(len(self.data.tips), 6)
         self.assertEqual(
             {t.format for t in self.data.tips},
             {"which_country", "two_countries_mixed", "game_elements", "regions"},
@@ -48,6 +48,10 @@ class TestRealExamples(unittest.TestCase):
                 "meta/yellow-plates-netherlands-uk.json",
             "regions-france-phone-area-codes":
                 "meta/france-phone-area-codes.json",
+            "two-countries-poland-czechia-street-signs":
+                "two-countries/poland-czechia-street-signs.json",
+            "two-countries-thailand-laos-plates":
+                "two-countries/thailand-laos-plates.json",
         }
         self.assertEqual({t.id: t.source_file for t in self.data.tips},
                          expected)

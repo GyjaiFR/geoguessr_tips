@@ -1,0 +1,99 @@
+{
+  "id": "two-countries-poland-czechia-street-signs",
+  "format": "two_countries_mixed",
+  "status": "pilot_random",
+  "language": "en",
+  "subtitle_language": null,
+  "countries": [
+    "PL",
+    "CZ"
+  ],
+  "category": "language_signs",
+  "title": "Poland or Czechia?",
+  "duration_seconds_target": 45,
+  "scenes": [
+    {
+      "timing": "roulette",
+      "visual": "flag_roulette",
+      "voiceover": "Poland or Czechia? Two clues to tell them apart."
+    },
+    {
+      "timing": "clue_1a",
+      "visual": "street_sign_poland",
+      "voiceover": "Clue one: the street sign. Ulica, with letters like ł and ę, points to Poland."
+    },
+    {
+      "timing": "clue_1b",
+      "visual": "street_sign_czechia",
+      "voiceover": "Ulice instead, with ř or ů? That is Czechia."
+    },
+    {
+      "timing": "clue_2a",
+      "visual": "warning_sign_poland",
+      "voiceover": "Clue two: the warning triangle. A yellow background means Poland."
+    },
+    {
+      "timing": "clue_2b",
+      "visual": "warning_sign_czechia",
+      "voiceover": "White background? Czechia. Same red border, different fill."
+    }
+  ],
+  "recap": "Tip one, street signs: ulica and ł in Poland, ulice and ř in Czechia. Tip two, warning signs: yellow in Poland, white in Czechia.",
+  "recap_table": [
+    {
+      "category": "Street signs",
+      "values": [
+        "ulica · ł ę",
+        "ulice · ř ů"
+      ],
+      "difficulty": "easy",
+      "voiceover": "Tip one, street signs: ulica and ł in Poland, ulice and ř in Czechia."
+    },
+    {
+      "category": "Warning signs",
+      "values": [
+        "yellow",
+        "white"
+      ],
+      "difficulty": "easy",
+      "voiceover": "Tip two, warning signs: yellow in Poland, white in Czechia."
+    }
+  ],
+  "cta": "Which letter would you spot first? Tell me in the comments, and follow for a daily GeoGuessr tip.",
+  "images": {
+    "status": "sourced",
+    "needs": [
+      "plaque ulica Pologne",
+      "plaque ulice Tchéquie",
+      "triangle jaune Pologne",
+      "triangle blanc Tchéquie"
+    ],
+    "licence": "commercial_use_verified_with_notes",
+    "sourced": [
+      {
+        "need": "plaque ulica Pologne",
+        "library_ref": "street-signs/pl-krakow-mosieznicza-ulica"
+      },
+      {
+        "need": "plaque ulice Tchéquie",
+        "library_ref": "street-signs/cz-praha-mukarovskeho"
+      },
+      {
+        "need": "triangle jaune Pologne",
+        "library_ref": "road-signs/pl-warning-a7-yellow"
+      },
+      {
+        "need": "triangle blanc Tchéquie",
+        "library_ref": "road-signs/cz-praha-warning-tram-white"
+      }
+    ],
+    "graphics_alternatives": [
+      "Drapeaux officiels flag-icons (MIT)."
+    ],
+    "sourcing_date": "2026-12-31"
+  },
+  "sources_consulted": [
+    "https://www.plonkit.net/guide",
+    "https://geotips.net/"
+  ]
+}
