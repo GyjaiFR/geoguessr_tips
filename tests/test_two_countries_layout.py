@@ -13,6 +13,7 @@ from geoguessr_tips.graphics import flag_image
 from geoguessr_tips.models import build_description, load_tips, validate
 from geoguessr_tips.render import (
     BACKGROUND_VARIANTS,
+    DIFFICULTY_STYLES,
     _sticker,
     _two_countries_background,
     render_frames,
@@ -41,6 +42,38 @@ class TestTwoCountriesLayout(unittest.TestCase):
         self.assertIn("Tip one, street signs", segments[5].text)
         self.assertIn("Tip two, exit signs", segments[6].text)
         self.assertTrue(validate(self.data).ok)
+
+    def test_difficulty_labels_data_validation_and_colors(self):
+        # Étiquette couleur par tip (Jean-Guy, 2026-12-31) :
+        # bleu beginner, vert easy, orange medium, rouge hard.
+        self.assertEqual([r.difficulty for r in self.tip.recap_table],
+                         ["easy", "medium"])
+        self.assertEqual(
+            {k: v[1] for k, v in DIFFICULTY_STYLES.items()},
+            {"beginner": (37, 99, 235), "easy": (22, 163, 74),
+             "medium": (249, 115, 22), "hard": (220, 38, 38)})
+        import copy
+        bad = copy.deepcopy(self.data)
+        for tip in bad.tips:
+            if tip.recap_table:
+                tip.recap_table[0].difficulty = "impossible"
+        report = validate(bad)
+        self.assertFalse(report.ok)
+        self.assertTrue(any("difficulté" in e for e in report.errors))
+        # Pastille visible dans l'en-tête quand le tip est donné :
+        # vert sur le tip 1, orange sur le tip 2.
+        with tempfile.TemporaryDirectory() as tmp:
+            for visual, color in (("street_sign_calle", (22, 163, 74)),
+                                  ("sign_salida", (249, 115, 22))):
+                scene = [sc for sc in self.tip.scenes
+                         if sc.visual == visual][0]
+                img = render_scene_frame(
+                    self.tip, scene, 2, 8, Path(tmp),
+                    voiced=True).convert("RGB")
+                header = [img.getpixel((x, y))
+                          for x in range(0, 1080, 2)
+                          for y in range(262, 345, 2)]
+                self.assertIn(color, header, visual)
 
     def test_description_credits_official_flags(self):
         text = build_description(self.tip)

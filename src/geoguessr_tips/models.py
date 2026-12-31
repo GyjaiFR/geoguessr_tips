@@ -50,6 +50,14 @@ ENGLISH_FORMATS = KNOWN_FORMATS - {"regions"}
 
 IMAGE_STATUSES = {"sourced", "sourced_with_original_graphics", "to_source"}
 
+# Échelle de difficulté affichée en étiquette couleur à chaque tip
+# du format deux pays (demande Jean-Guy, 2026-12-31) :
+# beginner = bleu (très facile), easy = vert (facile),
+# medium = orange (moyenne), hard = rouge (difficile/expert).
+# Le champ vit sur chaque ligne recap_table, c'est-à-dire chaque
+# catégorie d'indice donnée dans la vidéo.
+DIFFICULTY_LEVELS = ("beginner", "easy", "medium", "hard")
+
 REQUIRED_TIP_FIELDS = {
     "id",
     "format",
@@ -89,6 +97,7 @@ class RecapRow:
     category: str
     values: list[str]
     voiceover: str
+    difficulty: str | None = None
     subtitle_en: str | None = None
     raw: dict[str, Any] = field(default_factory=dict)
 
@@ -185,6 +194,8 @@ def _tip_from_dict(raw: dict[str, Any]) -> Tip:
                 category=str(row.get("category", "")),
                 values=[str(v) for v in row.get("values") or []],
                 voiceover=str(row.get("voiceover", "")),
+                difficulty=(str(row["difficulty"]).strip().lower()
+                            if row.get("difficulty") else None),
                 subtitle_en=row.get("subtitle_en"),
                 raw=row,
             )
@@ -434,6 +445,11 @@ def validate(data: TipsData) -> ValidationReport:
                 if not row.voiceover.strip():
                     report.errors.append(
                         f"{prefix} recap_table {i} : voix off vide")
+                if row.difficulty not in DIFFICULTY_LEVELS:
+                    report.errors.append(
+                        f"{prefix} recap_table {i} : difficulté "
+                        f"{row.difficulty!r} invalide, attendue parmi "
+                        f"{list(DIFFICULTY_LEVELS)} (étiquette couleur)")
         if tip.duration_seconds_target <= 0:
             report.errors.append(f"{prefix} : durée cible invalide")
         if not tip.scenes:

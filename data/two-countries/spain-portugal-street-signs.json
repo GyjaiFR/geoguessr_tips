@@ -46,6 +46,7 @@
         "calle",
         "rua"
       ],
+      "difficulty": "easy",
       "voiceover": "Tip one, street signs: Spain says calle, Portugal says rua."
     },
     {
@@ -54,6 +55,7 @@
         "salida",
         "saída"
       ],
+      "difficulty": "medium",
       "voiceover": "Tip two, exit signs: salida in Spain, saída in Portugal."
     }
   ],

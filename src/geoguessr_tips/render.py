@@ -21,7 +21,9 @@ deux pays du tip avec un « VS » central.
 Format deux pays (``recap_table`` présent) : fond propre au format
 (logo final The Geo Meta en filigrane sur globe latitudes/longitudes discret, deux pins corail/violet côte à côte en haut), haut en
 « drapeau + nom VS nom + drapeau », progression des tips visible
-(Tip n/N + segments), mise en page deux colonnes occupant la hauteur
+(Tip n/N + segments), étiquette couleur de difficulté à chaque tip
+(bleu beginner / vert easy / orange medium / rouge hard, champ
+``difficulty`` de la ligne recap_table), mise en page deux colonnes occupant la hauteur
 utile — colonne gauche pays 1, colonne droite pays 2, en-tête de
 catégorie, drapeaux officiels en tête de colonne, photos agrandies. Chaque indice
 est un cliché/sticker incliné (vraie photo du cache si disponible, sinon
@@ -72,6 +74,18 @@ FORMAT_LABELS = {
 ROULETTE_FPS = 15
 ROULETTE_SPIN_SECONDS = 2.6
 ROULETTE_VISUAL = "flag_roulette"
+
+# Étiquette de difficulté par tip (Jean-Guy, 2026-12-31) : une
+# petite pastille couleur dans l'en-tête de catégorie quand le tip
+# est donné, rappelée dans le tableau récap. Libellé en anglais
+# (vidéos en anglais), texte blanc sauf sur l'orange où le noir
+# reste plus lisible.
+DIFFICULTY_STYLES = {
+    "beginner": ("BEGINNER", (37, 99, 235), (255, 255, 255)),   # bleu
+    "easy": ("EASY", (22, 163, 74), (255, 255, 255)),           # vert
+    "medium": ("MEDIUM", (249, 115, 22), (30, 22, 8)),          # orange
+    "hard": ("HARD", (220, 38, 38), (255, 255, 255)),           # rouge
+}
 
 _FONT_CANDIDATES = [
     "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
@@ -536,16 +550,54 @@ def _column_boxes() -> list[tuple[int, int, int, int]]:
     return [(24, 440, 456, 1345), (624, 440, WIDTH - 24, 1345)]
 
 
+def _difficulty_badge(draw, difficulty: str | None, cx: float,
+                      cy: float, font_size: int = 30) -> float:
+    """Pastille couleur de difficulté centrée en (cx, cy).
+
+    Retourne la largeur dessinée (0 si difficulté absente/inconnue,
+    la validation refuse ce cas pour le format deux pays).
+    """
+    style = DIFFICULTY_STYLES.get(difficulty or "")
+    if style is None:
+        return 0
+    text, fill, ink = style
+    font = _font(font_size)
+    width = draw.textlength(text, font=font) + 44
+    height = font_size + 24
+    draw.rounded_rectangle(
+        [cx - width / 2, cy - height / 2, cx + width / 2, cy + height / 2],
+        radius=height / 2, fill=fill, outline=(255, 255, 255), width=3)
+    draw.text((cx, cy + 1), text, font=font, fill=ink, anchor="mm")
+    return width
+
+
 def _draw_category_header(draw, tip: Tip, category: int, accent) -> None:
     row = tip.recap_table[category]
     label = f"TIP {category + 1} · {row.category.upper()}"
-    font = _font(54)
-    width = draw.textlength(label, font=font) + 96
+    # Étiquette de difficulté intégrée à droite du libellé, dans le
+    # même bandeau jaune : visible dès que le tip est donné, sans
+    # prendre de hauteur ni gêner les colonnes.
+    badge_text = DIFFICULTY_STYLES.get(row.difficulty or "", ("",))[0]
+    size = 54
+    while size > 34:
+        font = _font(size)
+        badge_font = _font(30)
+        badge_w = (draw.textlength(badge_text, font=badge_font) + 44
+                   if badge_text else 0)
+        gap = 26 if badge_text else 0
+        width = draw.textlength(label, font=font) + gap + badge_w + 96
+        if width <= WIDTH - 64:
+            break
+        size -= 4
     x0 = (WIDTH - width) / 2
     draw.rounded_rectangle([x0, 262, x0 + width, 344], radius=41,
                            fill=(255, 205, 40))
-    draw.text((WIDTH // 2, 305), label, font=font, fill=(30, 22, 8),
-              anchor="mm")
+    label_w = draw.textlength(label, font=font)
+    draw.text((x0 + 48 + label_w / 2, 305), label, font=font,
+              fill=(30, 22, 8), anchor="mm")
+    if badge_text:
+        _difficulty_badge(draw, row.difficulty,
+                          x0 + 48 + label_w + gap + badge_w / 2, 303)
     _draw_tip_progress(draw, tip, category, y=388)
 
 
@@ -712,6 +764,10 @@ def _draw_recap_table(image, tip: Tip, cache_dir: Path,
         for j, line in enumerate(cat_lines):
             draw.text((x0 + 28, first_cy + j * line_h), line,
                       font=cat_font, fill=(30, 22, 8), anchor="lm")
+        # Rappel de l'étiquette de difficulté sous la catégorie,
+        # sans déplacer le libellé centré verticalement.
+        _difficulty_badge(draw, row.difficulty, x0 + cat_w // 2,
+                          y + row_h - 42, font_size=26)
         for col in range(2):
             cx = x0 + cat_w + col * col_w + col_w // 2
             draw.text((cx, y + row_h // 2), row.values[col],

@@ -106,7 +106,14 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
   « drapeau + nom VS nom + drapeau », progression des tips visible
   (« TIP n/N » + segments), mise en page deux colonnes tout le long
   occupant la hauteur utile (pays 1 à gauche, pays 2 à droite, en-tête
-  de catégorie « TIP n · … », drapeaux officiels en tête de colonne,
+  de catégorie « TIP n · … » avec **étiquette couleur de difficulté**
+  intégrée à droite du libellé quand le tip est donné (demande
+  Jean-Guy 2026-12-31 ; champ `difficulty` obligatoire sur chaque
+  ligne `recap_table`, validé : `beginner` bleu/très facile, `easy`
+  vert/facile, `medium` orange/moyenne, `hard` rouge/difficile ;
+  rappelée en pastille sous la catégorie dans le tableau récap ;
+  pilote Espagne/Portugal : street signs `easy`, exit signs
+  `medium`), drapeaux officiels en tête de colonne,
   photos agrandies contenues entières, jamais rognées), chaque indice
   en cliché/sticker incliné — vraie photo du
   cache si disponible, sinon carte graphique — avec mini-animation
