@@ -1,0 +1,435 @@
+{
+  "category": "road-signs",
+  "description": "Panneaux et marquages routiers récurrents (stop, limitation, avertissement, agglomération, lignes, bornes). Critère strict et vérification visuelle comme pour street-signs.",
+  "visuals": [
+    {
+      "id": "no-ligne-centrale-jaune",
+      "kind": "photo",
+      "countries": [
+        "NO"
+      ],
+      "verification_status": "verified",
+      "file": "no-ligne-centrale-jaune.jpg",
+      "author": "Karin Beate Nøsterud",
+      "licence": "CC BY 2.5",
+      "attribution": "Photo : Karin Beate Nøsterud, CC BY 2.5, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3ABilvei%2C_Karin_Beate_Nosterud.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/c/cf/Bilvei%2C_Karin_Beate_Nosterud.jpg",
+      "readability": "Excellente : ligne centrale jaune discontinue au premier plan, bords blancs.",
+      "episode": "jour8-no-se",
+      "clue": "ligne centrale jaune",
+      "subcategory": "road-markings"
+    },
+    {
+      "id": "no-e6-veldre-ligne-jaune",
+      "kind": "photo",
+      "countries": [
+        "NO"
+      ],
+      "verification_status": "verified",
+      "file": "no-e6-veldre-ligne-jaune.jpg",
+      "author": "Vegard Gran",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : Vegard Gran, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AE6_Veldre_nordover.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/E6_Veldre_nordover.jpg",
+      "readability": "Bonne : ligne jaune visible le long de la chaussée E6.",
+      "episode": "jour8-no-se",
+      "clue": "ligne jaune (bord/centre autoroute)",
+      "subcategory": "road-markings"
+    },
+    {
+      "id": "se-e22-rolsberga-marquages-blancs",
+      "kind": "photo",
+      "countries": [
+        "SE"
+      ],
+      "verification_status": "verified",
+      "file": "se-e22-rolsberga-marquages-blancs.jpg",
+      "author": "Johan Wessman / News Oresund",
+      "licence": "CC BY 2.0",
+      "attribution": "Photo : Johan Wessman / News Oresund, CC BY 2.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3A20210411_Vag_E22_vid_Rolsberga_i_Skane_04_%2851153202580%29.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/f/f5/20210411_Vag_E22_vid_Rolsberga_i_Skane_04_%2851153202580%29.jpg",
+      "readability": "Moyenne : marquages blancs visibles mais pluie/brouillard, pas de ligne jaune ; à utiliser en contraste, pas en preuve seule.",
+      "episode": "jour8-no-se",
+      "clue": "marquages tout blancs",
+      "subcategory": "road-markings"
+    },
+    {
+      "id": "no-troll-triangle-blanc",
+      "kind": "photo",
+      "countries": [
+        "NO"
+      ],
+      "verification_status": "verified",
+      "file": "no-troll-triangle-blanc.jpg",
+      "author": "Hesse1309",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Photo : Hesse1309, CC BY-SA 3.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3ATroll1.JPG",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/8/8b/Troll1.JPG",
+      "readability": "Bonne : triangle blanc bordé de rouge (troll) net au centre.",
+      "episode": "jour8-no-se",
+      "clue": "triangle d'avertissement fond blanc",
+      "subcategory": "warning-signs"
+    },
+    {
+      "id": "se-skolvag-triangle-jaune",
+      "kind": "photo",
+      "countries": [
+        "SE"
+      ],
+      "verification_status": "verified",
+      "file": "se-skolvag-triangle-jaune.jpg",
+      "author": "Zygimantus",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : Zygimantus, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3ASkolv%C3%A4g_roadsign_in_Sweden.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/2/2c/Skolv%C3%A4g_roadsign_in_Sweden.jpg",
+      "readability": "Bonne : triangle jaune net, cartouche « Skolväg » lisible après recadrage.",
+      "episode": "jour8-no-se",
+      "clue": "triangle fond jaune + ä (Skolväg)",
+      "subcategory": "warning-signs"
+    },
+    {
+      "id": "be-aaigem-agglomeration",
+      "kind": "photo",
+      "countries": [
+        "BE"
+      ],
+      "verification_status": "verified",
+      "file": "be-aaigem-agglomeration.jpg",
+      "author": "Klodde",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Photo : Klodde, CC BY-SA 3.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AAaigem_bebouwde_kom.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/6/61/Aaigem_bebouwde_kom.jpg",
+      "readability": "Moyenne : panneau blanc « Aaigem / Erpe-Mere » petit et lointain, recadrage nécessaire, basse résolution (675x900).",
+      "episode": "jour11-nl-be",
+      "clue": "panneau d'agglomération blanc/silhouette (BE)",
+      "subcategory": "city-limit-signs"
+    },
+    {
+      "id": "be-walshoutem-plaque-localite",
+      "kind": "photo",
+      "countries": [
+        "BE"
+      ],
+      "verification_status": "verified",
+      "file": "be-walshoutem-plaque-localite.jpg",
+      "author": "Michiel1972 at Dutch Wikipedia",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Photo : Michiel1972 at Dutch Wikipedia, CC BY-SA 3.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3APlaatsnaambord_Walshoutem.JPG",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/e/e9/Plaatsnaambord_Walshoutem.JPG",
+      "readability": "Bonne : « Walshoutem / Landen » lisible en gros plan.",
+      "episode": "jour11-nl-be",
+      "clue": "plaque de localité blanc/noir (BE)",
+      "subcategory": "city-limit-signs"
+    },
+    {
+      "id": "nl-h1-helmond-diagramme",
+      "kind": "photo",
+      "countries": [
+        "NL"
+      ],
+      "verification_status": "verified",
+      "file": "nl-h1-helmond-diagramme.svg",
+      "author": "SVG version by Bouwe Brouwer",
+      "licence": "Public domain",
+      "attribution": "Diagramme : SVG version by Bouwe Brouwer, domaine public, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3ANederlands_verkeersbord_H1.svg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/2/29/Nederlands_verkeersbord_H1.svg",
+      "readability": "Parfaite (diagramme domaine public) : fond bleu, « Helmond » blanc. À présenter comme schéma.",
+      "episode": "jour11-nl-be",
+      "clue": "panneau d'agglomération bleu/blanc H1 (diagramme, pas photo)",
+      "subcategory": "city-limit-signs"
+    },
+    {
+      "id": "nl-be-baarle-panneaux",
+      "kind": "photo",
+      "countries": [
+        "NL+BE"
+      ],
+      "verification_status": "verified",
+      "file": "nl-be-baarle-panneaux.jpg",
+      "author": "FrDr",
+      "licence": "CC BY 4.0",
+      "attribution": "Photo : FrDr, CC BY 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3ABaarle-Hertog_Baarle-Nassau_02.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/0/03/Baarle-Hertog_Baarle-Nassau_02.jpg",
+      "readability": "Excellente : « Baarle Nassau » bleu (NL) au-dessus de « Baarle Hertog » blanc à silhouette noire (BE), drapeaux des deux pays.",
+      "episode": "jour11-nl-be",
+      "clue": "contraste direct : bleu/blanc NL vs blanc/silhouette BE",
+      "subcategory": "city-limit-signs"
+    },
+    {
+      "id": "au-give-way-sign",
+      "kind": "photo",
+      "countries": [
+        "AU"
+      ],
+      "verification_status": "verified",
+      "file": "au-give-way-sign.jpg",
+      "author": "Bidgee",
+      "licence": "CC BY-SA 3.0 au",
+      "attribution": "Bidgee",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Faded_reflective_Give_Way_sign.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Faded_reflective_Give_Way_sign.jpg",
+      "readability": "Excellente : triangle GIVE WAY noir en gros plan (légèrement délavé, authentique).",
+      "episode": "jour 10 Australie/Nouvelle-Zélande",
+      "clue": "GIVE WAY texte noir (vs rouge NZ)",
+      "subcategory": "give-way-signs"
+    },
+    {
+      "id": "nz-give-way-sign",
+      "kind": "photo",
+      "countries": [
+        "NZ"
+      ],
+      "verification_status": "verified",
+      "file": "nz-give-way-sign.jpg",
+      "author": "Virtualmv",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Virtualmv, CC BY-SA 3.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:2011vmv_Giveway2.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/e/e3/2011vmv_Giveway2.jpg",
+      "readability": "Bonne : cartouche GIVE WAY rouge confirmé en zoom, scène au couchant sombre, recadrer sur le cartouche.",
+      "episode": "jour 10 Australie/Nouvelle-Zélande",
+      "clue": "GIVE WAY texte rouge (vs noir AU) + plaque de rue bleue Campbell St",
+      "subcategory": "give-way-signs"
+    },
+    {
+      "id": "kh-road-sign-khmer-phnom-penh",
+      "kind": "photo",
+      "countries": [
+        "KH"
+      ],
+      "verification_status": "verified",
+      "file": "kh-road-sign-khmer-phnom-penh.jpg",
+      "author": "Dmitry Makeev",
+      "licence": "CC BY 3.0",
+      "attribution": "Dmitry Makeev, CC BY 3.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Road_signs_-_Cambodia.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/Road_signs_-_Cambodia.jpg",
+      "readability": "Excellente : panneaux verts khmer + PHNOM PENH / VICTORY BEACH lisibles.",
+      "episode": "jour 12 Vietnam/Cambodge",
+      "clue": "écriture khmère sur panneau directionnel (alternative)"
+    },
+    {
+      "id": "kh-milestone-sihanoukville",
+      "kind": "photo",
+      "countries": [
+        "KH"
+      ],
+      "verification_status": "verified",
+      "file": "kh-milestone-sihanoukville.jpg",
+      "author": "Wikirictor",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Wikirictor at English Wikipedia",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Mile_stone_Sihanoukville.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/d/da/Mile_stone_Sihanoukville.jpg",
+      "readability": "Excellente : borne plein cadre, sommet rouge et écriture khmère lisibles.",
+      "episode": "jour 12 Vietnam/Cambodge",
+      "clue": "borne pierre blanche sommet rouge arrondi, khmer + Kampong Som 17 Km",
+      "subcategory": "milestones"
+    },
+    {
+      "id": "jp-stop-tomare-sign",
+      "kind": "photo",
+      "countries": [
+        "JP"
+      ],
+      "verification_status": "to_verify",
+      "file": "jp-stop-tomare-sign.jpg",
+      "author": "円周率３パーセント",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : 円周率３パーセント, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3ATomare_%26_Stop_20171213.jpg",
+      "direct_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Tomare_%26_Stop_20171213.jpg/1920px-Tomare_%26_Stop_20171213.jpg",
+      "readability": "Vérifiée visuellement 2026-12-31 : 止まれ très lisible en gros plan, triangle rouge pointe en bas.",
+      "episode": "Jour 3 Japon/Corée du Sud",
+      "clue": "Stop triangulaire inversé 止まれ (kanji+kana) + STOP",
+      "subcategory": "stop-signs",
+      "verify_before_publish": "Critère strict littéral à valider par Jean-Guy : Titre contient « Tomare & Stop », description JP « panneau routier japonais 止まれ/STOP » ; mot-clé exact « stop sign » absent — objet certain, à valider."
+    },
+    {
+      "id": "kr-stop-sign-jeongji",
+      "kind": "photo",
+      "countries": [
+        "KR"
+      ],
+      "verification_status": "to_verify",
+      "file": "kr-stop-sign-jeongji.jpg",
+      "author": "Jhcbs1019",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : Jhcbs1019, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AROK_Traffic_sign_-_Stop.jpg",
+      "direct_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/ROK_Traffic_sign_-_Stop.jpg/1920px-ROK_Traffic_sign_-_Stop.jpg",
+      "readability": "Vérifiée visuellement 2026-12-31 : 정지 STOP en très gros plan, blocs hangul évidents.",
+      "episode": "Jour 3 Japon/Corée du Sud",
+      "clue": "Stop octogonal 정지 (hangul en blocs) + STOP",
+      "subcategory": "stop-signs",
+      "verify_before_publish": "Critère strict littéral à valider par Jean-Guy : Titre « Traffic sign - Stop », description « Republic of Korea Traffic Sign: Stop » ; « stop sign » exact absent mais objet certain."
+    },
+    {
+      "id": "us-speed-limit-55-colorado",
+      "kind": "photo",
+      "countries": [
+        "US"
+      ],
+      "verification_status": "verified",
+      "file": "us-speed-limit-55-colorado.jpg",
+      "author": "Marek Ślusarczyk (Tupungato) Photo portfolio",
+      "licence": "CC BY 3.0",
+      "attribution": "Photo : Marek Ślusarczyk (Tupungato) Photo portfolio, CC BY 3.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3A10_US_Highway_speed_limit_sign_55_MPH_-_Garfield_County%2C_Colorado.jpg",
+      "direct_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/10_US_Highway_speed_limit_sign_55_MPH_-_Garfield_County%2C_Colorado.jpg/1920px-10_US_Highway_speed_limit_sign_55_MPH_-_Garfield_County%2C_Colorado.jpg",
+      "readability": "Vérifiée visuellement 2026-12-31 : SPEED LIMIT 55 lisible mais petit dans le cadre — recadrage nécessaire depuis la pleine résolution.",
+      "episode": "Jour 4 USA/Canada",
+      "clue": "SPEED LIMIT 55 (mph implicite, pas de km/h)",
+      "subcategory": "speed-limit-signs"
+    },
+    {
+      "id": "us-stop-sign-fort-mason",
+      "kind": "photo",
+      "countries": [
+        "US"
+      ],
+      "verification_status": "verified",
+      "file": "us-stop-sign-fort-mason.jpg",
+      "author": "Tony Webster from Portland, Oregon, United States",
+      "licence": "CC BY 2.0",
+      "attribution": "Photo : Tony Webster from Portland, Oregon, United States, CC BY 2.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AFort_Mason_Stop_Sign_%282281410023%29.jpg",
+      "direct_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Fort_Mason_Stop_Sign_%282281410023%29.jpg/1920px-Fort_Mason_Stop_Sign_%282281410023%29.jpg",
+      "readability": "Vérifiée visuellement 2026-12-31 : STOP en gros plan, Golden Gate en arrière-plan lointain.",
+      "episode": "Jour 4 USA/Canada",
+      "clue": "Octogone STOP (vs ARRÊT Québec)",
+      "subcategory": "stop-signs"
+    },
+    {
+      "id": "ca-maximum-100-kmh-ontario",
+      "kind": "photo",
+      "countries": [
+        "CA"
+      ],
+      "verification_status": "to_verify",
+      "file": "ca-maximum-100-kmh-ontario.jpg",
+      "author": "formulanone",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Photo : formulanone, CC BY-SA 2.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AON407_ETR_West_-_Maximum_100_kmh_Sign_%2840484177900%29.jpg",
+      "direct_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4c/ON407_ETR_West_-_Maximum_100_kmh_Sign_%2840484177900%29.jpg/1920px-ON407_ETR_West_-_Maximum_100_kmh_Sign_%2840484177900%29.jpg",
+      "readability": "Vérifiée visuellement 2026-12-31 : MAXIMUM 100 km/h lisible, panneau à droite du cadre — recadrage recommandé.",
+      "episode": "Jour 4 USA/Canada",
+      "clue": "MAXIMUM 100 km/h (vs SPEED LIMIT mph)",
+      "subcategory": "speed-limit-signs",
+      "verify_before_publish": "Critère strict littéral à valider par Jean-Guy : Titre/description « Maximum 100 kmh Sign » ; « speed limit sign » exact absent, objet certain."
+    },
+    {
+      "id": "ca-arret-stop-quebec-city",
+      "kind": "photo",
+      "countries": [
+        "CA"
+      ],
+      "verification_status": "verified",
+      "file": "ca-arret-stop-quebec-city.jpg",
+      "author": "Wilfredo Rodríguez (Wilfredor)",
+      "licence": "CC0",
+      "attribution": "Aucune requise (CC0). Crédit courtois : Wilfredo Rodríguez (Wilfredor), CC0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AArr%C3%AAt_stop_sign_at_a_cobblestone_street_corner%2C_Quebec_City.jpg",
+      "direct_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/Arr%C3%AAt_stop_sign_at_a_cobblestone_street_corner%2C_Quebec_City.jpg/1920px-Arr%C3%AAt_stop_sign_at_a_cobblestone_street_corner%2C_Quebec_City.jpg",
+      "readability": "Vérifiée visuellement 2026-12-31 : ARRÊT lisible en haut à droite ; sacs poubelle au premier plan — recadrage sur le panneau recommandé. Numéro de téléphone d'entreprise visible en arrière-plan, à recadrer/flouter.",
+      "episode": "Jour 4 USA/Canada",
+      "clue": "Octogone ARRÊT au Québec",
+      "subcategory": "stop-signs"
+    },
+    {
+      "id": "th-stop-sign-hyut",
+      "kind": "photo",
+      "countries": [
+        "TH"
+      ],
+      "verification_status": "to_verify",
+      "file": "th-stop-sign-hyut.jpg",
+      "author": "Ryan Snyder",
+      "licence": "CC BY 2.0",
+      "attribution": "Photo : Ryan Snyder, CC BY 2.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AStop%3F_%285311327073%29.jpg",
+      "direct_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Stop%3F_%285311327073%29.jpg/1920px-Stop%3F_%285311327073%29.jpg",
+      "readability": "Vérifiée visuellement 2026-12-31 : หยุด lisible (ห ย ด + voyelle dessous), panneau décoloré rose, palmiers. Membre de Category:Stop signs in Thailand.",
+      "episode": "Jour 6 Thaïlande/Laos",
+      "clue": "Stop หยุด : 3 caractères thaïs",
+      "subcategory": "stop-signs",
+      "verify_before_publish": "Critère strict littéral à valider par Jean-Guy : Titre/description « Stop? » seulement ; mot-clé exact absent — catégorie Commons + objet certain, à valider."
+    },
+    {
+      "id": "la-stop-sign-luang-prabang",
+      "kind": "photo",
+      "countries": [
+        "LA"
+      ],
+      "verification_status": "verified",
+      "file": "la-stop-sign-luang-prabang.jpg",
+      "author": "CEphoto, Uwe Aranas",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Photo : CEphoto, Uwe Aranas, CC BY-SA 3.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3ALuang-Prabang_Laos_Stop-Sign-01.jpg",
+      "direct_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2f/Luang-Prabang_Laos_Stop-Sign-01.jpg/1920px-Luang-Prabang_Laos_Stop-Sign-01.jpg",
+      "readability": "Vérifiée visuellement 2026-12-31 : ຢຸດ en très gros plan, 2 caractères + voyelle dessous, comptage évident face au หยุด thaï.",
+      "episode": "Jour 6 Thaïlande/Laos",
+      "clue": "Stop ຢຸດ : 2 caractères lao",
+      "subcategory": "stop-signs"
+    },
+    {
+      "id": "pl-warning-a7-yellow",
+      "kind": "photo",
+      "countries": [
+        "PL"
+      ],
+      "verification_status": "verified",
+      "file": "Znak drogowy, A-7 ustąp pierwszeństwa - 2023.11.12.jpg",
+      "author": "Aw58",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : Aw58, CC BY-SA 4.0, via Wikimedia Commons (+ lien licence, recadrages ; share-alike)",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AZnak_drogowy%2C_A-7_ust%C4%85p_pierwsze%C5%84stwa_-_2023.11.12.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/e/eb/Znak_drogowy%2C_A-7_ust%C4%85p_pierwsze%C5%84stwa_-_2023.11.12.jpg",
+      "readability": "Vérifiée visuellement : triangle inversé A-7 (cédez-le-passage) fond JAUNE bordure rouge, plein cadre, portrait. Ne pas utiliser le potelet vert/blanc en arrière-plan comme bollard PL (autre objet).",
+      "episode": "Jour 2 PL/CZ — triangle fond jaune PL vs fond blanc CZ (côté PL)"
+    },
+    {
+      "id": "cz-praha-warning-children-white",
+      "kind": "photo",
+      "countries": [
+        "CZ"
+      ],
+      "verification_status": "verified",
+      "file": "Warning Sign \"Children\" in Prague, Czech Republic (5477350887).jpg",
+      "author": "Alexandru Panoiu from Bucharest, Romania",
+      "licence": "CC BY 2.0",
+      "attribution": "Photo : Alexandru Panoiu, CC BY 2.0, via Wikimedia Commons (+ lien licence, mention des recadrages)",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AWarning_Sign_%22Children%22_in_Prague%2C_Czech_Republic_%285477350887%29.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/5/5b/Warning_Sign_%22Children%22_in_Prague%2C_Czech_Republic_%285477350887%29.jpg",
+      "readability": "Vérifiée visuellement : triangle avertissement enfants fond BLANC bordure rouge à Prague, net au premier plan ; panneau brun derrière avec ě/ů (« Umělecko-průmyslové… ») en renfort diacritiques.",
+      "episode": "Jour 2 PL/CZ — triangle fond blanc CZ vs fond jaune PL (côté CZ principal)"
+    },
+    {
+      "id": "cz-praha-warning-tram-white",
+      "kind": "photo",
+      "countries": [
+        "CZ"
+      ],
+      "verification_status": "verified",
+      "file": "Na vápence, pozor tram vybočuje.jpg",
+      "author": "ŠJů (cs:ŠJů)",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Photo : ŠJů, CC BY-SA 3.0, via Wikimedia Commons (+ lien licence, recadrages ; share-alike)",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3ANa_v%C3%A1pence%2C_pozor_tram_vybo%C4%8Duje.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/2/23/Na_v%C3%A1pence%2C_pozor_tram_vybo%C4%8Duje.jpg",
+      "readability": "Vérifiée visuellement : triangle « ! » fond BLANC bordure rouge en très gros plan + cartouche « POZOR! TRAM VYBOČUJE » (č), Prague-Žižkov.",
+      "episode": "Jour 2 PL/CZ — triangle fond blanc CZ (alternative gros plan)"
+    }
+  ]
+}

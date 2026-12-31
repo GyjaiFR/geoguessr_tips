@@ -63,6 +63,542 @@
       "source_description": "Placa toponímica da Rua Nova do Almada, no cruzamento com a Rua da Conceição (Lisbonne).",
       "visual_check": "2026-12-30 : plaque rectangulaire classique vissée au mur, « RUA NOVA DO ALMADA » lisible ; image 610x503 un peu floue mais lisible en sticker.",
       "readability": "Vérifiée visuellement le 2026-12-30 : RUA lisible en gros plan malgré le léger flou."
+    },
+    {
+      "id": "ee-hezeli-baeri-tn",
+      "kind": "photo",
+      "countries": [
+        "EE"
+      ],
+      "verification_status": "verified",
+      "file": "ee-hezeli-baeri-tn.jpg",
+      "author": "Oop",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Photo : Oop, CC BY-SA 3.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AT%C3%A4navasilt_Hezeli_ja_Baeri_t%C3%A4nava_nurgal_Tartus%2C_22._september_2012.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/f/f3/T%C3%A4navasilt_Hezeli_ja_Baeri_t%C3%A4nava_nurgal_Tartus%2C_22._september_2012.jpg",
+      "readability": "Excellente : « J.W.F. HEZELI tn » et « K.E. von BAERI tn » lisibles en gros plan (Tartu).",
+      "episode": "jour5-baltics",
+      "clue": "tänav abrégé tn"
+    },
+    {
+      "id": "ee-saaremaa-pst",
+      "kind": "photo",
+      "countries": [
+        "EE"
+      ],
+      "verification_status": "verified",
+      "file": "ee-saaremaa-pst.jpg",
+      "author": "HartOve",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : HartOve, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3ASaaremaa_puiestee_sign.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/1/1c/Saaremaa_puiestee_sign.jpg",
+      "readability": "Bonne : « Saaremaa pst » lisible, plaque bleue sur poteau (Tallinn).",
+      "episode": "jour5-baltics",
+      "clue": "puiestee abrégé pst (générique secondaire)"
+    },
+    {
+      "id": "lv-krasotaju-iela",
+      "kind": "photo",
+      "countries": [
+        "LV"
+      ],
+      "verification_status": "verified",
+      "file": "lv-krasotaju-iela.jpg",
+      "author": "Turaids",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : Turaids, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AKr%C4%81sot%C4%81ju_iela%2C_%D0%9A%D1%80%D0%B0%D1%81%D0%B8%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F_%D1%83%D0%BB%D0%B8%D1%86%D0%B0%2C_F%C3%A4rber_Stra%C3%9Fe%2C_Krahsohtaju_eela.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/a/a6/Kr%C4%81sot%C4%81ju_iela%2C_%D0%9A%D1%80%D0%B0%D1%81%D0%B8%D0%BB%D1%8C%D0%BD%D0%B0%D1%8F_%D1%83%D0%BB%D0%B8%D1%86%D0%B0%2C_F%C3%A4rber_Stra%C3%9Fe%2C_Krahsohtaju_eela.jpg",
+      "readability": "Excellente : « Krāsotāju iela » en gros plan ; recadrer sur la plaque moderne supérieure (plaque historique trilingue en dessous).",
+      "episode": "jour5-baltics",
+      "clue": "iela en toutes lettres + ā/ū"
+    },
+    {
+      "id": "lv-murnieku-iela",
+      "kind": "photo",
+      "countries": [
+        "LV"
+      ],
+      "verification_status": "verified",
+      "file": "lv-murnieku-iela.jpg",
+      "author": "Turaids",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : Turaids, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AM%C5%ABrnieku_iela%2C_%D0%9C%D1%83%D1%80%D0%BD%D0%B8%D1%87%D0%BD%D0%B0%D1%8F_%D1%83%D0%BB%D0%B8%D1%86%D0%B0%2C_Maurer_Stra%C3%9Fe%2C_Muhrneeku_eela.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/2/2f/M%C5%ABrnieku_iela%2C_%D0%9C%D1%83%D1%80%D0%BD%D0%B8%D1%87%D0%BD%D0%B0%D1%8F_%D1%83%D0%BB%D0%B8%D1%86%D0%B0%2C_Maurer_Stra%C3%9Fe%2C_Muhrneeku_eela.jpg",
+      "readability": "Excellente : « Mūrnieku iela » en gros plan ; recadrer sur la plaque moderne.",
+      "episode": "jour5-baltics",
+      "clue": "iela en toutes lettres + ū"
+    },
+    {
+      "id": "lt-baltusio-zvejo-g",
+      "kind": "photo",
+      "countries": [
+        "LT"
+      ],
+      "verification_status": "verified",
+      "file": "lt-baltusio-zvejo-g.jpeg",
+      "author": "Vilensija",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : Vilensija, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3ABalt%C5%ABsio_%C5%BDvejo_g.jpeg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/4/48/Balt%C5%ABsio_%C5%BDvejo_g.jpeg",
+      "readability": "Bonne après recadrage : « A. Baltūsio Žvejo g. » lisible sur panneau directionnel (Kaunas), panneau petit dans le cadre d'origine.",
+      "episode": "jour5-baltics",
+      "clue": "gatvė abrégé g. + ū/ž"
+    },
+    {
+      "id": "be-bruxelles-place-trone-troon",
+      "kind": "photo",
+      "countries": [
+        "BE"
+      ],
+      "verification_status": "verified",
+      "file": "be-bruxelles-place-trone-troon.jpg",
+      "author": "FrDr",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : FrDr, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AStreet_signs_Brussels_2026_01.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/6/68/Street_signs_Brussels_2026_01.jpg",
+      "readability": "Excellente : « PLACE DU TRÔNE / TROON PLEIN » en gros plan, bilinguisme FR/NL évident.",
+      "episode": "jour7-fr-be",
+      "clue": "plaque bilingue FR/NL"
+    },
+    {
+      "id": "be-bruxelles-panneau-bilingue",
+      "kind": "photo",
+      "countries": [
+        "BE"
+      ],
+      "verification_status": "verified",
+      "file": "be-bruxelles-panneau-bilingue.jpg",
+      "author": "tillwe",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Photo : tillwe, CC BY-SA 2.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3ABilingual_street_sign_Brussels.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/3/3f/Bilingual_street_sign_Brussels.jpg",
+      "readability": "Bonne : panneau de stationnement « DU LUNDI AU VENDREDI / VAN MAANDAG TOT VRIJDAG » lisible. Pas une plaque de rue : à présenter comme signalisation bilingue.",
+      "episode": "jour7-fr-be",
+      "clue": "bilinguisme FR/NL sur signalisation"
+    },
+    {
+      "id": "be-liege-impasse-avenir",
+      "kind": "photo",
+      "countries": [
+        "BE"
+      ],
+      "verification_status": "verified",
+      "file": "be-liege-impasse-avenir.jpg",
+      "author": "Mogador",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Photo : Mogador, CC BY-SA 3.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3ALi%C3%A8ge_Impasse_de_l%27Avenir.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Li%C3%A8ge_Impasse_de_l%27Avenir.jpg",
+      "readability": "Excellente : « LIÈGE / IMPASSE DE L'AVENIR » en gros plan, drapeau belge visible.",
+      "episode": "jour7-fr-be",
+      "clue": "plaque wallonne unilingue (piège : ressemble à la France)"
+    },
+    {
+      "id": "fr-villeurbanne-rue-de-bruxelles",
+      "kind": "photo",
+      "countries": [
+        "FR"
+      ],
+      "verification_status": "verified",
+      "file": "fr-villeurbanne-rue-de-bruxelles.jpg",
+      "author": "Romainbehar",
+      "licence": "CC0",
+      "attribution": "Aucune requise (CC0). Crédit courtois : Romainbehar, CC0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AVilleurbanne_-_Rue_de_Bruxelles_-_Plaque_01.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/b/b1/Villeurbanne_-_Rue_de_Bruxelles_-_Plaque_01.jpg",
+      "readability": "Bonne : « RUE DE BRUXELLES » lisible, plaque ancienne patinée.",
+      "episode": "jour7-fr-be",
+      "clue": "plaque française unilingue (piège pédagogique : rue de Bruxelles en France)"
+    },
+    {
+      "id": "no-hammerstads-gate",
+      "kind": "photo",
+      "countries": [
+        "NO"
+      ],
+      "verification_status": "verified",
+      "file": "no-hammerstads-gate.jpg",
+      "author": "Jan-Tore Egge",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : Jan-Tore Egge, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AHammerstads_gate_hj%C3%B8rne.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/4/47/Hammerstads_gate_hj%C3%B8rne.jpg",
+      "readability": "Moyenne : plaque « Hammerstads gate » petite sur façade, lisible seulement en recadrage serré pleine résolution.",
+      "episode": "jour8-no-se",
+      "clue": "-gate (+ ø dans hjørne, titre seulement)"
+    },
+    {
+      "id": "se-liljas-gata",
+      "kind": "photo",
+      "countries": [
+        "SE"
+      ],
+      "verification_status": "verified",
+      "file": "se-liljas-gata.jpg",
+      "author": "Bene Riobó",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : Bene Riobó, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3ACartel_Liljas_gata.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/f/f8/Cartel_Liljas_gata.jpg",
+      "readability": "Excellente : « Liljas Gata 15-19 » en très gros plan.",
+      "episode": "jour8-no-se",
+      "clue": "-gata"
+    },
+    {
+      "id": "se-ingmar-bergmans-gata",
+      "kind": "photo",
+      "countries": [
+        "SE"
+      ],
+      "verification_status": "verified",
+      "file": "se-ingmar-bergmans-gata.jpg",
+      "author": "Holger.Ellgaard",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : Holger.Ellgaard, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AIngmar_Bergmans_gata%2C_2021a.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/1/15/Ingmar_Bergmans_gata%2C_2021a.jpg",
+      "readability": "Bonne : « Ingmar Bergmans Gata » et « Birger Jarlsgatan » lisibles.",
+      "episode": "jour8-no-se",
+      "clue": "-gata / -gatan"
+    },
+    {
+      "id": "be-winkelom-plaque",
+      "kind": "photo",
+      "countries": [
+        "BE"
+      ],
+      "verification_status": "verified",
+      "file": "be-winkelom-plaque.jpg",
+      "author": "dentonny",
+      "licence": "CC0",
+      "attribution": "Aucune requise (CC0). Crédit courtois : dentonny, CC0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AWinkelom_straatnaambord.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/c/c7/Winkelom_straatnaambord.jpg",
+      "readability": "Excellente : « Winkelom » + « STAD GEEL » en gros plan.",
+      "episode": "jour11-nl-be",
+      "clue": "plaque flamande avec cartouche explicatif (Geel)"
+    },
+    {
+      "id": "nl-walenhoek-plaque",
+      "kind": "photo",
+      "countries": [
+        "NL"
+      ],
+      "verification_status": "verified",
+      "file": "nl-walenhoek-plaque.jpg",
+      "author": "Ceescamel",
+      "licence": "CC0",
+      "attribution": "Aucune requise (CC0). Crédit courtois : Ceescamel, CC0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3A2026_Straatbord_Walenhoek-Walengang%2C_Asd.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/6/6e/2026_Straatbord_Walenhoek-Walengang%2C_Asd.jpg",
+      "readability": "Excellente : « WALENHOEK / Centrum » en gros plan sur brique.",
+      "episode": "jour11-nl-be",
+      "clue": "plaque néerlandaise (Amsterdam, Centrum)"
+    },
+    {
+      "id": "br-street-sign-rua-boquim",
+      "kind": "photo",
+      "countries": [
+        "BR"
+      ],
+      "verification_status": "verified",
+      "file": "br-street-sign-rua-boquim.jpg",
+      "author": "Paul R. Burley",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Paul R. Burley, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Placa_de_Rua_Aracaju_Rua_Boquim_2022-9055.JPG",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/3/37/Placa_de_Rua_Aracaju_Rua_Boquim_2022-9055.JPG",
+      "readability": "Excellente : « Rua Boquim » en très gros plan, CEP visible, recadrage vertical facile.",
+      "episode": "jour 9 Brésil/Argentine",
+      "clue": "rua (vs calle)"
+    },
+    {
+      "id": "ar-street-sign-calle-la-estrella",
+      "kind": "photo",
+      "countries": [
+        "AR"
+      ],
+      "verification_status": "verified",
+      "file": "ar-street-sign-calle-la-estrella.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Bernard Gagnon, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Calle_de_la_Estrella,_Salta.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/1/19/Calle_de_la_Estrella%2C_Salta.jpg",
+      "readability": "Bonne après recadrage : plaque azulejo « CALLE LA ESTRELLA » petite dans le cadre mais fichier 3245 px, crop net.",
+      "episode": "jour 9 Brésil/Argentine",
+      "clue": "calle (vs rua)"
+    },
+    {
+      "id": "vn-street-sign-duong-au-co",
+      "kind": "photo",
+      "countries": [
+        "VN"
+      ],
+      "verification_status": "verified",
+      "file": "vn-street-sign-duong-au-co.jpg",
+      "author": "David McKelvey from Brisbane, Australia",
+      "licence": "CC BY 2.0",
+      "attribution": "David McKelvey from Brisbane, Australia, CC BY 2.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Street_Signs,_Intersection_of_Au_Co_and_Xuan_Dieu,_West_Lake_(6923066488).jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/0/0f/Street_Signs%2C_Intersection_of_Au_Co_and_Xuan_Dieu%2C_West_Lake_%286923066488%29.jpg",
+      "readability": "Excellente : deux plaques bleues, diacritiques (Đ, Ư, Â, Ơ, Ê) lisibles.",
+      "episode": "jour 12 Vietnam/Cambodge",
+      "clue": "latin diacrité : ĐƯỜNG ÂU CƠ / XUÂN DIỆU"
+    },
+    {
+      "id": "vn-street-sign-pho-nha-chung",
+      "kind": "photo",
+      "countries": [
+        "VN"
+      ],
+      "verification_status": "verified",
+      "file": "vn-street-sign-pho-nha-chung.jpg",
+      "author": "Nam-ho Park",
+      "licence": "CC BY 2.0",
+      "attribution": "Nam-ho Park, CC BY 2.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Nha_Chung_street_signs.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/1/1d/Nha_Chung_street_signs.jpg",
+      "readability": "Excellente : plaque bleue PHỐ NHÀ CHUNG nette, cathédrale de Hanoï en fond flou.",
+      "episode": "jour 12 Vietnam/Cambodge",
+      "clue": "latin diacrité : PHỐ NHÀ CHUNG (alternative)"
+    },
+    {
+      "id": "kh-street-sign-preah-norodom",
+      "kind": "photo",
+      "countries": [
+        "KH"
+      ],
+      "verification_status": "verified",
+      "file": "kh-street-sign-preah-norodom.jpg",
+      "author": "Marcin Konsek",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo: Marcin Konsek / Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:2016_Phnom_Penh,_Tabliczka_z_nazw%C4%85_ulicy_Preah_Norodom_Blvd.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/0/05/2016_Phnom_Penh%2C_Tabliczka_z_nazw%C4%85_ulicy_Preah_Norodom_Blvd.jpg",
+      "readability": "Excellente : plaque bleue plein cadre, khmer en première ligne très lisible.",
+      "episode": "jour 12 Vietnam/Cambodge",
+      "clue": "écriture khmère sur plaque de rue (+ latin Preah Norodom Blvd)"
+    },
+    {
+      "id": "jp-street-sign-kanmon-odori",
+      "kind": "photo",
+      "countries": [
+        "JP"
+      ],
+      "verification_status": "verified",
+      "file": "jp-street-sign-kanmon-odori.jpg",
+      "author": "Kiyok",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Photo : Kiyok, CC BY-SA 3.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AJapanese_Road_Sign_119_%28Street_name%29.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/6/67/Japanese_Road_Sign_119_%28Street_name%29.jpg",
+      "readability": "Vérifiée visuellement 2026-12-31 : 関門大通り + Kanmon-odori parfaitement lisibles ; le り hiragana montre le mélange kanji/kana.",
+      "episode": "Jour 3 Japon/Corée du Sud",
+      "clue": "Plaque de rue kanji + hiragana 関門大通り"
+    },
+    {
+      "id": "kr-street-sign-daejeon",
+      "kind": "photo",
+      "countries": [
+        "KR"
+      ],
+      "verification_status": "verified",
+      "file": "kr-street-sign-daejeon.jpg",
+      "author": "Bernard Gagnon",
+      "licence": "CC0",
+      "attribution": "Aucune requise (CC0). Crédit courtois : Bernard Gagnon, CC0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AStreet_sign_in_Daejeon.jpg",
+      "direct_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Street_sign_in_Daejeon.jpg/1920px-Street_sign_in_Daejeon.jpg",
+      "readability": "Vérifiée visuellement 2026-12-31 : hangul en blocs compacts + romanisation Daedeok-daero 577beon-gil, très lisible.",
+      "episode": "Jour 3 Japon/Corée du Sud",
+      "clue": "Plaque de rue bleue hangul 대덕대로577번길"
+    },
+    {
+      "id": "th-street-sign-silom-bangkok",
+      "kind": "photo",
+      "countries": [
+        "TH"
+      ],
+      "verification_status": "verified",
+      "file": "th-street-sign-silom-bangkok.jpg",
+      "author": "Heinrich Damm",
+      "licence": "CC BY 2.0",
+      "attribution": "Photo : Heinrich Damm, CC BY 2.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3ABkkstreetsignsilomsoi10.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/0/0d/Bkkstreetsignsilomsoi10.jpg",
+      "readability": "Vérifiée visuellement 2026-12-31 : écriture thaïe สีลม + Si Lom 10 très lisibles.",
+      "episode": "Jour 6 Thaïlande/Laos",
+      "clue": "Plaque de rue bleue สีลม Si Lom 10"
+    },
+    {
+      "id": "la-street-sign-vientiane",
+      "kind": "photo",
+      "countries": [
+        "LA"
+      ],
+      "verification_status": "verified",
+      "file": "la-street-sign-vientiane.jpg",
+      "author": "Mx. Granger",
+      "licence": "CC0",
+      "attribution": "Aucune requise (CC0). Crédit courtois : Mx. Granger, CC0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AStreet_sign_in_Vientiane.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/d/d1/Street_sign_in_Vientiane.jpg",
+      "readability": "Vérifiée visuellement 2026-12-31 : ຢຸດ STOP lisible, contexte rue (motos, voiture blanche) ; autocollants avec numéros sur le poteau — recadrer haut de l'image.",
+      "episode": "Jour 6 Thaïlande/Laos",
+      "clue": "Stop ຢຸດ STOP + interdiction de tourner à droite, rue de Vientiane"
+    },
+    {
+      "id": "pl-warszawa-gesia-ulica",
+      "kind": "photo",
+      "countries": [
+        "PL"
+      ],
+      "verification_status": "verified",
+      "file": "2025 Warszawa Andersa-Gęsia, tabliczki MSI, 1.jpg",
+      "author": "Cybularny",
+      "licence": "CC0",
+      "attribution": "Aucune requise (CC0). Crédit courtois : Cybularny, CC0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3A2025_Warszawa_Andersa-G%C4%99sia%2C_tabliczki_MSI%2C_1.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/c/c5/2025_Warszawa_Andersa-G%C4%99sia%2C_tabliczki_MSI%2C_1.jpg",
+      "readability": "Vérifiée visuellement 2026-12-31 : deux plaques bleues Varsovie, « ulica gen. Władysława Andersa » (ł) et « ulica Gęsia » (ę) très lisibles, bande rouge Muranów (ó). Design varsovien, pas national.",
+      "episode": "Jour 2 PL/CZ — indice diacritiques ł/ę vs ř/ě/ů (visuel PL principal)"
+    },
+    {
+      "id": "pl-krakow-mosieznicza-ulica",
+      "kind": "photo",
+      "countries": [
+        "PL"
+      ],
+      "verification_status": "verified",
+      "file": "20250506 125943 Ulica Mosiężnicza street sign, Kraków.jpg",
+      "author": "Dwxn",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : Dwxn, CC BY-SA 4.0, via Wikimedia Commons (+ lien licence, mention des recadrages ; share-alike sur adaptations)",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3A20250506_125943_Ulica_Mosi%C4%99%C5%BCnicza_street_sign%2C_Krak%C3%B3w.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/7/79/20250506_125943_Ulica_Mosi%C4%99%C5%BCnicza_street_sign%2C_Krak%C3%B3w.jpg",
+      "readability": "Vérifiée visuellement : plaque blanche « ULICA MOSIĘŻNICZA » (ę, ż) lisible en gros plan, Kraków.",
+      "episode": "Jour 2 PL/CZ — diacritiques PL (alternative/second exemple)"
+    },
+    {
+      "id": "pl-krakow-przy-moscie-ulica",
+      "kind": "photo",
+      "countries": [
+        "PL"
+      ],
+      "verification_status": "verified",
+      "file": "Kraków ~22lphtff~ ulica Przy Moście ✺ street sign.jpg",
+      "author": "Grzegorz W. Tężycki",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : Grzegorz W. Tężycki, CC BY-SA 4.0, via Wikimedia Commons (+ lien licence, recadrages ; share-alike)",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AKrak%C3%B3w_~22lphtff~_ulica_Przy_Mo%C5%9Bcie_%E2%9C%BA_street_sign.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/1/17/Krak%C3%B3w_~22lphtff~_ulica_Przy_Mo%C5%9Bcie_%E2%9C%BA_street_sign.jpg",
+      "readability": "Vérifiée visuellement : plaque blanche « ULICA PRZY MOŚCIE » (ś) très lisible, Kraków.",
+      "episode": "Jour 2 PL/CZ — diacritiques PL (réserve)"
+    },
+    {
+      "id": "cz-dvur-kralove-libusina-ulice",
+      "kind": "photo",
+      "countries": [
+        "CZ"
+      ],
+      "verification_status": "to_verify",
+      "file": "Libušina street - panoramio - Tomáš Petřík (2).jpg",
+      "author": "Tomáš Petřík",
+      "licence": "CC BY 3.0",
+      "attribution": "Photo : Tomáš Petřík, CC BY 3.0, via Wikimedia Commons (+ lien licence, mention des recadrages)",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3ALibu%C5%A1ina_street_-_panoramio_-_Tom%C3%A1%C5%A1_Pet%C5%99%C3%ADk_%282%29.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/1/16/Libu%C5%A1ina_street_-_panoramio_-_Tom%C3%A1%C5%A1_Pet%C5%99%C3%ADk_%282%29.jpg",
+      "readability": "Vérifiée visuellement : plaque émaillée rouge « LIBUŠINA / ULICE » très lisible. Dvůr Králové nad Labem, pas Prague. š est partagé CZ/SK : c'est ULICE qui tranche vs SK, pas š.",
+      "episode": "Jour 2 PL/CZ (ulice vs ulica) ET jour 14 CZ/SK (ulice vs ulica) — visuel CZ principal réutilisable",
+      "verify_before_publish": "Critère strict littéral à valider par Jean-Guy : ⚠️ Nom/description : « street » seulement (pas « street sign ») ; mais catégorie Commons « Street signs in Dvůr Králové nad Labem » et plaque certaine visuellement. À valider par le parent au regard du critère strict littéral."
+    },
+    {
+      "id": "cz-praha-mukarovskeho",
+      "kind": "photo",
+      "countries": [
+        "CZ"
+      ],
+      "verification_status": "verified",
+      "file": "Mukařovského street, sign, Praha.jpg",
+      "author": "Pavel Hrdlička (Czech Wikipedia user Packa)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : Pavel Hrdlička, CC BY-SA 4.0, via Wikimedia Commons (+ lien licence, recadrages ; share-alike). Attribution demandée sur la page : « Pavel Hrdlička, Wikipedia »",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AMuka%C5%99ovsk%C3%A9ho_street%2C_sign%2C_Praha.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/4/4e/Muka%C5%99ovsk%C3%A9ho_street%2C_sign%2C_Praha.jpg",
+      "readability": "Vérifiée visuellement : plaque rouge pragoise « MUKAŘOVSKÉHO / STODŮLKY-PRAHA 5 » — ř et ů (uniquement tchèques) très lisibles. Pas le mot ulice (usage pragois nom+quartier).",
+      "episode": "Jour 2 (ř/ů vs ł/ę) ET jour 14 (ř vs ľ, côté CZ) — visuel diacritiques CZ principal"
+    },
+    {
+      "id": "cz-praha-svejcarovo-namesti",
+      "kind": "photo",
+      "countries": [
+        "CZ"
+      ],
+      "verification_status": "verified",
+      "file": "Švejcarovo náměstí, sign, Praha.jpg",
+      "author": "Pavel Hrdlička (Czech Wikipedia user Packa)",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : Pavel Hrdlička, CC BY-SA 4.0, via Wikimedia Commons (+ lien licence, recadrages ; share-alike)",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3A%C5%A0vejcarovo_n%C3%A1m%C4%9Bst%C3%AD%2C_sign%2C_Praha.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/c/cd/%C5%A0vejcarovo_n%C3%A1m%C4%9Bst%C3%AD%2C_sign%2C_Praha.jpg",
+      "readability": "Vérifiée visuellement : plaque rouge « ŠVEJCAROVO NÁMĚSTÍ / STODŮLKY-PRAHA 5 » très lisible (ě, ů).",
+      "episode": "Jour 14 CZ/SK — náměstí vs námestie (côté CZ)"
+    },
+    {
+      "id": "sk-kosice-jesenskeho-ulica",
+      "kind": "photo",
+      "countries": [
+        "SK"
+      ],
+      "verification_status": "verified",
+      "file": "Jesenského ulica, Košice - tabuľka.jpg",
+      "author": "Rl91",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Photo : Rl91, CC BY-SA 3.0, via Wikimedia Commons (+ lien licence, recadrages ; share-alike). Attribution page : « Rl91 at the Slovak language Wikipedia »",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AJesensk%C3%A9ho_ulica%2C_Ko%C5%A1ice_-_tabu%C4%BEka.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/9/9e/Jesensk%C3%A9ho_ulica%2C_Ko%C5%A1ice_-_tabu%C4%BEka.jpg",
+      "readability": "Vérifiée visuellement : plaque blanche bordure rouge « ULICA / JESENSKÉHO » à Košice ; ULICA en haut partiellement délavé mais lisible, JESENSKÉHO très lisible. Plaque commémorative dessous (Janko Jesenský) : recadrer sur la plaque du haut.",
+      "episode": "Jour 14 CZ/SK — ulica vs ulice (côté SK principal)"
+    },
+    {
+      "id": "sk-bratislava-namestie-snp",
+      "kind": "photo",
+      "countries": [
+        "SK"
+      ],
+      "verification_status": "verified",
+      "file": "Námestie Slovenského národného povstania street sign, Bratislava, Slovakia - 20140723.JPG",
+      "author": "Smuconlaw",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Photo : Smuconlaw, CC BY-SA 3.0, via Wikimedia Commons (+ lien licence, recadrages ; share-alike)",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AN%C3%A1mestie_Slovensk%C3%A9ho_n%C3%A1rodn%C3%A9ho_povstania_street_sign%2C_Bratislava%2C_Slovakia_-_20140723.JPG",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/8/84/N%C3%A1mestie_Slovensk%C3%A9ho_n%C3%A1rodn%C3%A9ho_povstania_street_sign%2C_Bratislava%2C_Slovakia_-_20140723.JPG",
+      "readability": "Vérifiée visuellement : plaque blanche bordure rouge « NÁMESTIE / SLOV.NÁROD.POVSTANIA / I » à Bratislava, très lisible. Recadrer sur la plaque du haut (panneau interdiction alcool dessous).",
+      "episode": "Jour 14 CZ/SK — námestie vs náměstí (côté SK)"
+    },
+    {
+      "id": "sk-kozucha-ulica",
+      "kind": "photo",
+      "countries": [
+        "SK"
+      ],
+      "verification_status": "verified",
+      "file": "Orientačná tabuľka - názovː ulica Ing. Ondreja Kožucha.jpg",
+      "author": "PavelKaras13",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : PavelKaras13, CC BY-SA 4.0, via Wikimedia Commons (+ lien licence, recadrages ; share-alike)",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AOrienta%C4%8Dn%C3%A1_tabu%C4%BEka_-_n%C3%A1zov%CB%90_ulica_Ing._Ondreja_Ko%C5%BEucha.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/e/e1/Orienta%C4%8Dn%C3%A1_tabu%C4%BEka_-_n%C3%A1zov%CB%90_ulica_Ing._Ondreja_Ko%C5%BEucha.jpg",
+      "readability": "Vérifiée visuellement : plaque blanche « ULICA / Dr.Ing. O.KOŽUCHA » lisible mais petite dans le cadre (4224px d'origine : recadrage serré possible). Ville non précisée dans les métadonnées : ne pas nommer de ville. ž partagé CZ/SK.",
+      "episode": "Jour 14 CZ/SK — ulica vs ulice (réserve, ULICA plus net qu'à Košice après recadrage)"
     }
   ]
 }

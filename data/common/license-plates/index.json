@@ -73,6 +73,210 @@
       "source_page": "https://commons.wikimedia.org/wiki/File:Suzuki_Kei_005_(cropped).JPG",
       "direct_url": "https://upload.wikimedia.org/wikipedia/commons/5/5a/Suzuki_Kei_005_%28cropped%29.JPG",
       "note": "Résolution modeste 1215x640 : plan bref, zoom modéré."
+    },
+    {
+      "id": "be-plaque-immatriculation",
+      "kind": "photo",
+      "countries": [
+        "BE"
+      ],
+      "verification_status": "verified",
+      "file": "be-plaque-immatriculation.jpg",
+      "author": "Dickelbers",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Photo : Dickelbers, CC BY-SA 3.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3ABelgium_licenseplate_EU.JPG",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/0/05/Belgium_licenseplate_EU.JPG",
+      "readability": "Excellente : gros plan plaque belge blanche à caractères rouges, bande bleue B.",
+      "episode": "jour7-fr-be+jour11-nl-be",
+      "clue": "plaque blanc/rouge rubis"
+    },
+    {
+      "id": "fr-plaque-immatriculation",
+      "kind": "photo",
+      "countries": [
+        "FR"
+      ],
+      "verification_status": "verified",
+      "file": "fr-plaque-immatriculation.jpg",
+      "author": "Walser.FL",
+      "licence": "CC0",
+      "attribution": "Aucune requise (CC0). Crédit courtois : Walser.FL, CC0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AAlpes-Maritimes_%2806%29_license_plate_France.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/7/73/Alpes-Maritimes_%2806%29_license_plate_France.jpg",
+      "readability": "Excellente : gros plan plaque française blanche à caractères noirs, F et 06.",
+      "episode": "jour7-fr-be",
+      "clue": "plaque blanc/noir, bandes bleues F + département"
+    },
+    {
+      "id": "nl-plaque-jaune-aygo",
+      "kind": "photo",
+      "countries": [
+        "NL"
+      ],
+      "verification_status": "verified",
+      "file": "nl-plaque-jaune-aygo.jpg",
+      "author": "Rutger van der Maar",
+      "licence": "CC BY 2.0",
+      "attribution": "Photo : Rutger van der Maar, CC BY 2.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3A2022_Toyota_Aygo_X_1.0_VVT-i_front.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/2022_Toyota_Aygo_X_1.0_VVT-i_front.jpg",
+      "readability": "Bonne : plaque jaune avant lisible sur voiture, recadrage possible.",
+      "episode": "jour11-nl-be",
+      "clue": "plaque jaune"
+    },
+    {
+      "id": "br-license-plate-mercosur",
+      "kind": "photo",
+      "countries": [
+        "BR"
+      ],
+      "verification_status": "verified",
+      "file": "br-license-plate-mercosur.jpg",
+      "author": "Dickelbers",
+      "licence": "CC BY 4.0",
+      "attribution": "Dickelbers, CC BY 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:License_plate_of_Brazil_07.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/4/44/License_plate_of_Brazil_07.jpg",
+      "readability": "Excellente : plaque privée caractères noirs plein cadre, format LLLNLNN lisible.",
+      "episode": "jour 9 Brésil/Argentine",
+      "clue": "plaque Mercosur format ABC1D23 (TCE4G72), bande BRASIL"
+    },
+    {
+      "id": "ar-license-plate-mercosur",
+      "kind": "photo",
+      "countries": [
+        "AR"
+      ],
+      "verification_status": "verified",
+      "file": "ar-license-plate-mercosur.jpg",
+      "author": "Dickelbers",
+      "licence": "CC BY 4.0",
+      "attribution": "Dickelbers, CC BY 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:License_plate_of_Argentina_06.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/5/51/License_plate_of_Argentina_06.jpg",
+      "readability": "Excellente : plaque plein cadre, format LL NNN LL lisible.",
+      "episode": "jour 9 Brésil/Argentine",
+      "clue": "plaque Mercosur format AB 123 CD (AF 258 LO), bande REPÚBLICA ARGENTINA"
+    },
+    {
+      "id": "kh-license-plate-phnom-penh",
+      "kind": "photo",
+      "countries": [
+        "KH"
+      ],
+      "verification_status": "verified",
+      "file": "kh-license-plate-phnom-penh.jpg",
+      "author": "Dickelbers",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Dickelbers, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Car_license_plate_Cambodia_01.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/8/83/Car_license_plate_Cambodia_01.jpg",
+      "readability": "Excellente : plaque plein cadre, caractères bleus et khmer lisibles.",
+      "episode": "jour 12 Vietnam/Cambodge",
+      "clue": "plaque blanche caractères bleus 2Z-0648, khmer + PHNOM PENH"
+    },
+    {
+      "id": "gh-license-plate",
+      "kind": "photo",
+      "countries": [
+        "GH"
+      ],
+      "verification_status": "verified",
+      "file": "gh-license-plate.jpg",
+      "author": "Joshua Doubek",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Joshua Doubek, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Ghana_License_Plate.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/b/bd/Ghana_License_Plate.jpg",
+      "readability": "Bonne : gros plan GE 1899-18 noir lisible ; plaque arrière deux lignes, la forme longue une ligne n'est pas montrée (voir manques).",
+      "episode": "jour 13 Ghana/Nigeria",
+      "clue": "caractères noirs, suffixe année -18, drapeau GH (vs bleus NG)"
+    },
+    {
+      "id": "ng-license-plate-lagos",
+      "kind": "photo",
+      "countries": [
+        "NG"
+      ],
+      "verification_status": "verified",
+      "file": "ng-license-plate-lagos.jpg",
+      "author": "Joshua Doubek",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Joshua Doubek, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Nigeria_Lagos_License_Plate.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/2/2b/Nigeria_Lagos_License_Plate.jpg",
+      "readability": "Excellente : plaque plein cadre LSD-441EH bleu, carte en fond visible.",
+      "episode": "jour 13 Ghana/Nigeria",
+      "clue": "caractères bleus, plaque courte format nord-américain, carte du pays en fond, LAGOS"
+    },
+    {
+      "id": "ng-license-plate-abuja",
+      "kind": "photo",
+      "countries": [
+        "NG"
+      ],
+      "verification_status": "verified",
+      "file": "ng-license-plate-abuja.jpg",
+      "author": "Joshua Doubek",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Joshua Doubek, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File:Nigeria_Abuja_License_Plate.jpg",
+      "direct_url": "https://upload.wikimedia.org/wikipedia/commons/3/39/Nigeria_Abuja_License_Plate.jpg",
+      "readability": "Excellente : plaque plein cadre BJ185-KUJ bleu lisible.",
+      "episode": "jour 13 Ghana/Nigeria",
+      "clue": "caractères bleus, plaque courte, ABUJA (alternative)"
+    },
+    {
+      "id": "th-license-plate-white-bangkok",
+      "kind": "photo",
+      "countries": [
+        "TH"
+      ],
+      "verification_status": "verified",
+      "file": "th-license-plate-white-bangkok.jpg",
+      "author": "Doug Beckers",
+      "licence": "CC BY-SA 2.0",
+      "attribution": "Photo : Doug Beckers, CC BY-SA 2.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3AThai_car_license_plate_number_1826.jpg",
+      "direct_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/97/Thai_car_license_plate_number_1826.jpg/1920px-Thai_car_license_plate_number_1826.jpg",
+      "readability": "Vérifiée visuellement 2026-12-31 : plaque blanche longue sur berline, format moderne thaï + province กรุงเทพมหานคร. Plaque déjà publique sur Commons ; flouter les chiffres au montage si Jean-Guy préfère.",
+      "episode": "Jour 6 Thaïlande/Laos",
+      "clue": "Plaque particulière blanche, caractères noirs (vs jaune Laos)"
+    },
+    {
+      "id": "la-license-plate-yellow-solara",
+      "kind": "photo",
+      "countries": [
+        "LA"
+      ],
+      "verification_status": "verified",
+      "file": "la-license-plate-yellow-solara.jpg",
+      "author": "Bún bòa",
+      "licence": "CC0",
+      "attribution": "Aucune requise (CC0). Crédit courtois : Bún bòa, CC0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3ALaos_license_plate_on_Toyota_Solara.jpg",
+      "direct_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fe/Laos_license_plate_on_Toyota_Solara.jpg/1920px-Laos_license_plate_on_Toyota_Solara.jpg",
+      "readability": "Vérifiée visuellement 2026-12-31 : plaque jaune courte à l'arrière d'une berline/coupé normal, lisible sans zoom excessif. Plaque déjà publique sur Commons.",
+      "episode": "Jour 6 Thaïlande/Laos",
+      "clue": "Plaque jaune courte sur voiture particulière normale (vs blanche Thaïlande)"
+    },
+    {
+      "id": "la-license-plate-yellow-closeup",
+      "kind": "photo",
+      "countries": [
+        "LA"
+      ],
+      "verification_status": "verified",
+      "file": "la-license-plate-yellow-closeup.jpg",
+      "author": "Chanokchon",
+      "licence": "CC BY-SA 4.0",
+      "attribution": "Photo : Chanokchon, CC BY-SA 4.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3ALaos_Private_Car_License_Plate_%28Vientiane_Capital%29.jpg",
+      "direct_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d8/Laos_Private_Car_License_Plate_%28Vientiane_Capital%29.jpg/1920px-Laos_Private_Car_License_Plate_%28Vientiane_Capital%29.jpg",
+      "readability": "Vérifiée visuellement 2026-12-31 : plaque jaune très lisible. GROS PLAN de plaque déjà publique Commons — à n'utiliser que si Jean-Guy accepte, sinon préférer la vue Solara ou flouter les chiffres.",
+      "episode": "Jour 6 Thaïlande/Laos",
+      "clue": "Plaque jaune particulière en gros plan (alternative)"
     }
   ]
 }

@@ -29,6 +29,40 @@
       "licence": "CC BY-SA 3.0",
       "attribution": "Photo : Martin Falbisoner, CC BY-SA 3.0, via Wikimedia Commons",
       "source_page": "https://commons.wikimedia.org/wiki/File:Night_in_Shinjuku_3.JPG"
+    },
+    {
+      "id": "jp-tomare-road-painting",
+      "kind": "photo",
+      "countries": [
+        "JP"
+      ],
+      "verification_status": "verified",
+      "file": "jp-tomare-road-painting.jpg",
+      "author": "Peacelovetomare",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Photo : Peacelovetomare, CC BY-SA 3.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3ATomare%2C_horizontal.JPG",
+      "direct_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Tomare%2C_horizontal.JPG/1920px-Tomare%2C_horizontal.JPG",
+      "readability": "Vérifiée visuellement 2026-12-31 : 止まれ géant peint sur l'asphalte, très lisible ; sens de conduite non démontrable sur cette seule image.",
+      "episode": "Jour 3 Japon/Corée du Sud",
+      "clue": "止まれ peint au sol, rue japonaise"
+    },
+    {
+      "id": "kr-street-scene-seoul",
+      "kind": "photo",
+      "countries": [
+        "KR"
+      ],
+      "verification_status": "verified",
+      "file": "kr-street-scene-seoul.jpg",
+      "author": "Tim Walker",
+      "licence": "CC BY 2.0",
+      "attribution": "Photo : Tim Walker, CC BY 2.0, via Wikimedia Commons",
+      "source_page": "https://commons.wikimedia.org/wiki/File%3ABusy_street%2C_Seoul.jpg",
+      "direct_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/Busy_street%2C_Seoul.jpg/1920px-Busy_street%2C_Seoul.jpg",
+      "readability": "Vérifiée visuellement 2026-12-31 : enseignes verticales hangul partout ; sens de conduite non lisible (rue piétonne/commerçante).",
+      "episode": "Jour 3 Japon/Corée du Sud",
+      "clue": "Rue de Séoul couverte d'enseignes hangul"
     }
   ]
 }
