@@ -112,8 +112,14 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
   ligne `recap_table`, validé : `beginner` bleu/très facile, `easy`
   vert/facile, `medium` orange/moyenne, `hard` rouge/difficile ;
   rappelée en pastille sous la catégorie dans le tableau récap ;
-  pilote Espagne/Portugal : street signs `easy`, exit signs
-  `medium`), drapeaux officiels en tête de colonne,
+  pilote Espagne/Portugal : street signs et exit signs tous deux
+  `easy` vert — recalibration Jean-Guy 2026-12-31 : salida/saída
+  n'est pas difficile à retenir, l'orange était trop fort ; `easy`
+  plutôt que `beginner` bleu car il faut tout de même repérer
+  l'accent, le bleu restant pour les évidences type sens de
+  conduite ou écriture. À l'inverse, les bollards sont
+  typiquement `medium` orange, voire `hard` rouge : petits,
+  variantes de formes/couleurs à mémoriser), drapeaux officiels en tête de colonne,
   photos agrandies contenues entières, jamais rognées), chaque indice
   en cliché/sticker incliné — vraie photo du
   cache si disponible, sinon carte graphique — avec mini-animation
@@ -151,7 +157,8 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
     bas du drapeau central, « VS » central en pop. Générique : pilotée par `countries` du tip, réutilisable pour
     les futures paires (France/Belgique, Pays-Bas/Belgique, baltes…).
   - Panneaux d'autoroute **SALIDA** (Espagne) / **SAÍDA** (Portugal),
-    accent du Í en jaune, cerclé, avec pastille zoom ; aucun petit texte
+    Í en jaune, sans cercle, trait ni pastille zoom (le jaune suffit,
+    Jean-Guy 2026-12-31) ; aucun petit texte
     pays/légende sur la carte (en-tête et colonnes le disent déjà).
   - **Enseigne fictive** française (« Boulangerie du Soleil », nom inventé)
     portant le numéro manifestement fictif « 04 00 00 00 00 », indicatif

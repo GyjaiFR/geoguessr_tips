@@ -46,8 +46,10 @@ class TestTwoCountriesLayout(unittest.TestCase):
     def test_difficulty_labels_data_validation_and_colors(self):
         # Étiquette couleur par tip (Jean-Guy, 2026-12-31) :
         # bleu beginner, vert easy, orange medium, rouge hard.
+        # Recalibration Jean-Guy : salida/saída pas difficile à
+        # retenir, easy vert comme calle/rua (pas medium orange).
         self.assertEqual([r.difficulty for r in self.tip.recap_table],
-                         ["easy", "medium"])
+                         ["easy", "easy"])
         self.assertEqual(
             {k: v[1] for k, v in DIFFICULTY_STYLES.items()},
             {"beginner": (37, 99, 235), "easy": (22, 163, 74),
@@ -61,10 +63,10 @@ class TestTwoCountriesLayout(unittest.TestCase):
         self.assertFalse(report.ok)
         self.assertTrue(any("difficulté" in e for e in report.errors))
         # Pastille visible dans l'en-tête quand le tip est donné :
-        # vert sur le tip 1, orange sur le tip 2.
+        # verte sur les deux tips du pilote.
         with tempfile.TemporaryDirectory() as tmp:
             for visual, color in (("street_sign_calle", (22, 163, 74)),
-                                  ("sign_salida", (249, 115, 22))):
+                                  ("sign_salida", (22, 163, 74))):
                 scene = [sc for sc in self.tip.scenes
                          if sc.visual == visual][0]
                 img = render_scene_frame(

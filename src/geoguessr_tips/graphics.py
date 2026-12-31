@@ -116,23 +116,12 @@ def _highway_sign(size, word: str,
     widths = [draw.textlength(ch, font=font) / _SS for ch in word]
     total = sum(widths)
     x = (width - total) / 2
-    accent_box = None
     for ch, ch_width in zip(word, widths):
+        # Í en jaune suffit (Jean-Guy 2026-12-31) : pas de cercle,
+        # trait ni pastille zoom sur l'accent.
         fill = (255, 205, 40) if (highlight_accent and ch == "Í") else (255, 255, 255)
         draw.text((_s(x), _s(255)), ch, font=font, fill=fill, anchor="lm")
-        if highlight_accent and ch == "Í":
-            accent_box = (x - 14, 133, x + ch_width + 14, 247)
         x += ch_width
-    if accent_box is not None:
-        draw.ellipse(_box(accent_box), outline=(255, 205, 40), width=_s(9))
-        # Petit zoom de l'accent, en pastille
-        cx, cy, r = width - 150, 560, 74
-        draw.ellipse(_box([cx - r, cy - r, cx + r, cy + r]),
-                     fill=(8, 74, 166), outline=(255, 205, 40), width=_s(8))
-        draw.text((_s(cx), _s(cy + 6)), "Í", font=_font(92),
-                  fill=(255, 205, 40), anchor="mm")
-        draw.line([_s(accent_box[2]), _s(205), _s(cx - r + 18), _s(cy - r + 26)],
-                  fill=(255, 205, 40), width=_s(7))
     # Flèche de sortie, dans le panneau sous le mot
     ax, ay = width / 2, 392
     arrow = [(ax - 104, ay - 20), (ax + 34, ay - 20), (ax + 34, ay - 48),
