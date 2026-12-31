@@ -89,3 +89,38 @@ def test_assemble_with_music_keeps_duration(tmp_path: Path):
          "-of", "csv=p=0", str(out)],
         check=True, capture_output=True, text=True)
     assert float(probe.stdout.strip()) == pytest.approx(2.0, abs=0.2)
+
+
+@pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="ffmpeg absent")
+def test_assemble_many_subframes_keeps_timing(tmp_path: Path):
+    # Ouverture à 30 fps : ~260 sous-frames. L'ancien assemblage
+    # (une entrée ffmpeg par frame) explosait la mémoire (OOM
+    # 2026-12-31) ; le démuxeur concat garde les timings exacts.
+    from PIL import Image
+
+    frames = []
+    for i in range(90):
+        path = tmp_path / f"f{i:03d}.png"
+        Image.new("RGB", (108, 192), (i * 2, 0, 0)).save(path)
+        frames.append(Frame(path=path, duration=1 / 30, label="open"))
+    for name, color, duration in (("green", (0, 200, 0), 1.5),
+                                  ("blue", (0, 0, 200), 2.0)):
+        path = tmp_path / f"{name}.png"
+        Image.new("RGB", (108, 192), color).save(path)
+        frames.append(Frame(path=path, duration=duration, label=name))
+    out = tmp_path / "out.mp4"
+    assemble_video(frames, out)
+    probe = subprocess.run(
+        ["ffprobe", "-v", "error", "-show_entries", "format=duration",
+         "-of", "csv=p=0", str(out)],
+        check=True, capture_output=True, text=True)
+    assert float(probe.stdout.strip()) == pytest.approx(6.5, abs=0.1)
+    # Couleurs aux bons instants : sous-frames, puis frames longues.
+    for at, expected in ((3.5, (0, 200, 0)), (5.5, (0, 0, 200))):
+        shot = tmp_path / "shot.png"
+        subprocess.run(
+            ["ffmpeg", "-y", "-v", "error", "-ss", str(at), "-i",
+             str(out), "-frames:v", "1", str(shot)],
+            check=True, capture_output=True)
+        pixel = Image.open(shot).convert("RGB").getpixel((54, 96))
+        assert all(abs(a - b) < 12 for a, b in zip(pixel, expected))

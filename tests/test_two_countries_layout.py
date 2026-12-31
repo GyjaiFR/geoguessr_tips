@@ -341,6 +341,91 @@ class TestTwoCountriesLayout(unittest.TestCase):
             list(_two_countries_background().getdata()),
             list(_two_countries_background("globe_lat_long").getdata()))
 
+    def test_cta_two_paragraphs_space_before_question_mark(self):
+        # Retours Jean-Guy 2026-12-31 : espace avant le « ? » de la
+        # question de fin, et bloc de fin en deux paragraphes aérés
+        # prenant la hauteur utile, pas un bloc compact illisible.
+        from PIL import ImageDraw
+        from geoguessr_tips.render import (
+            MARGIN, WIDTH, _cta_layout, cta_paragraphs, display_text)
+        self.assertEqual(display_text("apart? Tell"), "apart ? Tell")
+        self.assertEqual(display_text("apart ? Tell"), "apart ? Tell")
+        for tip in self.data.tips:
+            if not tip.recap_table:
+                continue
+            paragraphs = cta_paragraphs(tip.cta)
+            self.assertEqual(len(paragraphs), 2, tip.id)
+            self.assertTrue(paragraphs[0].endswith("apart ?"), tip.id)
+            self.assertTrue(paragraphs[1].startswith("Tell me"), tip.id)
+            # Texte parlé inchangé dans les données.
+            self.assertIn("apart? Tell", tip.cta, tip.id)
+        # Noms de pays longs : tient dans la carte, sans débordement.
+        draw = ImageDraw.Draw(Image.new("RGB", (1080, 1920)))
+        box = (MARGIN, 500, WIDTH - MARGIN, 1700)
+        for cta in (self.tip.cta,
+                    "Know another way to tell Netherlands and Czechia "
+                    "apart? Tell me in the comments, and follow for a "
+                    "daily GeoGuessr tip."):
+            paragraphs, blocks, gap, height = _cta_layout(draw, cta, box)
+            self.assertEqual(len(paragraphs), 2)
+            self.assertGreater(gap, 100)  # vraie respiration
+            self.assertLessEqual(height, (box[3] - box[1]) - 120)
+            self.assertGreaterEqual(blocks[0][0].size, 76)
+            for font, lines, _ in blocks:
+                for line in lines:
+                    self.assertLessEqual(
+                        draw.textlength(line, font=font),
+                        (box[2] - box[0]) - 112, line)
+                    self.assertNotEqual(line.strip(), "?")
+        # Sous-titres affichés (SRT) : même espace, insécable.
+        from geoguessr_tips.subtitles import Cue, cues_to_srt
+        srt = cues_to_srt([Cue(0.0, 2.0, self.tip.cta)])
+        self.assertIn("apart\u00a0?", srt)
+
+    def test_column_chip_stays_inside_column(self):
+        # Retour Jean-Guy 2026-12-31 : la bulle « short yellow »
+        # sortait des bordures de sa colonne (460 px pour 432 px).
+        # Géométrie contenue avec marges, pour les valeurs des
+        # 3 pilotes et des valeurs longues synthétiques.
+        from PIL import ImageDraw
+        from geoguessr_tips.render import (
+            CHIP_COLUMN_MARGIN, CHIP_TEXT_PADDING, _column_boxes,
+            _column_chip_geometry)
+        draw = ImageDraw.Draw(Image.new("RGB", (1080, 1920)))
+        values = [value for tip in self.data.tips if tip.recap_table
+                  for row in tip.recap_table for value in row.values]
+        values += ["a very long value indeed here",
+                   "anticonstitutionnellement"]
+        self.assertIn("short yellow", values)
+        for box in _column_boxes():
+            for value in values:
+                chip, font, lines, _ = _column_chip_geometry(
+                    draw, value, box)
+                self.assertGreaterEqual(
+                    chip[0], box[0] + CHIP_COLUMN_MARGIN, (value, chip))
+                self.assertLessEqual(
+                    chip[2], box[2] - CHIP_COLUMN_MARGIN, (value, chip))
+                self.assertGreaterEqual(chip[1], box[1], (value, chip))
+                self.assertLessEqual(
+                    chip[3], box[3] - CHIP_COLUMN_MARGIN, (value, chip))
+                for line in lines:
+                    self.assertLessEqual(
+                        draw.textlength(line, font=font),
+                        (chip[2] - chip[0]) - 2 * CHIP_TEXT_PADDING,
+                        (value, line))
+        # Pixel : plus aucun jaune de bulle hors de la colonne Laos
+        # (x 624..1056) sur la frame concernée.
+        th = self.data.find("two-countries-thailand-laos-plates")
+        scene = [sc for sc in th.scenes
+                 if sc.visual == "license_plate_laos"][0]
+        frame = render_scene_frame(
+            th, scene, 5, 8, Path("cache"),
+            subtitle_text=scene.voiceover, voiced=True).convert("RGB")
+        for x in list(range(1057, 1080)) + list(range(600, 624)):
+            for y in range(1150, 1300):
+                self.assertNotEqual(frame.getpixel((x, y)),
+                                    (255, 205, 40), (x, y))
+
     def test_sticker_contains_whole_photo(self):
         # Photo paysage : contenue entière, jamais rognée en hauteur.
         source = Image.new("RGB", (960, 574), (200, 30, 30))

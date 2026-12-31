@@ -40,6 +40,12 @@ affiché en entier dès le départ, avec surlignage de la ligne dont la
 voix parle (pas de remplissage progressif ni de points d'attente).
 Chaque cellule réutilise en vignette le visuel déjà montré pour le
 tip, avec le texte court en complément (Jean-Guy, 2026-12-31).
+La bulle-étiquette sous l'image de chaque colonne reste contenue
+dans sa colonne, marges comprises (``_column_chip_geometry``), et
+la carte de fin affiche le CTA en deux paragraphes aérés occupant
+la hauteur utile, avec un espace avant le « ? » à l'affichage
+(``display_text``, texte parlé inchangé) — retours Jean-Guy
+2026-12-31.
 """
 
 from __future__ import annotations
@@ -47,6 +53,7 @@ from __future__ import annotations
 import base64
 import io
 import math
+import re
 import textwrap
 import urllib.request
 from dataclasses import dataclass
@@ -92,14 +99,18 @@ FORMAT_LABELS = {
 }
 
 # Roulette drapeaux : cadence des sous-frames d'animation de la scène
-# d'ouverture (l'assemblage ffmpeg reste à 30 fps ; les durées des
-# sous-frames sont alignées sur la grille 1/30 s pour ne rien perdre à
-# l'assemblage). Le défilement dure ~2,6 s ; ensuite l'animation
-# d'ouverture (titre, pins, bandeau clues) prend le relais jusqu'à la
-# fin du segment parlé, sans écran figé (retour Jean-Guy 2026-12-31 :
-# ~7 s d'image immobile entre l'arrêt des drapeaux et le tip 1).
-ROULETTE_FPS = 15
-ROULETTE_SPIN_SECONDS = 2.6
+# d'ouverture, alignée sur l'assemblage ffmpeg 30 fps (une sous-frame
+# par image encodée, aucune duplication). Ouverture nerveuse (retour
+# Jean-Guy 2026-12-31 : impression de début ralenti exprès, latence
+# visible) : avant, 15 fps (chaque image doublée à l'encodage, pas de
+# 66 ms) et défilement de 2,6 s dont la longue queue d'ease-out
+# cubique faisait ramper les drapeaux ~1,3 s. Maintenant 30 fps et
+# roulette calée en 1,6 s, pendant que la voix dit les deux pays
+# (synthétisés d'un bloc, voir tts.split_clauses) ; ensuite
+# l'animation d'ouverture (titre, pins, bandeau clues) prend le
+# relais jusqu'à la fin du segment parlé, sans écran figé.
+ROULETTE_FPS = 30
+ROULETTE_SPIN_SECONDS = 1.6
 ROULETTE_VISUAL = "flag_roulette"
 
 # Étiquette de difficulté par tip (Jean-Guy, 2026-12-31) : une
@@ -148,10 +159,38 @@ def scene_durations(tip: Tip) -> list[float]:
     return [tip.duration_seconds_target * w / total for w in weights]
 
 
+def display_text(text: str) -> str:
+    """Typographie d'affichage : espace avant « ? » (Jean-Guy,
+    2026-12-31 : « normalement il y a un espace »), même pour les
+    textes en anglais. Affichage seulement — le texte parlé (TTS)
+    garde la ponctuation d'origine des données."""
+    return re.sub(r"\s*\?", " ?", text)
+
+
+def cta_paragraphs(cta: str) -> list[str]:
+    """CTA découpé en paragraphes d'affichage : la question d'abord,
+    puis l'appel aux commentaires / abonnement (Jean-Guy,
+    2026-12-31 : deux petits paragraphes, pas un bloc compact)."""
+    text = display_text(cta.strip())
+    for sep in ("? ", ". "):
+        head, found, tail = text.partition(sep)
+        if found and tail.strip():
+            return [head + sep.strip(), tail.strip()]
+    return [text] if text else []
+
+
 def _wrap(draw: ImageDraw.ImageDraw, text: str, font, max_width: int) -> list[str]:
     lines: list[str] = []
     for paragraph in text.split("\n"):
-        words = paragraph.split()
+        # « apart ? » : le point d'interrogation, précédé d'une
+        # espace à l'affichage, ne doit jamais passer seul à la
+        # ligne suivante — il reste collé au mot qui le précède.
+        words: list[str] = []
+        for word in paragraph.split():
+            if word in ("?", "!", ";", ":") and words:
+                words[-1] = f"{words[-1]} {word}"
+            else:
+                words.append(word)
         if not words:
             lines.append("")
             continue
@@ -629,7 +668,7 @@ def _draw_subtitle_band(draw, text: str, accent, top: int = 1300) -> int:
     """Bandeau sous-titre lisible en vertical, sous la zone image."""
     font = _font(48)
     max_width = WIDTH - 2 * MARGIN - 64
-    lines = _wrap(draw, text, font, max_width)
+    lines = _wrap(draw, display_text(text), font, max_width)
     line_h = int(font.size * 1.3)
     height = len(lines) * line_h + 56
     box = (MARGIN - 24, top, WIDTH - MARGIN + 24, top + height)
@@ -782,6 +821,59 @@ def _scene_visual_image(tip: Tip, scene: Scene,
     return make_graphic(scene.visual, (784, 600), tip, cache_dir)
 
 
+CHIP_COLUMN_MARGIN = 20   # marge minimale bulle <-> bord de colonne
+CHIP_TEXT_PADDING = 28     # marge minimale texte <-> bord de bulle
+CHIP_CENTER_Y = 1224
+
+
+def _column_chip_geometry(draw, value: str, box):
+    """Géométrie de la bulle-étiquette sous l'image d'une colonne.
+
+    Anti-débordement générique (Jean-Guy, 2026-12-31 : « short
+    yellow » sortait des bordures de sa colonne — l'ancienne bulle
+    faisait jusqu'à 460 px pour une colonne de 432 px). La bulle
+    reste contenue dans la colonne avec marge, le texte est mesuré :
+    plus grande police tenant sur une ligne si possible, sinon
+    retour à la ligne (2 lignes max) et bulle plus haute, toujours
+    dans la colonne. Retourne (boîte bulle, font, lignes, line_h).
+    """
+    col_x0, _, col_x1, col_y1 = box
+    cx = (col_x0 + col_x1) // 2
+    max_chip_w = (col_x1 - col_x0) - 2 * CHIP_COLUMN_MARGIN
+    max_text_w = max_chip_w - 2 * CHIP_TEXT_PADDING
+    chosen = None
+    # D'abord une seule ligne, police la plus grande possible.
+    for size in range(64, 43, -2):
+        font = _font(size)
+        if draw.textlength(value, font=font) <= max_text_w:
+            chosen = (font, [value], int(size * 1.22))
+            break
+    if chosen is None:
+        # Sinon retour à la ligne, 2 lignes, police réduite au besoin.
+        for size in range(64, 29, -2):
+            font = _font(size)
+            lines = _wrap(draw, value, font, max_text_w)
+            line_h = int(size * 1.22)
+            if (len(lines) <= 2
+                    and all(draw.textlength(line, font=font) <= max_text_w
+                            for line in lines)
+                    and len(lines) * line_h <= 150):
+                chosen = (font, lines, line_h)
+                break
+    if chosen is None:  # mot unique très long : coupure en dernier recours
+        font, lines, line_h = _fit_cell_text(
+            draw, value, max_text_w, 150, start_size=44, min_size=30)
+        chosen = (font, lines, line_h)
+    font, lines, line_h = chosen
+    text_w = max(draw.textlength(line, font=font) for line in lines)
+    chip_w = min(max_chip_w, text_w + 2 * CHIP_TEXT_PADDING)
+    chip_h = max(100, len(lines) * line_h + 34)
+    chip_y0 = CHIP_CENTER_Y - chip_h // 2
+    chip_y0 = max(1140, min(chip_y0, col_y1 - CHIP_COLUMN_MARGIN - chip_h))
+    chip_box = (cx - chip_w / 2, chip_y0, cx + chip_w / 2, chip_y0 + chip_h)
+    return chip_box, font, lines, line_h
+
+
 def _draw_two_countries_scene(image, tip: Tip, scene: Scene,
                               cache_dir: Path, pop: float = 1.0):
     """Deux colonnes : l'indice annoncé poppe, l'autre côté reste posé."""
@@ -833,17 +925,19 @@ def _draw_two_countries_scene(image, tip: Tip, scene: Scene,
             image.paste(flash, (box[0], 620), flash)
             draw = ImageDraw.Draw(image)
         value = tip.recap_table[category].values[col]
-        # Pastille bornée à la colonne : police réduite si la valeur
-        # est longue, jamais de débordement sur l'autre pays.
-        font, lines, _ = _fit_cell_text(draw, value, 400, 84,
-                                        start_size=64, min_size=30)
-        text_w = max(draw.textlength(line, font=font) for line in lines)
-        chip_w = min(460, text_w + 80)
-        draw.rounded_rectangle([cx - chip_w / 2, 1172, cx + chip_w / 2, 1272],
-                               radius=50, fill=(255, 205, 40)
-                               if is_current else (255, 255, 255))
-        _draw_cell_text(draw, value, cx, 1224, chip_w - 48, 84,
-                        (30, 22, 8), start_size=64, min_size=30)
+        # Bulle-étiquette contenue dans la colonne, marges comprises
+        # (voir _column_chip_geometry) : jamais de débordement sur
+        # l'autre pays ni hors des bordures de la colonne.
+        chip_box, font, lines, line_h = _column_chip_geometry(
+            draw, value, box)
+        draw.rounded_rectangle(
+            chip_box, radius=min(50, (chip_box[3] - chip_box[1]) // 2),
+            fill=(255, 205, 40) if is_current else (255, 255, 255))
+        chip_cy = (chip_box[1] + chip_box[3]) / 2
+        first_cy = chip_cy - (len(lines) - 1) * line_h / 2
+        for j, line in enumerate(lines):
+            draw.text((cx, first_cy + j * line_h), line, font=font,
+                      fill=(30, 22, 8), anchor="mm")
     return image
 
 
@@ -1088,8 +1182,8 @@ def _draw_opening_animation(image: Image.Image, tip: Tip,
                             elapsed: float, duration: float) -> None:
     """Animation post-roulette pendant le hook parlé (mode voix).
 
-    Le défilement s'arrête vers 2,6 s alors que le hook dure ~9 s :
-    sans rien, l'écran restait figé ~7 s avant le premier tip
+    Le défilement se cale en 1,6 s alors que le hook dure ~8 s :
+    sans rien, l'écran resterait figé avant le premier tip
     (retour Jean-Guy 2026-12-31). Phases calées en fraction de la
     durée du segment, donc synchronisées en proportion sur les
     phrases du hook quelle que soit la paire de pays :
@@ -1114,10 +1208,11 @@ def _draw_opening_animation(image: Image.Image, tip: Tip,
     draw = ImageDraw.Draw(overlay)
 
     # --- Drapeaux choisis : anneau pulsant + voisins qui s'estompent
-    if f > 0.24:
-        phase = ((elapsed - ROULETTE_SPIN_SECONDS) % 1.4) / 1.4
+    if elapsed > ROULETTE_SPIN_SECONDS:
+        phase = ((elapsed - ROULETTE_SPIN_SECONDS) % 1.1) / 1.1
         grow = 6 + 26 * phase
-        alpha = round(135 * (1 - phase) * _clamp01((f - 0.24) / 0.05))
+        alpha = round(135 * (1 - phase)
+                      * _clamp01((elapsed - ROULETTE_SPIN_SECONDS) / 0.3))
         for cx in (304, 776):  # centres des drapeaux choisis (frame)
             draw.rounded_rectangle(
                 [cx - 176 - grow, 630 - 134 - grow,
@@ -1134,8 +1229,8 @@ def _draw_opening_animation(image: Image.Image, tip: Tip,
     # par-dessus (essai visuel 2026-12-31 : les rectangles se voyaient).
 
     # --- Pins corail/violet : chute en rebond, puis léger flottement
-    pin_t = _clamp01((f - 0.235) / 0.13)
-    title_fade = _clamp01((f - 0.60) / 0.08)  # 0 visible, 1 effacé
+    pin_t = _clamp01((f - 0.17) / 0.10)
+    title_fade = _clamp01((f - 0.54) / 0.07)  # 0 visible, 1 effacé
     if pin_t > 0 and title_fade < 1:
         for i, (cx, color) in enumerate(
                 ((452, PIN_CORAL), (628, PIN_VIOLET))):
@@ -1158,7 +1253,7 @@ def _draw_opening_animation(image: Image.Image, tip: Tip,
         x = (WIDTH - total_w) / 2
         shrink = 1 - 0.18 * title_fade
         for i, (word, word_w) in enumerate(zip(words, widths)):
-            pop = _clamp01((f - (0.265 + i * 0.08)) / 0.045)
+            pop = _clamp01((f - (0.20 + i * 0.065)) / 0.04)
             if pop > 0:
                 scale = max(0.05, _ease_out_back(pop)) * shrink
                 font = _font(max(12, round(base_size * scale)))
@@ -1173,7 +1268,7 @@ def _draw_opening_animation(image: Image.Image, tip: Tip,
             x += word_w + gap
 
     # --- Bandeau TODAY · N CLUES + segments, sur « Today, two clues… »
-    banner_t = _clamp01((f - 0.635) / 0.05)
+    banner_t = _clamp01((f - 0.58) / 0.045)
     if banner_t > 0:
         n = max(1, len(tip.recap_table))
         label = f"TODAY · {n} CLUE" + ("S" if n != 1 else "")
@@ -1194,7 +1289,7 @@ def _draw_opening_animation(image: Image.Image, tip: Tip,
         # avant l'arrivée du tip 1 (pont visuel vers la suite).
         seg_total_w, seg_gap, seg_h, seg_y = 560, 16, 20, 1338
         seg_w = (seg_total_w - seg_gap * (n - 1)) / n
-        fill_progress = _clamp01((f - 0.70) / 0.27) * n
+        fill_progress = _clamp01((f - 0.64) / 0.32) * n
         for i in range(n):
             x0 = WIDTH // 2 - seg_total_w / 2 + i * (seg_w + seg_gap)
             draw.rounded_rectangle(
@@ -1304,6 +1399,61 @@ def render_scene_frame(tip: Tip, scene: Scene, index: int, total: int,
     return image
 
 
+def _cta_layout(draw, cta: str, box, start_sizes=(88, 66)):
+    """Mise en page de la carte de fin : deux paragraphes aérés.
+
+    Paragraphe 1 = la question (en grand), paragraphe 2 = appel aux
+    commentaires / abonnement, séparés par une vraie respiration
+    (les deux pins). Polices réduites ensemble jusqu'à tenir dans
+    la boîte, retour à la ligne automatique : les noms de pays
+    longs (Netherlands, Czechia…) tiennent sans déborder.
+    Retourne (paragraphes, [(font, lignes, line_h)], écart, hauteur).
+    """
+    paragraphs = cta_paragraphs(cta)
+    inner_w = (box[2] - box[0]) - 112
+    inner_h = (box[3] - box[1]) - 120
+    sizes = list(start_sizes[:len(paragraphs)])
+    while True:
+        blocks = []
+        for text, size in zip(paragraphs, sizes):
+            font = _font(size)
+            lines = _wrap(draw, text, font, inner_w)
+            blocks.append((font, lines, int(size * 1.32)))
+        gap = int(sizes[0] * 0.9) + 84 if len(paragraphs) > 1 else 0
+        height = sum(len(lines) * line_h
+                     for _, lines, line_h in blocks) + gap
+        fits = (height <= inner_h and all(
+            draw.textlength(line, font=font) <= inner_w
+            for font, lines, _ in blocks for line in lines))
+        if fits or min(sizes) <= 38:
+            return paragraphs, blocks, gap, height
+        sizes = [max(38, size - 4) for size in sizes]
+
+
+def _draw_cta_card(image, tip: Tip, box, start_sizes=(88, 66)):
+    """Carte blanche de fin, texte centré occupant la hauteur utile
+    (Jean-Guy, 2026-12-31 : l'ancien bloc compact en haut de carte
+    laissait le bas de l'écran vide et se lisait mal)."""
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle(box, radius=36, fill=(255, 255, 255))
+    paragraphs, blocks, gap, height = _cta_layout(
+        draw, tip.cta, box, start_sizes)
+    cx = (box[0] + box[2]) // 2
+    y = box[1] + ((box[3] - box[1]) - height) // 2
+    for i, (font, lines, line_h) in enumerate(blocks):
+        for line in lines:
+            draw.text((cx, y), line, font=font, fill=(30, 30, 30),
+                      anchor="ma")
+            y += line_h
+        if i < len(blocks) - 1:
+            # Respiration entre les deux paragraphes, pins en séparateur.
+            _draw_logo(image, cx - 48, y + gap // 2 - 48, size=48,
+                       alpha=235)
+            draw = ImageDraw.Draw(image)
+            y += gap
+    return image
+
+
 def render_recap_frame(tip: Tip, total: int, index: int | None = None,
                        subtitle_text: str | None = None,
                        voiced: bool = False, segment: str = "recap",
@@ -1327,16 +1477,18 @@ def render_recap_frame(tip: Tip, total: int, index: int | None = None,
                   font=_font(52), fill=(255, 226, 150))
         if two:
             _draw_tip_progress(draw, tip, len(tip.recap_table) - 1, y=420)
+        # Carte de fin qui prend la hauteur utile jusqu'en bas
+        # (deux paragraphes aérés, voir _draw_cta_card) ; si un
+        # sous-titre traduit doit s'afficher en dessous, la carte
+        # s'arrête avant son bandeau.
+        show_band = bool(subtitle_text and subtitle_text != tip.cta)
         card_y = 500 if two else 620
-        draw.rounded_rectangle([MARGIN, card_y, WIDTH - MARGIN, card_y + 620],
-                               radius=36, fill=(255, 255, 255))
-        _draw_wrapped(draw, tip.cta, _font(68), MARGIN + 56, card_y + 90,
-                      WIDTH - 2 * MARGIN - 112, (30, 30, 30))
-        if two:
-            _draw_logo(image, WIDTH // 2 - 110, 1240, size=110, alpha=235)
-        if subtitle_text and subtitle_text != tip.cta:
-            _draw_subtitle_band(draw, subtitle_text, accent,
-                                top=1435 if two else 1240)
+        card_bottom = 1380 if show_band else 1700
+        _draw_cta_card(image, tip,
+                       (MARGIN, card_y, WIDTH - MARGIN, card_bottom))
+        draw = ImageDraw.Draw(image)
+        if show_band:
+            _draw_subtitle_band(draw, subtitle_text, accent, top=1435)
         _draw_footer(image, tip)
         return image
     draw.text((MARGIN, 300 if two else 420),
@@ -1359,10 +1511,8 @@ def render_recap_frame(tip: Tip, total: int, index: int | None = None,
         row_h = 270 if len(tip.recap_table) <= 2 else 190
         table_bottom = 470 + 210 + 14 + len(tip.recap_table) * (row_h + 14)
         y = max(table_bottom + 30, 1120)
-        draw.rounded_rectangle([MARGIN, y, WIDTH - MARGIN, y + 240],
-                               radius=36, fill=(255, 255, 255))
-        _draw_wrapped(draw, tip.cta, _font(44), MARGIN + 48, y + 36,
-                      WIDTH - 2 * MARGIN - 96, (30, 30, 30))
+        _draw_cta_card(image, tip, (MARGIN, y, WIDTH - MARGIN, 1720),
+                       start_sizes=(60, 48))
         return image
     y = _draw_wrapped(draw, tip.recap, _font(72), MARGIN, 580,
                       WIDTH - 2 * MARGIN, (255, 255, 255))
@@ -1378,10 +1528,8 @@ def render_recap_frame(tip: Tip, total: int, index: int | None = None,
         y = _draw_wrapped(draw, tip.recap_subtitle_en, _font(46, bold=False),
                           MARGIN, y, WIDTH - 2 * MARGIN, (255, 226, 150))
     y += 90
-    draw.rounded_rectangle([MARGIN, y, WIDTH - MARGIN, y + 260], radius=36,
-                           fill=(255, 255, 255))
-    _draw_wrapped(draw, tip.cta, _font(54), MARGIN + 48, y + 48,
-                  WIDTH - 2 * MARGIN - 96, (30, 30, 30))
+    _draw_cta_card(image, tip, (MARGIN, y, WIDTH - MARGIN, 1720),
+                   start_sizes=(68, 54))
     return image
 
 
@@ -1418,7 +1566,7 @@ def render_frames(tip: Tip, out_dir: Path, cache_dir: Path,
             # Vraie cadence ROULETTE_FPS sur toute la durée du hook
             # (avant : plafond 90 sous-frames, soit ~9,5 fps effectifs
             # et une image figée après l'arrêt des drapeaux).
-            steps = max(15, round(durations[i - 1] * ROULETTE_FPS))
+            steps = max(30, round(durations[i - 1] * ROULETTE_FPS))
             total_units = max(steps, round(durations[i - 1] * 30))
             base_units, extra = divmod(total_units, steps)
             elapsed = 0.0
@@ -1485,9 +1633,13 @@ def render_frames(tip: Tip, out_dir: Path, cache_dir: Path,
         cta_index = len(tip.scenes) + recap_count + 1
         cta_path = out_dir / f"frame_{cta_index:02d}_cta.png"
         cta_subtitle = subtitle_texts[cta_index - 1] if subtitle_texts else None
+        # cache_dir transmis : sinon l'en-tête VS retombe sur les
+        # motifs dessinés (TH/LA devenaient des boîtes « TH »/« LA »
+        # au lieu des drapeaux officiels, constaté 2026-12-31).
         render_recap_frame(tip, total, index=cta_index,
                            subtitle_text=cta_subtitle, voiced=True,
-                           segment="cta").save(cta_path)
+                           segment="cta",
+                           cache_dir=cache_dir).save(cta_path)
         frames.append(Frame(path=cta_path, duration=durations[cta_index - 1],
                             label="cta"))
     return frames

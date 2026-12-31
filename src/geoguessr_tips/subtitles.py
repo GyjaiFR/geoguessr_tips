@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from .models import Tip
-from .render import scene_durations
+from .render import display_text, scene_durations
 from .tts import NarrationPlan, segment_specs
 
 MAX_LINE_CHARS = 42
@@ -37,8 +37,12 @@ def format_timestamp(seconds: float) -> str:
 def cues_to_srt(cues: list[Cue]) -> str:
     blocks = []
     for i, cue in enumerate(cues, 1):
+        # Sous-titre affiché : même typographie que l'écran
+        # (espace avant « ? »), texte parlé inchangé.
+        # Espace insécable : le « ? » ne passe jamais seul à la ligne.
+        text = display_text(cue.text).replace(" ?", "\u00a0?")
         wrapped = "\n".join(
-            textwrap.wrap(cue.text, width=MAX_LINE_CHARS) or [cue.text]
+            textwrap.wrap(text, width=MAX_LINE_CHARS) or [text]
         )
         blocks.append(
             f"{i}\n{format_timestamp(cue.start)} --> "

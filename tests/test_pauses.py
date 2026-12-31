@@ -85,6 +85,26 @@ class TestSplitClauses(unittest.TestCase):
         self.assertEqual(
             kinds, ["question", "clue", "sentence", "clue", None])
 
+    def test_opening_country_names_synthesized_as_one_clause(self):
+        # Retour Jean-Guy 2026-12-31 : ouverture perçue ralentie,
+        # « Poland » dit assez lentement. Les deux pays et l'amorce
+        # « Today, » ne sont plus des clauses isolées d'un mot
+        # (allongement final + pauses artificielles) ; les pauses
+        # phrase/question validées restent.
+        clauses = split_clauses(
+            "Poland, Czechia. Do you know how to tell them apart? "
+            "Today, two clues to help you find the geo meta.")
+        self.assertEqual(
+            clauses,
+            [("Poland, Czechia.", "sentence"),
+             ("Do you know how to tell them apart?", "question"),
+             ("Today, two clues to help you find the geo meta.", None)])
+        # Les amorces d'indice gardent leur pause « clue » validée.
+        kinds = [kind for _c, kind in split_clauses(
+            "Clue one, the word for street. Calle — keep that one "
+            "for Spain.")]
+        self.assertEqual(kinds[0], "clue")
+
     def test_plan_aligns_clauses_and_pauses(self):
         clauses, pauses = plan_clause_pauses(
             "Rua instead? Save that one for Portugal.", seed="tip")

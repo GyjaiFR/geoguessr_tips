@@ -513,12 +513,31 @@ def split_clauses(text: str) -> list[tuple[str, str | None]]:
     (virgule après une amorce courte type « Clue one, » ou avant une
     révélation), ``comma`` (autre virgule/point-virgule). La dernière
     clause a une frontière ``None`` (la pause de scène suit).
+
+    Deux fusions pour une ouverture nerveuse (retour Jean-Guy
+    2026-12-31 : « Poland » dit assez lentement, impression de
+    début ralenti exprès) : une phrase très courte à virgule
+    (« Poland, Czechia. ») est synthétisée d'un bloc — avant, chaque
+    nom isolé subissait l'allongement final d'une clause d'un mot
+    plus deux pauses (~2,7 s avant la question) ; et une amorce
+    d'un seul mot (« Today, two clues… ») reste collée à sa phrase,
+    la prosodie du modèle marque la virgule sans pause artificielle.
+    Les pauses validées ailleurs (phrases, questions, scènes,
+    amorces « Clue one, », révélations « Calle, keep… ») ne
+    changent pas : seuls les adverbes d'ouverture fusionnent.
     """
+    _OPENING_ADVERBS = {"today", "now", "first", "finally",
+                        "meanwhile", "next", "then"}
     clauses: list[tuple[str, str | None]] = []
     sentences = split_sentences(text) or [text]
     for s_index, sentence in enumerate(sentences):
         parts = [m.strip() for m in _CLAUSE_RE.findall(sentence)
                  if m.strip()]
+        if len(sentence.rstrip(".?!").split()) <= 3:
+            parts = [sentence.strip()]
+        elif (len(parts) > 1
+                and parts[0].rstrip(",;:").lower() in _OPENING_ADVERBS):
+            parts = [f"{parts[0]} {parts[1]}"] + parts[2:]
         if not parts:
             continue
         for p_index, part in enumerate(parts):

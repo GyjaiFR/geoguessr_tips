@@ -11,6 +11,7 @@ from __future__ import annotations
 import re
 import shutil
 import subprocess
+import tempfile
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -92,8 +93,11 @@ def assemble_video(frames: list[Frame], out_path: Path, fps: int = 30,
                    music: MusicMix | None = None) -> Path:
     """Assemble les frames en MP4 vertical. Lève FfmpegMissing si absent.
 
-    Chaque frame est une entrée ``-loop 1 -t <durée>`` et le filtre concat
-    les enchaîne : la durée totale est exactement la somme des durées.
+    Les frames passent par le démuxeur concat (une seule entrée,
+    durées par frame) : l'ancien schéma — une entrée ``-loop 1`` par
+    frame + filtre concat — explosait la mémoire dès ~270 sous-frames
+    d'ouverture à 30 fps (OOM constaté le 2026-12-31). La durée
+    totale reste la somme des durées des frames.
     ``audio_path`` est la piste voix complète (segments + pauses) ; sans
     elle, une piste silencieuse de même durée est générée (mode --no-voice).
     ``music`` ajoute un fond musical mesuré sous la voix (ou sous le
@@ -109,9 +113,21 @@ def assemble_video(frames: list[Frame], out_path: Path, fps: int = 30,
     out_path.parent.mkdir(parents=True, exist_ok=True)
     total_duration = sum(f.duration for f in frames)
 
-    cmd: list[str] = [ffmpeg, "-y"]
-    for frame in frames:
-        cmd += ["-loop", "1", "-t", f"{frame.duration:.3f}", "-i", str(frame.path)]
+    # Liste concat : chemins absolus, durée par frame, dernière
+    # frame répétée (sinon sa durée est ignorée par le démuxeur).
+    def _concat_line(path: Path) -> str:
+        escaped = str(path.resolve()).replace("'", "'\\''")
+        return f"file '{escaped}'\n"
+
+    with tempfile.NamedTemporaryFile(
+            "w", suffix=".txt", delete=False, encoding="utf-8") as listing:
+        for frame in frames:
+            listing.write(_concat_line(frame.path))
+            listing.write(f"duration {frame.duration:.6f}\n")
+        listing.write(_concat_line(frames[-1].path))
+        list_path = Path(listing.name)
+    cmd: list[str] = [ffmpeg, "-y", "-f", "concat", "-safe", "0",
+                      "-i", str(list_path)]
     if audio_path is not None:
         cmd += ["-i", str(audio_path)]
     else:
@@ -119,12 +135,8 @@ def assemble_video(frames: list[Frame], out_path: Path, fps: int = 30,
             "-f", "lavfi", "-t", f"{total_duration:.3f}",
             "-i", "anullsrc=channel_layout=stereo:sample_rate=44100",
         ]
-    voice_index = len(frames)
-    filters = []
-    for i in range(len(frames)):
-        filters.append(f"[{i}:v]fps={fps},format=yuv420p,setsar=1[v{i}]")
-    concat_inputs = "".join(f"[v{i}]" for i in range(len(frames)))
-    filters.append(f"{concat_inputs}concat=n={len(frames)}:v=1:a=0[vout]")
+    voice_index = 1
+    filters = [f"[0:v]fps={fps},format=yuv420p,setsar=1[vout]"]
     filters.append(
         f"[{voice_index}:a]aresample=44100,apad,atrim=0:{total_duration:.3f},"
         f"asetpts=N/SR/TB[voice]"
@@ -164,7 +176,10 @@ def assemble_video(frames: list[Frame], out_path: Path, fps: int = 30,
         "-movflags", "+faststart",
         str(out_path),
     ]
-    result = subprocess.run(cmd, capture_output=True, text=True)
+    try:
+        result = subprocess.run(cmd, capture_output=True, text=True)
+    finally:
+        list_path.unlink(missing_ok=True)
     if result.returncode != 0:
         raise RuntimeError(f"ffmpeg a échoué :\n{result.stderr[-2000:]}")
     return out_path

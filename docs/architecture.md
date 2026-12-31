@@ -158,24 +158,46 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
   Tout texte de cellule est wrappé et/ou réduit automatiquement
   (`_fit_cell_text`, une ligne lisible préférée à deux lignes avec
   orpheline) pour rester dans sa cellule — retour Jean-Guy
-  2026-12-31, « ulica · ł ę » collait « ulice · ř ů ». Trois
+  2026-12-31, « ulica · ł ę » collait « ulice · ř ů ». Même
+  contrôle pour la bulle-étiquette sous l'image de chaque colonne
+  (`_column_chip_geometry`) : texte mesuré, police réduite ou
+  retour à la ligne, bulle toujours contenue dans la colonne avec
+  marges — retour Jean-Guy 2026-12-31, « short yellow » (Laos)
+  sortait des bordures de sa colonne. Scène de fin (CTA) : carte
+  occupant la hauteur utile jusqu'en bas, **deux paragraphes**
+  centrés et aérés (question en grand, puis appel aux
+  commentaires/abonnement, pins corail/violet en séparateur),
+  polices réduites ensemble si noms de pays longs ; **espace avant
+  le « ? »** à l'affichage (typographie française, même en
+  anglais : carte de fin, bandeau sous-titre, SRT en espace
+  insécable), texte parlé inchangé — retours Jean-Guy 2026-12-31,
+  bloc de fin trop compact et « ? » collé à la question. Trois
   variantes comparables (`recap_variant`) : `multiline` (défaut),
   `large` (tableau agrandi), `inverted` (pays sur le côté en
   lignes, indices en colonnes, colonne parlée surlignée) ; planche
   comparative produite pour Jean-Guy, choix en attente. La scène `flag_roulette` est
-  animée : sous-frames à 15 fps sur toute sa durée (durées alignées sur la
-  grille 1/30 s de l'assemblage, somme inchangée à l'arrondi près),
-  défilement ~2,6 s puis, pendant le reste du hook parlé (~9 s au
-  total), animation d'ouverture pour ne pas laisser l'écran figé
-  entre l'arrêt des drapeaux et le premier tip (retour Jean-Guy
-  2026-12-31, ~7 s d'image immobile avant) : drapeaux choisis qui
+  animée : sous-frames à 30 fps sur toute sa durée (une par image
+  encodée, aucune duplication), roulette calée en 1,6 s pendant que
+  la voix dit les deux pays, puis, pendant le reste du hook parlé,
+  animation d'ouverture pour ne pas laisser l'écran figé entre
+  l'arrêt des drapeaux et le premier tip : drapeaux choisis qui
   pulsent (anneau jaune), « VS » qui respire, pins corail/violet en
   chute rebondissante, titre « TELL THEM APART » révélé mot à mot en
   pop sur « Do you know how to tell them apart? », puis bandeau
   « TODAY · N CLUES » sur « Today, two clues… » avec segments des
   tips se remplissant jusqu'au tip 1. Phases calées en fraction de
   la durée du segment, donc synchronisées en proportion sur les
-  phrases quelle que soit la paire ; voix et pauses inchangées.
+  phrases quelle que soit la paire. Ouverture nerveuse (retour
+  Jean-Guy 2026-12-31 : impression de début ralenti exprès, latence
+  visible, « Poland » dit assez lentement) : diagnostic mesuré —
+  15 fps doublés à l'encodage, queue d'ease-out de la roulette
+  2,6 s, et surtout les noms de pays synthétisés en clauses isolées
+  d'un mot (allongement final + pauses, ~2,7 s avant la question,
+  débit net de la voix pourtant cohérent avec le corps à af_heart
+  0,90). Correction : 30 fps, roulette 1,6 s, « Poland, Czechia. »
+  et « Today, … » synthétisés d'un bloc (`tts.split_clauses`),
+  pauses phrase/question/scène validées inchangées, formule et
+  effet de marque gardés.
   Zone image, par priorité : visuel graphique original forcé,
   photo du cache local, visuel graphique de secours, placeholder indiquant
   le visuel attendu. Durées réparties au prorata des mots de la voix off.

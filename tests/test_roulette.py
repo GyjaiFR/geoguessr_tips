@@ -125,14 +125,19 @@ class TestFlagRoulette(unittest.TestCase):
             self.assertEqual(names, sorted(names))
 
     def test_opening_stays_animated_after_flags_stop(self):
-        # Retour Jean-Guy 2026-12-31 : entre l'arrêt des drapeaux
-        # (~2,6 s) et le tip 1, le hook parlé dure encore ~6 s ;
-        # l'image ne doit plus rester figée (titre TELL THEM APART
-        # mot à mot, pins, bandeau TODAY · N CLUES, segments).
+        # Retours Jean-Guy 2026-12-31 : entre l'arrêt des drapeaux
+        # et le tip 1, l'image ne doit pas rester figée (titre TELL
+        # THEM APART mot à mot, pins, bandeau TODAY · N CLUES,
+        # segments) ; et ouverture nerveuse : 30 fps (aucune image
+        # doublée à l'encodage), roulette calée en 1,6 s pendant
+        # que la voix dit les deux pays, pas 2,6 s de rampe lente.
+        from geoguessr_tips.render import ROULETTE_SPIN_SECONDS
+        self.assertEqual(ROULETTE_FPS, 30)
+        self.assertLessEqual(ROULETTE_SPIN_SECONDS, 1.7)
         data = load_tips(DATA)
         tip = data.find("two-countries-spain-portugal-street-signs")
         scene = tip.scenes[0]
-        duration = 9.5  # durée réelle du segment d'ouverture parlé
+        duration = 8.0  # durée du segment d'ouverture parlé resserré
 
         def frame_at(elapsed):
             return render_scene_frame(
@@ -141,10 +146,10 @@ class TestFlagRoulette(unittest.TestCase):
                 roulette_progress=1.0, opening_elapsed=elapsed,
                 opening_duration=duration)
 
-        stopped = frame_at(2.8)       # drapeaux arrêtés, titre en cours
-        title = frame_at(4.8)         # TELL THEM APART révélé + pins
-        banner = frame_at(7.2)        # bandeau TODAY · 2 CLUES
-        segments = frame_at(9.2)      # segments presque remplis
+        stopped = frame_at(1.8)       # drapeaux arrêtés, titre en cours
+        title = frame_at(3.6)         # TELL THEM APART révélé + pins
+        banner = frame_at(5.6)        # bandeau TODAY · 2 CLUES
+        segments = frame_at(7.6)      # segments presque remplis
         for earlier, later in ((stopped, title), (title, banner),
                                (banner, segments)):
             self.assertGreater(_different_pixels(earlier, later), 5000)
