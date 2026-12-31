@@ -86,7 +86,11 @@ data/ (par format) ──► validation ──► voix off par scène (Kokoro EN
   différencier deux pays proches, la méta/le tip (`game_elements` +
   `regions` fusionnés) ; les clés de format internes sont conservées.
   Écriture : jamais d'évidence énoncée ni de redondance, CTA demandant un
-  commentaire adapté au type de vidéo.
+  commentaire adapté au type de vidéo. Pour le format deux pays, la
+  question de fin demande une autre manière de différencier les deux pays
+  (règle Jean-Guy du 2026-12-31) : « Know another way to tell X and Y
+  apart? Tell me in the comments, and follow for a daily GeoGuessr
+  tip. », avec les noms des deux pays de l'épisode.
 - **Chargement + validation** (`models.py`) : schéma, formats connus, règles
   de langue (formats 1–3 en anglais ; `regions` en langue locale avec
   sous-titres anglais), format deux pays = exactement 2 pays et ouverture

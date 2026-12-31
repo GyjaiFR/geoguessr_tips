@@ -899,19 +899,26 @@ def _draw_recap_table(image, tip: Tip, cache_dir: Path,
             fill=(255, 205, 40) if is_current else (255, 255, 255),
             outline=(255, 255, 255) if is_current else accent,
             width=8 if is_current else 4)
-        # Libellé de catégorie centré verticalement dans la ligne
-        # (retour Jean-Guy 2026-12-30 : il était collé vers le haut),
-        # wrappé/réduit pour rester dans sa cellule.
+        # Libellé de catégorie + pastille de difficulté centrés
+        # ensemble, en bloc, verticalement dans la ligne et sur le
+        # même axe horizontal (retours Jean-Guy 2026-12-30/31 : le
+        # libellé collé vers le haut, puis la pastille « easy » non
+        # centrée avec le titre de la ligne, effet bizarre).
         cat_font, cat_lines, line_h = _fit_cell_text(
             draw, row.category, cat_w - 48, row_h - 110,
             start_size=46, min_size=28)
-        first_cy = y + row_h // 2 - (len(cat_lines) - 1) * line_h // 2
+        badge_h, badge_gap = 50, 14  # font_size 26 + 24 de marge
+        block_h = len(cat_lines) * line_h + badge_gap + badge_h
+        block_top = y + (row_h - block_h) / 2
+        cat_cx = x0 + cat_w // 2
         for j, line in enumerate(cat_lines):
-            draw.text((x0 + 28, first_cy + j * line_h), line,
-                      font=cat_font, fill=(30, 22, 8), anchor="lm")
-        # Rappel de l'étiquette de difficulté sous la catégorie.
-        _difficulty_badge(draw, row.difficulty, x0 + cat_w // 2,
-                          y + row_h - 42, font_size=26)
+            draw.text((cat_cx, block_top + line_h / 2 + j * line_h),
+                      line, font=cat_font, fill=(30, 22, 8),
+                      anchor="mm")
+        _difficulty_badge(
+            draw, row.difficulty, cat_cx,
+            block_top + len(cat_lines) * line_h + badge_gap
+            + badge_h / 2, font_size=26)
         for col in range(2):
             cx = x0 + cat_w + col * col_w + col_w // 2
             _draw_cell_text(draw, row.values[col], cx, y + row_h // 2,
@@ -944,11 +951,22 @@ def _draw_recap_table_inverted(image, tip: Tip, cache_dir: Path,
                            outline=accent, width=4)
     for i, row in enumerate(tip.recap_table):
         cx = x0 + country_w + i * col_w + col_w // 2
-        _draw_cell_text(draw, row.category, cx, y0 + header_h // 2 - 28,
-                        col_w - 32, header_h - 90, (255, 255, 255),
-                        start_size=46, min_size=28)
-        _difficulty_badge(draw, row.difficulty, cx,
-                          y0 + header_h - 42, font_size=26)
+        # Catégorie + pastille centrées en bloc dans l'en-tête,
+        # même axe (retour Jean-Guy 2026-12-31).
+        cat_font, cat_lines, line_h = _fit_cell_text(
+            draw, row.category, col_w - 32, header_h - 90,
+            start_size=46, min_size=28)
+        badge_h, badge_gap = 50, 14
+        block_h = len(cat_lines) * line_h + badge_gap + badge_h
+        block_top = y0 + (header_h - block_h) / 2
+        for j, line in enumerate(cat_lines):
+            draw.text((cx, block_top + line_h / 2 + j * line_h),
+                      line, font=cat_font, fill=(255, 255, 255),
+                      anchor="mm")
+        _difficulty_badge(
+            draw, row.difficulty, cx,
+            block_top + len(cat_lines) * line_h + badge_gap
+            + badge_h / 2, font_size=26)
     # Une ligne par pays : drapeau + nom à gauche, valeurs par indice.
     for col in range(2):
         y = y0 + header_h + 14 + col * (row_h + 14)

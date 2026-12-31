@@ -125,24 +125,44 @@ class TestTwoCountriesLayout(unittest.TestCase):
         self.assertEqual(step1.getpixel((60, row2)), (255, 205, 40))
 
     def test_recap_category_labels_vertically_centered(self):
-        # Retour Jean-Guy : libellés de catégories centrés
-        # verticalement dans leur ligne, pas collés vers le haut.
+        # Retours Jean-Guy : libellé de catégorie et pastille de
+        # difficulté centrés ensemble, en bloc, dans leur ligne et
+        # sur le même axe horizontal (la pastille « easy » n'était
+        # pas centrée avec le titre de la ligne, effet bizarre).
+        th = self.data.find("two-countries-thailand-laos-plates")
         with tempfile.TemporaryDirectory() as tmp:
             img = render_recap_frame(
-                self.tip, 8, index=6, subtitle_text="Tip one",
+                th, 8, index=6, subtitle_text="Tip one",
                 voiced=True, cache_dir=Path(tmp),
                 recap_step=0).convert("RGB")
         # Lignes du tableau : y 694..964 et 978..1248 (row_h 270),
-        # colonne catégorie x 48..348, texte foncé (30, 22, 8).
+        # colonne catégorie x 48..348, texte foncé (30, 22, 8),
+        # pastille easy verte (22, 163, 74).
         for row_y in (694, 978):
             # Zone intérieure : éviter les coins arrondis du tableau
             # (fond sombre visible) qui faussent la mesure.
-            dark_ys = [y for y in range(row_y + 12, row_y + 258)
-                       for x in range(80, 340)
-                       if sum(img.getpixel((x, y))) < 150]
-            self.assertTrue(dark_ys)
-            label_center = (min(dark_ys) + max(dark_ys)) / 2
-            self.assertAlmostEqual(label_center, row_y + 135, delta=20)
+            label = [(x, y) for y in range(row_y + 12, row_y + 258)
+                     for x in range(80, 340)
+                     if sum(img.getpixel((x, y))) < 150]
+            badge = [(x, y) for y in range(row_y + 12, row_y + 258)
+                     for x in range(80, 340)
+                     if img.getpixel((x, y)) == (22, 163, 74)]
+            self.assertTrue(label)
+            self.assertTrue(badge)
+            # Le bloc libellé + pastille est centré dans la ligne,
+            # la pastille juste sous le libellé, même axe horizontal.
+            block_center = (min(y for _, y in label)
+                            + max(y for _, y in badge)) / 2
+            self.assertAlmostEqual(block_center, row_y + 135, delta=16)
+            self.assertLess(max(y for _, y in label),
+                            min(y for _, y in badge))
+            self.assertLess(min(y for _, y in badge)
+                            - max(y for _, y in label), 48)
+            label_cx = (min(x for x, _ in label)
+                        + max(x for x, _ in label)) / 2
+            badge_cx = (min(x for x, _ in badge)
+                        + max(x for x, _ in badge)) / 2
+            self.assertAlmostEqual(label_cx, badge_cx, delta=40)
 
     def test_recap_long_values_stay_in_their_cell(self):
         # Retour Jean-Guy 2026-12-31 (Pologne/Tchéquie) : « ulica ·
